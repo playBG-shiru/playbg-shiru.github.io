@@ -1433,11 +1433,11 @@ async function botTurn(){
   finally{UI.bot=false;botRun=false;setTimeout(botKick,50);}
 }
 function startAI(n){
-  LOCAL=true;CODE=null;const seats=[{name:UI.nick||'나'}].concat(rng(n).map(i=>({name:'🤖 AI '+(i+1),bot:true})));
-  newGame(seats,UI.opts||{});G.ai=true;UI.view=0;commit();
+  LOCAL=true;CODE=null;const seats=sh([{name:UI.nick||'나'}].concat(rng(n).map(i=>({name:'🤖 AI '+(i+1),bot:true})))); // 선(시작 순서)은 무작위
+  newGame(seats,UI.opts||{});G.ai=true;UI.view=Math.max(0,seats.findIndex(x=>!x.bot));commit();
 }
 function startLocal(n){
-  LOCAL=true;CODE=null;newGame(rng(n).map(i=>({name:'플레이어 '+(i+1)})),UI.opts||{});UI.view=-1;commit();
+  LOCAL=true;CODE=null;newGame(sh(rng(n).map(i=>({name:'플레이어 '+(i+1)}))),UI.opts||{});UI.view=-1;commit();
 }
 function restoreLocal(){try{const j=localStorage.getItem('um_local');if(!j)return;const g=JSON.parse(j);if(!g||!g.players||!g.players.length)return;G=g;LOCAL=true;CODE=null;const v=parseInt(localStorage.getItem('um_localv'),10);UI.view=isNaN(v)?-1:v;}catch(_){G=null;LOCAL=false;}}
 function leave(){try{localStorage.removeItem('um_local');localStorage.removeItem('um_localv');localStorage.removeItem('um_room');}catch(_){}UI.prompt=null;if(UI.un)UI.un.forEach(u=>{try{u();}catch(_){}});UI.un=[];G=null;CODE=null;LOCAL=false;UI.meta=null;UI.view=-1;location.hash='';render();}
