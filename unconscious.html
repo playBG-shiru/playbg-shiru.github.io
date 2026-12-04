@@ -138,7 +138,7 @@ img.goal{width:100%;border-radius:8px;box-shadow:0 2px 6px #000}
 .ts .tc{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:12px}
 .cc2{display:flex;flex-direction:column;gap:3px;aspect-ratio:300/340;padding:7px;border-radius:9px;border:2px solid #8b6c3f;background:#ead8b5;color:#2a1b0a;font-size:12px;vertical-align:top}
 .cc2.cas{background:#c9d8e8}.cc2.mir{background:#e6d6f0;border-color:#7a4fa6}.cc2.unc{background:linear-gradient(160deg,#2b1d3d,#0d0a14);color:#d8c8f0;border-color:#5a3d86}
-.myb{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}.myc{flex:1 1 240px;min-width:240px}.mys{width:74px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.petb{width:96px;flex:none;display:flex;flex-direction:column;gap:3px;font-size:11px;align-items:center}.petw{position:relative;width:100%}.petw img{width:100%;display:block;border-radius:8px;border:1px solid #000}.pmk{position:absolute;left:27%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #f3d77a;box-shadow:0 0 6px #f3d77a;background:rgba(243,215,122,.28);pointer-events:none}.pbl{border:1px solid var(--line);border-radius:7px;padding:4px 5px;background:rgba(0,0,0,.25);opacity:.6}.pbl.on{opacity:1;border-color:#e3c46a;background:rgba(227,196,106,.15)}.pbl small{color:var(--mut)}@media(max-width:700px){.myb{flex-wrap:wrap}.mys{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.petb{width:100%}}.goalg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:600px}.cc3{aspect-ratio:696.75/1074.67;box-sizing:border-box;border:2px solid #5a3d86;border-radius:7%/4.5%;background:linear-gradient(160deg,#2b1d3d,#0d0a14);color:#e6d8ff;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:22% 4% 6%;text-align:center;line-height:1.15}.cc3 i{font-style:normal;opacity:.8}.cc3 .hh{display:flex;flex-wrap:wrap;justify-content:center}.cc3 .vv{font-size:1.8em;color:#f3d77a}.cc3.unc{box-shadow:inset 0 0 12px #000}
+.myb{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}.myc{flex:1 1 240px;min-width:240px}.mys{width:74px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.petb{width:96px;flex:none;display:flex;flex-direction:column;gap:3px;font-size:11px;align-items:center}.petw{position:relative;width:100%}.petw img{width:100%;display:block;border-radius:8px;border:1px solid #000}.pmk{position:absolute;left:27%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #f3d77a;box-shadow:0 0 6px #f3d77a;background:rgba(243,215,122,.28);pointer-events:none}.pbl{border:1px solid var(--line);border-radius:7px;padding:4px 5px;background:rgba(0,0,0,.25);opacity:.6}.pbl.on{opacity:1;border-color:#e3c46a;background:rgba(227,196,106,.15)}.pbl small{color:var(--mut)}@media(max-width:700px){.myb{flex-wrap:wrap}.mys{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.petb{width:100%}}.goalg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:600px}.veil{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.8;object-fit:fill}.cdisp{display:flex;gap:10px;align-items:flex-start}.cdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;flex:1;min-width:0;max-width:600px}.cdl .cdw{margin:0;display:block}.cdl .cdw .cc{width:100%}.mcol{display:flex;flex-direction:column;gap:4px;flex:none}.mcw{display:flex;flex-direction:column}.cc3{aspect-ratio:696.75/1074.67;box-sizing:border-box;border:2px solid #5a3d86;border-radius:7%/4.5%;background:linear-gradient(160deg,#2b1d3d,#0d0a14);color:#e6d8ff;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:22% 4% 6%;text-align:center;line-height:1.15}.cc3 i{font-style:normal;opacity:.8}.cc3 .hh{display:flex;flex-wrap:wrap;justify-content:center}.cc3 .vv{font-size:1.8em;color:#f3d77a}.cc3.unc{box-shadow:inset 0 0 12px #000}
 .cc2 b:first-child{font-size:13px}.cc2 .tg{font-size:15px}.cc2 small{margin-top:auto;font-size:11px;line-height:1.25}
 .rcd{display:inline-block;vertical-align:top;margin:2px;aspect-ratio:220/330;border-radius:8px;border:2px solid var(--vc);background:#efe3c6;color:#2a1b0a;font-size:12px;overflow:hidden}
 .rcd .rh{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;background:var(--vc);color:#fff;font-size:12px}
@@ -635,12 +635,13 @@ const mirrorText=c=>{const e=MIRROR[c.i][c.side];return e.opt?e.opt.map(g=>g.map
 const clientOf=s=>s.c.k==='M'?{th:2,vp:7,tag:[],fx:'거울 내담자('+MIRROR[s.c.i].name+'): 평판 트랙을 발동할 때 → '+mirrorText(s.c)}:s.c.k==='R'?ROUTINE[s.c.i]:CASESTUDY[s.c.i];
 const clientDraw=(c,w)=>{
   if(c.k==='M'){const m=MIRROR[c.i];return `<div class="cc2 mir" style="width:${w}"><b>🪞 거울 내담자 · ${m.name}</b><span>치료 💚💚 · 완치 <b>7점</b></span><small>평판 트랙 발동 시: ${mirrorText(c)}</small></div>`;}
-  const x=c.k==='R'?ROUTINE[c.i]:CASESTUDY[c.i],unc=c.i>=12,px=parseFloat(w)||84;
+  const x=c.k==='R'?ROUTINE[c.i]:CASESTUDY[c.i],unc=c.i>=12,px=/px$/.test(w)?parseFloat(w):110;
   return `<div class="cc3${unc?' unc':''}" style="width:${w};font-size:${Math.max(8,px/8.5).toFixed(1)}px"><i>${c.k==='R'?'일반':'사례'}${unc?' 🌑':''}</i><span class="hh">${'💚'.repeat(x.th)}</span><span class="tg">${(x.tag||[]).map(t=>LI[t]).join('')}</span><b class="vv">${x.vp}</b><i>완치</i></div>`;};
 const dreamOf=d=>d.k==='L'?LATENT[d.i]:d.k==='I'?{ill:ILLUSION[d.i],cost:[],th:0}:d.k==='N'?{nm:NM_DREAMS[d.i],cost:[],th:0}:MANIFEST[d.i];
 const dreamOk=(p,d)=>d.ill?true:d.nm?(canPay(p,['M',...d.nm.need])&&p.coffee>=(d.nm.coffee||0)):canPay(p,d.cost);
 const dreamTxt=d=>d.ill?'🌀 환상 꿈 (남은 칸 모두 치료)':d.nm?`🌑 악몽: 광기통찰 ${d.nm.need.map(insHTML).join('')}${d.nm.coffee?'☕':''} ▶ 카타르시스 · 광기+${d.nm.mad} ${d.nm.gain.map(tk).join(' ')}`:d.cost.map(insHTML).join('')+' ▶ '+'💚'.repeat(d.th)+' '+(d.gain||[]).map(tk).join(' ');
-function drawGrief(){const d=G.decks.grief;if(!d.length)return null;const i=d.pop();return i<24?clone(BOARD.griefDeck[i]):Object.assign({meta:true,icon:'nm'},clone(META[i-24]));}
+const startG=()=>Object.assign(clone(BOARD.startGrief),{gi:'s'+(1+(Math.random()*5|0))});
+function drawGrief(){const d=G.decks.grief;if(!d.length)return null;const i=d.pop();return i<24?Object.assign(clone(BOARD.griefDeck[i]),{gi:i}):Object.assign({meta:true,icon:'nm',gi:i},clone(META[i-24]));}
 function newSlot(c,g,latent,manifest){const s={c,g,dr:[latent],pos:0};if(manifest)s.dr.push(manifest);s.pos=clientOf(s).th+(g?g.th:0);return s;}
 async function therapy(p,ci,n){
   for(let i=0;i<n;i++){
@@ -874,7 +875,7 @@ function newGame(seats,opts){
     ideaSup:3,ideaLock:3,ink:0,dial:{G:[0,0,0],F:[0,0,0],P:[0,0,0]},res:7,pcOwned:0,rowU:[false,false,false],colU:[false,false,false],full:false,
     nb:[[null,null,null],[null,null,null],[null,null,null]],cl:[null,null],room2:false,office:true,cured:[],hand:[],inplay:[],goals:[],prof:null,man:{},acted:false,pet:0,glyph:null,madness:0,crack:{G:[0,0,0],F:[0,0,0],P:[0,0,0]},haunted:false,madTile:null}));
   // 드래프트용 일반 내담자 np+1명 (시작 상심의 막)
-  G.disp.pool=G.opts.mirror?sh(rng(5)).slice(0,np+1).map(i=>({k:'M',i,side:Math.random()<.5?'A':'B',g:clone(BOARD.startGrief)})):rng(np+1).map(()=>({i:G.decks.routine.pop(),g:clone(BOARD.startGrief)}));
+  G.disp.pool=G.opts.mirror?sh(rng(5)).slice(0,np+1).map(i=>({k:'M',i,side:Math.random()<.5?'A':'B',g:startG()})):rng(np+1).map(()=>({i:G.decks.routine.pop(),g:startG()}));
   const gl=sh(['A','B','G','D']);G.players.forEach((p,i)=>p.glyph=gl[i]);
   if(G.opts.overlay){G.ov={};['G','R','P'].forEach(d=>{const ls=sh(BOARD.ring.filter(l=>DISTRICT[l]===d)),ov=sh([0,1]);ls.forEach((l,i)=>G.ov[l]=ov[i]);});}
   if(G.opts.nightmare){G.decks.nm=sh(rng(21));G.disp.nm=G.decks.nm.pop();G.mcTok=true;G.mcPending=0;G.haunted=true;const mt=sh(rng(6));G.players.forEach((p,i)=>p.madTile=mt[i]);}
@@ -1012,11 +1013,15 @@ function dispHTML(){ // 회의 테이블 보드판 위 타일 칸 (레벨 I = �
     h+=`<div class="ts nbs" style="left:${pct(MT.tx[c],MT.w)};top:${pct(MT.ty[ri],MT.h)};width:${pct(MT.tw,MT.w)}">${i!=null?tileHTML({l,i},'100%'):''}${c===0?`<small class="dk">덱 ${d.stack.length}</small>`:''}</div>`;});});
   return h;
 }
-function griefChip(g){return g?`<div class="gf" title="상심의 막: 하트 / 필요자원 / 문양">🔒<span>💚${g.th}</span>/<span>${g.fx.map(tk).join('')||'-'}</span>/<span>${g.icon?ICON[g.icon]:'-'}</span></div>`:'';}
+function griefChip(g,c){
+  if(!g)return '';
+  const tip=(c?clientTip(c)+'<br>':'')+'<b>상심의 막</b> 💚'+g.th+' · '+(g.fx.map(tk).join(' ')||'-')+(g.icon&&ICON[g.icon]?' · '+ICON[g.icon]:'')+(g.vp?' · '+g.vp+'점':'');
+  return g.gi!=null?`<img class="veil" src="um-img/veil_${g.gi}.png" data-tip="${tq(tip)}" alt="상심의 막">`:`<div class="gf" data-tip="${tq(tip)}">🔒💚${g.th}</div>`;
+}
 function clientsDispHTML(){
-  const c=kind=>G.disp[kind].map(x=>`<div class="cdw"><span class="cc">${clientImg({k:kind==='routine'?'R':'C',i:x.i},'84px')}${griefChip(x.g)}</span></div>`).join('');
-  return `<div class="row top nw">${c('routine')}${c('case')}</div><div class="hint">덱: 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 상심의 막 ${G.decks.grief.length}</div>
-  <div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div><div class="row nw">${G.disp.manifest.map(m=>`<div class="cdw">${dreamBar({k:'M',i:m},'108px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div>
+  const c=kind=>G.disp[kind].map(x=>{const cc={k:kind==='routine'?'R':'C',i:x.i};return `<div class="cdw"><span class="cc">${clientImg(cc,'100%')}${griefChip(x.g,cc)}</span></div>`;}).join('');
+  const mc=G.disp.manifest.map(m=>`<div class="mcw">${dreamBar({k:'M',i:m},'112px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('');
+  return `<div class="cdisp"><div class="cdl">${c('routine')}${c('case')}</div><div class="mcol"><div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div>${mc}</div></div><div class="hint">덱: 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 상심의 막 ${G.decks.grief.length}</div>
   <div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'64px')).join('')}</div>`;
 }
 const goalsDraw=()=>`<div class="row">${G.haunted&&NM()?`<div class="goalc"><b>👻 유령의 목표</b><span>광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인</span></div>`:''}${G.goals.map(i=>{const g=BOARD.goals[i];return `<div class="goalc"><b>${esc(g.text)}</b><span>${g.tag?`${LI[g.tag]} ${LN[g.tag]} 태그 +2`:'◻️ 와일드 태그 +1'} · ⭐평판 +1</span></div>`;}).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
@@ -1056,7 +1061,7 @@ function clientRoom(p,i){
   if(i===1&&!p.room2)return `<div class="cdw lock">방 2<br>잠김<br><small>시작 내담자 카타르시스 후 열림</small></div>`;
   const s=p.cl[i];if(!s)return `<div class="cdw lock">방 ${i+1}<br>비어있음</div>`;
   const c=clientOf(s),top=s.dr.length?s.dr[s.dr.length-1]:null;
-  return `<div class="cdw room"><span class="cc">${clientImg(s.c,'120px')}${s.g?griefChip(s.g):''}</span>
+  return `<div class="cdw room"><span class="cc">${clientImg(s.c,'130px')}${s.g?griefChip(s.g,s.c):''}</span>
     <div class="hint">남은 치료 <b>${s.pos}</b> ${man()?`<button class="sm" data-a="adjpos" data-v='[${i},-1]'>−</button><button class="sm" data-a="adjpos" data-v='[${i},1]'>＋</button>`:''}</div>
     <div class="dstack">${s.dr.length?[...s.dr].reverse().map(d=>dreamBar(d,'120px')).join(''):'<div class="hint">꿈 없음</div>'}</div></div>`;
 }
