@@ -20,7 +20,7 @@ h1,h2,h3{margin:0}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 .top .sp{flex:1}.tag{padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.35);font-size:12.5px}
 .tag.on{background:var(--gold);color:#222;font-weight:700}
-.grid{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(480px,1.3fr);gap:10px}
+.grid>div{min-width:0}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)!important}}.grid{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(480px,1.3fr);gap:10px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
 .box h3{font-size:15px;margin-bottom:6px;color:var(--gold)}.box h3.fh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}.box h3.fh::after{content:"▾";margin-left:auto;opacity:.7;transition:transform .15s}.box.folded h3.fh::after{transform:rotate(90deg)}.box.folded>.fb{display:none}.box.folded h3.fh{margin-bottom:0}
@@ -142,7 +142,7 @@ img.goal{width:170px;border-radius:8px;box-shadow:0 2px 6px #000}
 .nbe{width:94%;margin:0 auto;aspect-ratio:1.55;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .flip{clip-path:inset(0 33% 0 0)}.nbs{transform:translate(-50%,-50%)}.nbs .dk{position:absolute;left:2px;top:2px;background:rgba(0,0,0,.72);color:#fff;border-radius:8px;padding:0 6px;font-size:11px}
 .sl{position:absolute;transform:translate(-50%,-50%);width:3%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px #000;color:transparent;pointer-events:none}
-.lockc{position:absolute;background:rgba(10,8,6,.62);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.4em;pointer-events:none}
+.blk{position:absolute;transform:translate(-50%,-50%);width:4.8%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 2px 6px #000,inset 0 0 0 2px rgba(255,255,255,.55);font-size:1.1em}.blk.ins{background:radial-gradient(circle at 35% 30%,#d9c8ff,#6b49b8 60%,#2e1d5a);color:#fff}.blk.idea{background:radial-gradient(circle at 35% 30%,#fff4b0,#e3b93c 65%,#8a6410)}.lockc{position:absolute;background:rgba(10,8,6,.62);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.4em;pointer-events:none}
 .dlw{position:relative;width:100%;max-width:460px;margin:4px auto;user-select:none}.dlw img{width:100%;display:block;border-radius:50%}
 .dcb{position:absolute;transform:translate(-50%,-50%);width:9%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:15px;opacity:.65}
 .dcb.has{opacity:1;background:rgba(0,0,0,.72);border-color:#fff}.dcb.G{border-color:#5ccf78}.dcb.F{border-color:#b98bf0}.dcb.P{border-color:#ff7660}.dcb.res{width:12%;font-size:20px}
@@ -176,11 +176,11 @@ img.goal{width:170px;border-radius:8px;box-shadow:0 2px 6px #000}
 'use strict';
 /* =====================================================================
  *  무의식 온라인 — 룰 보조형 엔진
- *  - 모든 카운터(커피·하트상자·점수 등)는 수동 +/- 로도 고칠 수 있어 임시 데이터가 틀려도 진행 가능
+ *  - 모든 카운터(커피·하트 모양 상자·점수 등)는 수동 +/- 로도 고칠 수 있어 임시 데이터가 틀려도 진행 가능
  *  - tmp 표시된 데이터는 BOARD(data.js)만 고치면 반영됨
  * ===================================================================== */
 const CANCEL={cancel:1};
-const QN={G:'성장',F:'자유',P:'열정'},QI={G:'🌱',F:'🕊',P:'🔥'},LV=['◇','⬡','○'],LVN=['마이너','중간','메이저'];
+const QN={G:'성장',F:'자유',P:'열정'},QI={G:'🌱',F:'🕊',P:'🔥'},LV=['◇','⬡','○'],LVN=['저심도','중심도','고심도'];
 const LN={THE:'극장',LIB:'도서관',OPE:'오페라',UNI:'대학',MUS:'박물관',CAF:'카페'},LI={THE:'🎭',LIB:'📚',OPE:'🎩',UNI:'🏛️',MUS:'🎨',CAF:'☕'};
 const DN={G:'초록',R:'빨강',P:'보라'};
 const COLS=['yellow','teal','pink','brown'],CN={yellow:'노랑',teal:'청록',pink:'분홍',brown:'갈색'};
@@ -207,7 +207,7 @@ function tk(t){
   if(t.startsWith('vp:'))return `<b>${t.slice(3)}점</b>`;
   if(t.startsWith('optmad:'))return '🌑광기통찰(선택)';
   if(t.startsWith('ink:'))return '🖋️×'+t.slice(4)+'까지';
-  return ({coffee:'☕',idea:'💡',hsb:'💚',res:'🗞️획득',play:'🗞️사용',pub:'📘논문',nb:'➕타일',nbfx:'⚡타일효과',prof:'🚶교수이동',freud:'🎩프로이트',locany:'📍장소효과',ink:'🖋️잉크병',rep:'⭐평판',profF:'🚶→프로이트',madness:'🌀광기+1',e:'⬆승급',t:'↔전이',s:'⬇억제'})[t]||esc(t);
+  return ({coffee:'☕',idea:'💡',hsb:'💚',res:'🗞️획득',play:'🗞️사용',pub:'📘논문',nb:'➕타일',nbfx:'⚡타일효과',prof:'🚶교수이동',freud:'🎩프로이트',locany:'📍장소효과',ink:'🖋️잉크병',rep:'⭐평판',profF:'🚶→프로이트',madness:'🌀광기+1',e:'⬆끌어올리기',t:'↔이동',s:'⬇억제'})[t]||esc(t);
 }
 const fxHTML=f=>!f?'':(f.cost?f.cost.map(tk).join(' ')+' ▶ ':'')+(f.gain||[]).map(tk).join(' ')+(f.loc?` ${LI[f.loc]}`:'');
 const tileDraw=(r,w)=>{const t=TILE(r);if(!t)return'';const b=t.banner||t.ban,lv=r.l===0?'st':r.l===4?'md':'l'+r.l;
@@ -218,6 +218,7 @@ const tileDraw=(r,w)=>{const t=TILE(r);if(!t)return'';const b=t.banner||t.ban,lv
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200);}
 function log(m){G.log.unshift(m);if(G.log.length>120)G.log.length=120;}
 function ask(title,opts,cfg={}){
+  if(UI.bot)return Promise.resolve(botPick(title,opts,cfg));
   // 팝업 대신 상단 행동바 안에 선택지를 띄운다 (스위트랜드 방식)
   return new Promise((res,rej)=>{UI.prompt={title,opts,cfg,res,rej};render();window.scrollTo({top:0,behavior:'smooth'});});
 }
@@ -227,9 +228,9 @@ function answerPrompt(kind,i){
   render();
 }
 async function flow(fn){ // 취소 시 되돌리는 안전 실행
-  if(UI.busy)return;UI.busy=true;const snap=JSON.stringify(G);
-  try{await fn();}catch(e){if(e===CANCEL){G=JSON.parse(snap);toast('취소했어요');}else{console.error(e);G=JSON.parse(snap);toast('오류: '+e.message);}}
-  UI.busy=false;UI.pickV=null;checkGoals();commit();
+  if(UI.busy)return false;UI.busy=true;const snap=JSON.stringify(G);let ok=true;
+  try{await fn();}catch(e){ok=false;if(e===CANCEL){G=JSON.parse(snap);toast('취소했어요');}else{console.error(e);G=JSON.parse(snap);toast('오류: '+e.message);}}
+  UI.busy=false;UI.pickV=null;checkGoals();commit();return ok;
 }
 
 /* ------------------------------ 통찰 다이얼 ------------------------------ */
@@ -282,11 +283,11 @@ async function runFx(p,fx,note){
 }
 const addCoffee=(p,n=1)=>{p.coffee=Math.min(6,p.coffee+n);};
 const hasR=(p,i)=>p.cl.some(x=>x&&x.c.k==='R'&&x.c.i===i&&!x.g)||p.cured.some(c=>c.k==='R'&&c.i===i);
-function addHSB(p){if(p.hsb>=BOARD.hsbMax){toast('하트상자는 최대 '+BOARD.hsbMax+'개 — 먼저 「💚→2점」으로 비워야 해요(이번 건 사라짐)');return;}p.hsb++;}
+function addHSB(p){if(p.hsb>=BOARD.hsbMax){toast('하트 모양 상자는 최대 '+BOARD.hsbMax+'개 — 먼저 「💚→2점」으로 비워야 해요(이번 건 사라짐)');return;}p.hsb++;}
 async function gain(p,t){
   if(t.startsWith('gen:')){const spec=t.slice(4);if(spec[1]==='M'){await putMad(p,spec[0]);return;}let q=spec[0];if(q==='A')q=await askQ('생성할 통찰의 색');await genIns(p,q,+spec[1]-1);return;}
   if(t.startsWith('vp:')){p.vp+=+t.slice(3);return;}
-  if(t.startsWith('optmad:')){const q=t.slice(7);if(!canPay(p,[q+'1']))return;const go=await ask('야생 연구카드: 마이너 1개를 써서 광기 통찰 생성?',[{k:1,t:`${QI[q]}${QN[q]} 마이너 1개 → ${QI[q]} 광기 통찰 1개`}],{skip:'안 함'});if(go){await pay(p,q+'1');await putMad(p,q);}return;}
+  if(t.startsWith('optmad:')){const q=t.slice(7);if(!canPay(p,[q+'1']))return;const go=await ask('야생 연구 카드: 저심도 1개를 써서 광기 통찰 생성?',[{k:1,t:`${QI[q]}${QN[q]} 저심도 1개 → ${QI[q]} 광기 통찰 1개`}],{skip:'안 함'});if(go){await pay(p,q+'1');await putMad(p,q);}return;}
   if(t.startsWith('loc:')){await triggerLoc(p,null,{tag:t.slice(4),extra:1});return;}
   if(t.startsWith('dark:')){await putMad(p,t.slice(5),{free:true,fromReserve:false});return;}
   if(t.startsWith('ink:')){await moveInk(p,1,+t.slice(4));return;}
@@ -295,20 +296,20 @@ async function gain(p,t){
     case'madness':p.madness++;break;
     case'idea':p.bright++;break;
     case'hsb':addHSB(p);break;
-    case'e':{if(hasR(p,5)){const alt=await ask('승급',[{k:'e',t:'승급 1회'},{k:'g',t:'대신 아무색 마이너 통찰 2개 생성 (포사너)'}]);if(alt==='g'){await gain(p,'gen:A1');await gain(p,'gen:A1');break;}}const nm=NM();const c=await askCell(p,'승급할 통찰',(q,l)=>l<2||(nm&&crackFree(p,q,0)));
-      if(nm){const ci={0:2,1:1,2:0}[c.l];let tc=false;if(c.l===2)tc=true;else if(crackFree(p,c.q,ci)){tc=(await ask('어디로 승급?',[{k:0,t:'한 단계 바깥 고리'},{k:1,t:`${CRACKN[ci]} 균열로 (광기 +${CRACKMAD[ci]})`}]))===1;}
+    case'e':{if(hasR(p,5)){const alt=await ask('끌어올리기',[{k:'e',t:'끌어올리기 1회'},{k:'g',t:'대신 아무색 저심도 통찰 2개 생성 (포사너)'}]);if(alt==='g'){await gain(p,'gen:A1');await gain(p,'gen:A1');break;}}const nm=NM();const c=await askCell(p,'끌어올릴 통찰',(q,l)=>l<2||(nm&&crackFree(p,q,0)));
+      if(nm){const ci={0:2,1:1,2:0}[c.l];let tc=false;if(c.l===2)tc=true;else if(crackFree(p,c.q,ci)){tc=(await ask('어디로 끌어올릴까요?',[{k:0,t:'한 단계 바깥 고리'},{k:1,t:`${CRACKN[ci]} 균열로 (광기 +${CRACKMAD[ci]})`}]))===1;}
         if(tc){p.dial[c.q][c.l]--;p.crack[c.q][ci]++;p.madness+=CRACKMAD[ci];break;}}
       p.dial[c.q][c.l]--;p.dial[c.q][c.l+1]++;break;}
-    case't':{const c=await askCell(p,'전이할 통찰(다른 색으로, 같은 고리)');
+    case't':{const c=await askCell(p,'이동할 통찰(다른 색으로, 같은 고리)');
       if(NM()&&c.l>=1){const o=[];
-        if(c.l===1&&crackFree(p,c.q,2))o.push({k:'c2',t:`시계방향: ${QN[c.q]} 큰 균열 (광기 +2)`});
-        if(c.l===2){if(crackFree(p,c.q,0))o.push({k:'c0',t:`시계방향: ${QN[c.q]} 작은 균열 (광기 +0)`});if(crackFree(p,c.q,1))o.push({k:'c1',t:`시계방향: ${QN[c.q]} 중간 균열 (광기 +1)`});}
-        if(crackFree(p,prevSec(c.q),2))o.push({k:'p',t:`반시계방향: ${QN[prevSec(c.q)]} 큰 균열 (성질도 바뀜, 광기 +2)`});
-        if(o.length){const k=await ask('전이 — 균열로',o);p.dial[c.q][c.l]--;if(k==='p'){p.crack[prevSec(c.q)][2]++;p.madness+=2;}else{const i=+k[1];p.crack[c.q][i]++;p.madness+=CRACKMAD[i];}break;}}const qs='GFP'.replace(c.q,'');const nq=await ask('어느 색으로?',qs.split('').map(q=>({k:q,t:`${QI[q]} ${QN[q]}`})));p.dial[c.q][c.l]--;p.dial[nq][c.l]++;break;}
+        if(c.l===1&&crackFree(p,c.q,2))o.push({k:'c2',t:`시계방향: ${QN[c.q]} 대형 균열 (광기 +2)`});
+        if(c.l===2){if(crackFree(p,c.q,0))o.push({k:'c0',t:`시계방향: ${QN[c.q]} 소형 균열 (광기 +0)`});if(crackFree(p,c.q,1))o.push({k:'c1',t:`시계방향: ${QN[c.q]} 중형 균열 (광기 +1)`});}
+        if(crackFree(p,prevSec(c.q),2))o.push({k:'p',t:`반시계방향: ${QN[prevSec(c.q)]} 대형 균열 (성질도 바뀜, 광기 +2)`});
+        if(o.length){const k=await ask('이동 — 균열로',o);p.dial[c.q][c.l]--;if(k==='p'){p.crack[prevSec(c.q)][2]++;p.madness+=2;}else{const i=+k[1];p.crack[c.q][i]++;p.madness+=CRACKMAD[i];}break;}}const qs='GFP'.replace(c.q,'');const nq=await ask('어느 색으로?',qs.split('').map(q=>({k:q,t:`${QI[q]} ${QN[q]}`})));p.dial[c.q][c.l]--;p.dial[nq][c.l]++;break;}
     case's':{const c=await askCell(p,'억제할 통찰(한 단계 안쪽으로)');suppressAt(p,c.q,c.l);break;}
     case'res':await gainResearch(p);break;
     case'play':await playResearch(p,1);break;
-    case'pub':{if(hasR(p,3)){const k=await ask('논문 발행 또는 대체',[{k:'p',t:'논문 발행'},{k:'r',t:'대신 연구카드 1장 획득 + 1장 사용 (쇠르츠발트)'}]);if(k==='r'){await gainResearch(p);await playResearch(p,1);break;}}await publish(p);break;}
+    case'pub':{if(hasR(p,3)){const k=await ask('논문 발표 또는 대체',[{k:'p',t:'논문 발표'},{k:'r',t:'대신 연구 카드 1장 획득 + 1장 사용 (쇠르츠발트)'}]);if(k==='r'){await gainResearch(p);await playResearch(p,1);break;}}await publish(p);break;}
     case'nb':await gainTile(p,0,true);break;
     case'nbfx':await nbEffect(p);break;
     case'profF':{if(p.prof===G.freud){toast('이미 프로이트와 같은 장소예요');break;}p.prof=G.freud;commit();await triggerLoc(p,p.prof);break;}
@@ -341,7 +342,7 @@ async function triggerLoc(p,loc,o={}){
   const LIM=(hasR(p,1)?6:5)+gm(p),PL=hasR(p,1)?1:0;
   if(o.tag){n=Math.min(LIM,tg+PL);} else {
     const m=await ask(`${LI[lc]}${LN[lc]} 장소 효과 — 발동 횟수 기준`,[{k:'f',t:`인물 수: ${fig}회`},{k:'t',t:`내 태그 수: ${tg}회`}]);n=Math.min(LIM,(m==='f'?fig:tg)+PL);}
-  if(p.bright>0){const b=await ask(`현재 ${n}회 — 밝은 아이디어로 +2회씩(최대 5회)`,rng(Math.min(p.bright,3)+1).map(i=>({k:i,t:`${i}개 사용 → ${Math.min(LIM,n+2*i)}회`})));p.bright-=b;n=Math.min(LIM,n+2*b);}
+  if(p.bright>0){const b=await ask(`현재 ${n}회 — 기발한 아이디어로 +2회씩(최대 5회)`,rng(Math.min(p.bright,3)+1).map(i=>({k:i,t:`${i}개 사용 → ${Math.min(LIM,n+2*i)}회`})));p.bright-=b;n=Math.min(LIM,n+2*b);}
   for(let i=0;i<n;i++){
     const opts=fx.map((f,k)=>({k,t:fxHTML(f),dis:f.cost&&!canPay(p,f.cost)}));
     const k=await ask(`${LI[lc]}${LN[lc]} 효과 ${i+1}/${n}`+(BOARD.locFxTmp.includes(lc)?' (임시값)':''),opts,{skip:'남은 효과 포기'});
@@ -387,7 +388,7 @@ async function triggerRep(p){
 async function mirrorTrig(p){
   const ms=[...p.cl.filter(x=>x&&!x.g).map(x=>x.c),...p.cured].filter(c=>c.k==='M');
   for(const c of ms){const e=MIRROR[c.i][c.side];
-    const go=await ask(`🪞 거울 환자(${MIRROR[c.i].name}) 효과 발동?`,[{k:1,t:mirrorText(c)}],{skip:'발동 안 함'});if(!go)continue;
+    const go=await ask(`🪞 거울 내담자(${MIRROR[c.i].name}) 효과 발동?`,[{k:1,t:mirrorText(c)}],{skip:'발동 안 함'});if(!go)continue;
     if(e.opt){const k=await ask('택1',e.opt.map((g,i)=>({k:i,t:g.map(tk).join(' ')})));for(const t of e.opt[k])await gain(p,t);}
     else for(const t of e.gain)await gain(p,t);
   }
@@ -400,50 +401,50 @@ async function repActs(p,times){
   }
 }
 
-/* ------------------------------ 연구카드 / 논문 ------------------------------ */
+/* ------------------------------ 연구 카드 / 논문 ------------------------------ */
 function drawRes(){if(!G.decks.research.length)return null;return G.decks.research.pop();}
 async function gainResearch(p){
   const c=drawRes();if(c==null){toast('연구 덱이 비었어요');return;}
   p.hand.push(c);if(hasR(p,11))addCoffee(p);
   if(G.disp.research.length){
-    const k=await ask('방금 받은 카드와 전시 카드 교환?',[...G.disp.research.map((r,i)=>({k:i,t:resHTML(r)})),],{skip:'교환 안 함'});
-    if(k!=null){const idx=p.hand.length-1;const t=p.hand[idx];p.hand[idx]=G.disp.research[k];G.disp.research[k]=t;}
+    const k=await ask('전시 카드와 교환할 전시 카드 선택 (손의 카드 중 아무거나 교환 가능)',[...G.disp.research.map((r,i)=>({k:i,t:resHTML(r)})),],{skip:'교환 안 함'});
+    if(k!=null){const hk=await ask('전시 카드와 맞바꿀 손의 카드',p.hand.map((r,i)=>({k:i,t:resHTML(r)})));const idx=hk==null?p.hand.length-1:hk;const t=p.hand[idx];p.hand[idx]=G.disp.research[k];G.disp.research[k]=t;}
   }
 }
 const resHTML=i=>{const r=RES[i];return `<span style="color:${volColor(r.vol)}">■${QN[r.vol]||'야생'}${r.dbl?'×2':''}</span> ${r.tags.map(t=>LI[t]).join('')} ${(r.gain||[]).map(tk).join(' ')}`;};
 async function playResearch(p,max){
   for(let n=0;n<max;n++){
-    if(!p.hand.length){toast('손에 연구카드가 없어요');return;}
-    const k=await ask(`연구카드 사용 (${n+1}/${max})`,p.hand.map((r,i)=>({k:i,t:resHTML(r)})),{skip:n?true:false});
+    if(!p.hand.length){toast('손에 연구 카드가 없어요');return;}
+    const k=await ask(`연구 카드 사용 (${n+1}/${max})`,p.hand.map((r,i)=>({k:i,t:resHTML(r)})),{skip:n?true:false});
     if(k==null)return;
-    const [c]=p.hand.splice(k,1);p.inplay.push(c);log(`${p.name} 연구카드 사용`);commit();
+    const [c]=p.hand.splice(k,1);p.inplay.push(c);log(`${p.name} 연구 카드 사용`);commit();
     for(const g of RES[c].gain)await gain(p,g);
   }
 }
 async function publish(p){
   const avail=BOARD.treatises.map((t,i)=>({t,i})).filter(x=>!G.treat.some(y=>y.i===x.i)&&(!x.t.dead||NM()));
-  if(!avail.length){toast('발행할 논문이 없어요');return;}
-  if(p.pcOwned<=0){toast('플레이어색 통찰이 필요해요');return;}
-  const ti=await ask('발행할 논문',avail.map(x=>({k:x.i,t:`${x.t.vols.map(v=>`<span style="color:${volColor(v)}">■</span>`).join('')} ${x.t.vp}점 · 태그 ${x.t.tags.map(l=>LI[l]).join('')}`})));
+  if(!avail.length){toast('발표할 논문이 없어요');return;}
+  if(p.pcOwned<=0){toast('플레이어 색상 통찰이 필요해요');return;}
+  const ti=await ask('발표할 논문',avail.map(x=>({k:x.i,t:`${x.t.vols.map(v=>`<span style="color:${volColor(v)}">■</span>`).join('')} ${x.t.vp}점 · 태그 ${x.t.tags.map(l=>LI[l]).join('')}`})));
   const T=BOARD.treatises[ti];const cards=[];
   const pool=[...p.inplay];const cites=[];
   for(let v=0;v<T.vols.length;v++){
     const col=T.vols[v];const opts=[];
     pool.forEach(i=>{if(!volOk(RES[i].vol,col))return;if(RES[i].dbl&&!(v===0&&T.vols.length>1&&volOk(RES[i].vol,T.vols[1])))return;opts.push({k:'o'+i,t:`내 카드: ${resHTML(i)}`});});
     if(v>0)G.treat.forEach((tr,ix)=>{if(tr.o!==p.id){const top=tr.cards[tr.cards.length-1];const used=cites.filter(c=>c.ix===ix).length;const cc=tr.cards[tr.cards.length-1-used];if(cc!=null&&!RES[cc].dbl&&volOk(RES[cc].vol,col))opts.push({k:'c'+ix,t:`${G.players[tr.o].name}의 논문 볼륨 인용 (그가 2점+💡)`});}});
-    if(!opts.length)throw Object.assign(new Error('볼륨이 모자라 발행할 수 없어요'),{});
+    if(!opts.length)throw Object.assign(new Error('볼륨이 모자라 발표할 수 없어요'),{});
     const k=opts.length===1&&v>0?opts[0].k:await ask(`${v+1}번째 볼륨(${QN[col]})`,opts);
     if(k[0]==='o'){const id=+k.slice(1);pool.splice(pool.indexOf(id),1);cards.push(id);if(RES[id].dbl)v++;}
     else{const ix=+k.slice(1);const tr=G.treat[ix];const used=cites.filter(c=>c.ix===ix).length;cards.push(tr.cards[tr.cards.length-1-used]);cites.push({ix});}
   }
   cites.forEach(c=>{const tr=G.treat[c.ix];tr.cards.pop();const o=G.players[tr.o];if(BOARD.treatises[tr.i].dead){o.madness++;o.bright++;}else{o.vp+=2;o.bright++;}});
   cards.forEach(i=>{const x=p.inplay.indexOf(i);if(x>=0)p.inplay.splice(x,1);});
-  // 플레이어색 통찰 1개 올리기
+  // 플레이어 색상 통찰 1개 올리기
   if(p.res>0)p.res--;else{const c=await askCell(p,'논문에 올릴 통찰을 다이얼에서 빼세요',()=>true,{force:true});p.dial[c.q][c.l]--;}
-  p.pcOwned--;p.vp+=T.vp;G.treat.push({i:ti,o:p.id,cards});log(`📘 ${p.name} 논문 발행 (+${T.vp}점)`);
+  p.pcOwned--;p.vp+=T.vp;G.treat.push({i:ti,o:p.id,cards});log(`📘 ${p.name} 논문 발표 (+${T.vp}점)`);
 }
 
-/* ------------------------------ 노트북 타일 ------------------------------ */
+/* ------------------------------ 노트 타일 ------------------------------ */
 function refillTiles(){
   [1,2].forEach(l=>{const d=G.nb[l];
     if(d.right==null&&d.center!=null){d.right=d.center;d.center=null;}
@@ -480,13 +481,13 @@ async function placeTile(p,ref){
   }
 }
 function checkComplete(p,r,c){
-  if(p.nb[r].every(x=>x)&&!p.rowU[r]){p.rowU[r]=true;p.pcOwned++;p.res++;log(`${p.name} ${r+1}행 완성 → 플레이어색 통찰 해금`);}
-  if(p.nb.every(row=>row[c])&&!p.colU[c]){p.colU[c]=true;p.pcOwned++;p.res++;log(`${p.name} ${c+1}열 완성 → 플레이어색 통찰 해금`);}
-  if(p.nb.every(row=>row.every(x=>x))&&!p.full){p.full=true;gainRep(p,'노트북 9칸');}
+  if(p.nb[r].every(x=>x)&&!p.rowU[r]){p.rowU[r]=true;p.pcOwned++;p.res++;log(`${p.name} ${r+1}행 완성 → 플레이어 색상 통찰 해금`);}
+  if(p.nb.every(row=>row[c])&&!p.colU[c]){p.colU[c]=true;p.pcOwned++;p.res++;log(`${p.name} ${c+1}열 완성 → 플레이어 색상 통찰 해금`);}
+  if(p.nb.every(row=>row.every(x=>x))&&!p.full){p.full=true;gainRep(p,'노트 9칸');}
 }
 async function nbEffect(p){
   const opts=[];p.nb.forEach((row,r)=>row.forEach((t,c)=>{if(t&&TILE(t).main)opts.push({k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,dis:TILE(t).main.cost&&!canPay(p,TILE(t).main.cost)});}));
-  if(!opts.length)return;const k=await ask('발동할 노트북 타일 효과',opts,{skip:true});if(k==null)return;
+  if(!opts.length)return;const k=await ask('발동할 노트 타일 효과',opts,{skip:true});if(k==null)return;
   await runFx(p,TILE(p.nb[(k/3)|0][k%3]).main);
 }
 
@@ -522,12 +523,12 @@ async function inkEffect(p){
   }
 }
 
-/* ------------------------------ 미팅 테이블 ------------------------------ */
+/* ------------------------------ 회의 테이블 ------------------------------ */
 const VX=[8,135,265,392],VY=[8,105,205,300];
 const cellXY=(cx,cy)=>({x:20+cx*130,y:20+cy*100});
 const adjActs=(vx,vy)=>{const o=[];for(let cy=Math.max(0,vy-1);cy<=Math.min(2,vy);cy++)for(let cx=Math.max(0,vx-1);cx<=Math.min(2,vx);cx++)o.push(cy*3+cx);return o;};
 const blocked=(vx,vy)=>(G.np===2&&(vx===0||vx===3))||(G.np===3&&(vx===0||vx===3)&&(vy===0||vy===3));
-function pickVertex(list){return new Promise((res,rej)=>{UI.pickV={list,res,rej};render();});}
+function pickVertex(list){if(UI.bot)return Promise.resolve(list[Math.random()*list.length|0]);return new Promise((res,rej)=>{UI.pickV={list,res,rej};render();});}
 async function stateIdeas(p){
   const own=G.table.filter(x=>x.o===p.id);
   const free=[];for(let vx=0;vx<4;vx++)for(let vy=0;vy<4;vy++)if(!blocked(vx,vy)&&!G.table.some(x=>x.vx===vx&&x.vy===vy))free.push(vx+','+vy);
@@ -537,7 +538,7 @@ async function stateIdeas(p){
   const maxN=Math.min(2+gm(p),p.ideaSup+p.bright);let n=1;
   if(maxN>1)n=await ask('아이디어 몇 개를 놓을까요?',rng(maxN).map(i=>({k:i+1,t:`${i+1}개`+(i?` (같은 행동을 ${i+1}번)`:'')})));
   let b=0;const own_n=Math.min(n,p.ideaSup);
-  if(p.bright>0&&n>0){const lo=Math.max(0,n-p.ideaSup),hi=Math.min(n,p.bright);if(lo<hi){b=await ask('밝은 아이디어로 대체할까요?',rng(hi-lo+1).map(i=>({k:lo+i,t:`밝은 아이디어 ${lo+i}개 사용`})));}else b=lo;}
+  if(p.bright>0&&n>0){const lo=Math.max(0,n-p.ideaSup),hi=Math.min(n,p.bright);if(lo<hi){b=await ask('기발한 아이디어로 대체할까요?',rng(hi-lo+1).map(i=>({k:lo+i,t:`기발한 아이디어 ${lo+i}개 사용`})));}else b=lo;}
   const used=own.flatMap(x=>x.act2!=null?[x.act,x.act2]:[x.act]);
   const acts=adjActs(vx,vy).filter(a=>!used.includes(a));
   if(!acts.length)throw Object.assign(new Error('가리킬 수 있는 행동칸이 없어요'),{});
@@ -551,10 +552,10 @@ async function stateIdeas(p){
   let mv=BOARD.inkRows[vy];
   if(hasR(p,6)){const k=await ask('구스타프 클림트: 잉크병 이동 +1?',[{k:1,t:'+1칸 이동'}],{skip:'그대로'});if(k)mv+=1;}
   if(G.opts.pets&&p.pet<4&&mv>1){const mx=Math.min(2+gm(p),mv-1,4-p.pet);if(mx>0){const k=await ask(`🐾 펫에게 잉크병 이동 할당 (이동 ${mv}칸, 최소 1칸은 이동)`,rng(mx+1).map(i=>({k:i,t:i?`${i}칸을 펫에게 → 펫 Lv+${i}`:'할당 안 함'})));mv-=k;p.pet+=k;}}
-  while(p.bright>0){const k=await ask(`잉크병 이동 ${mv}칸 — 밝은 아이디어로 ±1 (보유 ${p.bright})`,[{k:1,t:'+1칸'},{k:-1,t:'-1칸',dis:mv<=1}],{skip:'그대로 이동'});if(k==null)break;mv+=k;p.bright--;}
+  while(p.bright>0){const k=await ask(`잉크병 이동 ${mv}칸 — 기발한 아이디어로 ±1 (보유 ${p.bright})`,[{k:1,t:'+1칸'},{k:-1,t:'-1칸',dis:mv<=1}],{skip:'그대로 이동'});if(k==null)break;mv+=k;p.bright--;}
   await advanceInk(p,mv);log(`🖋️ ${p.name} 잉크병 ${mv}칸`);commit();await inkEffect(p);
   G.table=G.table.filter(x=>!(x.o===p.id&&x.b>0&&false));
-  // 밝은 아이디어 회수
+  // 기발한 아이디어 회수
   G.table.forEach(x=>{if(x.o===p.id&&x.b>0){p.bright+=0;x.n-=x.b;x.b=0;}});G.table=G.table.filter(x=>x.n>0);
   p.acted=true;
 }
@@ -562,10 +563,10 @@ async function doAction(p,a){
   const id=BOARD.actions[a].id;
   if(id==='nb1'||id==='nb2'||id==='nb3'){const cf=BOARD.actions[a].cap;if(p.coffee<cf){toast('커피가 모자라요');return;}p.coffee-=cf;await gainTile(p,cf-1,false);}
   else if(id==='gen3'){for(const q of 'GFP')await genIns(p,q,0);}
-  else if(id==='play'){const k=await ask('연구카드 사용 또는 논문 발행',[{k:'p',t:'연구카드 1-2장 사용'},{k:'u',t:'논문 발행'}]);if(k==='p')await playResearch(p,2);else await gain(p,'pub');}
+  else if(id==='play'){const k=await ask('연구 카드 사용 또는 논문 발표',[{k:'p',t:'연구 카드 1-2장 사용'},{k:'u',t:'논문 발표'}]);if(k==='p')await playResearch(p,2);else await gain(p,'pub');}
   else if(id==='prof')await moveProf(p);
-  else if(id==='elev'){for(let i=0;i<2;i++){if(!cells(p,(q,l)=>l<2).length)break;const k=await ask(`승급 ${i+1}/2`,[{k:1,t:'승급'}],{skip:true});if(!k)break;await gain(p,'e');}
-    const k=await ask('전이 1회',[{k:1,t:'전이'}],{skip:true});if(k&&cells(p).length)await gain(p,'t');}
+  else if(id==='elev'){for(let i=0;i<2;i++){if(!cells(p,(q,l)=>l<2).length)break;const k=await ask(`끌어올리기 ${i+1}/2`,[{k:1,t:'끌어올리기'}],{skip:true});if(!k)break;await gain(p,'e');}
+    const k=await ask('이동 1회',[{k:1,t:'이동'}],{skip:true});if(k&&cells(p).length)await gain(p,'t');}
   else if(id==='res')await gainResearch(p);
   else if(id==='freud')await moveFreud(p);
 }
@@ -576,25 +577,25 @@ async function claimLocBonus(p,l){
 }
 async function recall(p){
   const spots=new Set(G.table.filter(x=>x.o===p.id).map(x=>x.vx+','+x.vy));
-  if(!spots.size)throw Object.assign(new Error('테이블에 아이디어가 없어요'),{});
-  addCoffee(p,spots.size);
+  if(!spots.size&&p.ideaSup>0)throw Object.assign(new Error('테이블에 아이디어가 없어요'),{});
+  if(spots.size)addCoffee(p,spots.size);
   G.table.filter(x=>x.o===p.id).forEach(x=>{p.ideaSup+=x.n-x.b;});G.table=G.table.filter(x=>x.o!==p.id);
-  if(hasR(p,0)){p.bright+=2;log('에곤 실레: 밝은 아이디어 +2');}
+  if(hasR(p,0)){p.bright+=2;log('에곤 실레: 기발한 아이디어 +2');}
   if(NM()&&p.madness>=13){p.madness=Math.max(0,p.madness-6);log('🌑 광기 13+: 광기 6 반납');}
   log(`😴 ${p.name} 아이디어 회수 (커피 +${spots.size})`);commit();
   const near=[...new Set([p.prof,G.freud].concat(G.opts.journalist&&G.jr?[G.jr]:[]))];
   const locs=hasR(p,8)?[...BOARD.ring]:near;
   const opts=[];
   locs.forEach(l=>{if(G.locB[l].some(x=>x==null)&&G.dist[DISTRICT[l]].tok>0)opts.push({k:'L'+l,t:`장소 보너스: ${LI[l]}${LN[l]}`});});
-  [...new Set(near.map(l=>DISTRICT[l]))].forEach(d=>{if(p.pcOwned>0&&G.dist[d].tok>0)opts.push({k:'D'+d,t:`지구 보너스: ${DN[d]} 지구 (태그 ${tagsInDistrict(p,d)}개)`});});
+  [...new Set(near.map(l=>DISTRICT[l]))].forEach(d=>{if(p.pcOwned>0&&G.dist[d].tok>0)opts.push({k:'D'+d,t:`구역 보너스: ${DN[d]} 구역 (태그 ${tagsInDistrict(p,d)}개)`});});
   if(opts.length){
     const k=await ask('휴식 보너스 선택',opts,{skip:'받지 않음'});
     if(k!=null){
       if(k[0]==='L')await claimLocBonus(p,k.slice(1));
       else{const d=k.slice(1);const my=tagsInDistrict(p,d);
-        const slot=await ask('지구 보너스 칸 (필요 태그 이상)',BOARD.districtSlots.map((n,j)=>({k:j,t:`[${n}] ${fxHTML(BOARD.districtFx[d][j])}`,dis:G.dist[d].slots[j]!=null||my+(G.fw===d?1:0)<n})));
+        const slot=await ask('구역 보너스 칸 (필요 태그 이상)',BOARD.districtSlots.map((n,j)=>({k:j,t:`[${n}] ${fxHTML(BOARD.districtFx[d][j])}`,dis:G.dist[d].slots[j]!=null||my+(G.fw===d?1:0)<n})));
         G.dist[d].slots[slot]=p.id;p.pcOwned--;if(p.res>0)p.res--;else{const c=await askCell(p,'올릴 통찰을 다이얼에서 빼세요',()=>true,{force:true});p.dial[c.q][c.l]--;}
-        if(G.fw===d){G.fw=DORD[(DORD.indexOf(d)+1)%3];log('🎆 불꽃놀이 이동 → '+DN[G.fw]+' 지구');}
+        if(G.fw===d){G.fw=DORD[(DORD.indexOf(d)+1)%3];log('🎆 불꽃놀이 이동 → '+DN[G.fw]+' 구역');}
         useToken(p,d);await runFx(p,BOARD.districtFx[d][slot]);}
     }
   }else toast('받을 수 있는 보너스가 없어요');
@@ -603,19 +604,19 @@ async function recall(p){
     if(l2.length){const k2=await ask('소피 짐머만: 장소 보너스 1개 추가',l2.map(l=>({k:l,t:`${LI[l]}${LN[l]}`})),{skip:true});if(k2)await claimLocBonus(p,k2);}
   }
 }
-function useToken(p,d){const D=G.dist[d];D.tok--;if(D.tok===7&&D.repTop){D.repTop=false;gainRep(p,'지구 토큰');}}
+function useToken(p,d){const D=G.dist[d];D.tok--;if(D.tok===7&&D.repTop){D.repTop=false;gainRep(p,'구역 토큰');}}
 const tagsInDistrict=(p,d)=>BOARD.ring.filter(l=>DISTRICT[l]===d).reduce((s,l)=>s+tagCount(p,l),0);
 
-/* ------------------------------ 환자 / 꿈 ------------------------------ */
+/* ------------------------------ 내담자 / 꿈 ------------------------------ */
 const mirrorText=c=>{const e=MIRROR[c.i][c.side];return e.opt?e.opt.map(g=>g.map(tk).join(' ')).join(' 또는 '):e.gain.map(tk).join(' ');};
-const clientOf=s=>s.c.k==='M'?{th:2,vp:7,tag:[],fx:'거울 환자('+MIRROR[s.c.i].name+'): 평판 트랙을 발동할 때 → '+mirrorText(s.c)}:s.c.k==='R'?ROUTINE[s.c.i]:CASESTUDY[s.c.i];
+const clientOf=s=>s.c.k==='M'?{th:2,vp:7,tag:[],fx:'거울 내담자('+MIRROR[s.c.i].name+'): 평판 트랙을 발동할 때 → '+mirrorText(s.c)}:s.c.k==='R'?ROUTINE[s.c.i]:CASESTUDY[s.c.i];
 const clientDraw=(c,w)=>{
-  if(c.k==='M'){const m=MIRROR[c.i];return `<div class="cc2 mir" style="width:${w}"><b>🪞 거울 환자 · ${m.name}</b><span>치료 💚💚 · 완치 <b>7점</b></span><small>평판 트랙 발동 시: ${mirrorText(c)}</small></div>`;}
+  if(c.k==='M'){const m=MIRROR[c.i];return `<div class="cc2 mir" style="width:${w}"><b>🪞 거울 내담자 · ${m.name}</b><span>치료 💚💚 · 완치 <b>7점</b></span><small>평판 트랙 발동 시: ${mirrorText(c)}</small></div>`;}
   const x=c.k==='R'?ROUTINE[c.i]:CASESTUDY[c.i],unc=c.i>=12;
-  return `<div class="cc2 ${c.k==='R'?'rou':'cas'}${unc?' unc':''}" style="width:${w}"><b>${unc?'🌑 으스스한 ':''}${c.k==='R'?'일반 환자':'사례연구'}</b><span>치료 ${'💚'.repeat(x.th)} · 완치 <b>${x.vp}점</b></span><span class="tg">${(x.tag||[]).map(t=>LI[t]).join('')}</span><small>${esc(x.fx||`종료점수: ${x.cond} ×${x.per}점 (최대 ${x.cap})`)}</small></div>`;};
+  return `<div class="cc2 ${c.k==='R'?'rou':'cas'}${unc?' unc':''}" style="width:${w}"><b>${unc?'🌑 으스스한 ':''}${c.k==='R'?'일반 내담자':'사례연구'}</b><span>치료 ${'💚'.repeat(x.th)} · 완치 <b>${x.vp}점</b></span><span class="tg">${(x.tag||[]).map(t=>LI[t]).join('')}</span><small>${esc(x.fx||`종료점수: ${x.cond} ×${x.per}점 (최대 ${x.cap})`)}</small></div>`;};
 const dreamOf=d=>d.k==='L'?LATENT[d.i]:d.k==='I'?{ill:ILLUSION[d.i],cost:[],th:0}:d.k==='N'?{nm:NM_DREAMS[d.i],cost:[],th:0}:MANIFEST[d.i];
 const dreamOk=(p,d)=>d.ill?true:d.nm?(canPay(p,['M',...d.nm.need])&&p.coffee>=(d.nm.coffee||0)):canPay(p,d.cost);
-const dreamTxt=d=>d.ill?'🌀 환상 꿈 (남은 칸 모두 치료)':d.nm?`🌑 악몽 꿈: 광기통찰 ${d.nm.need.map(insHTML).join('')}${d.nm.coffee?'☕':''} ▶ 카타르시스 · 광기+${d.nm.mad} ${d.nm.gain.map(tk).join(' ')}`:d.cost.map(insHTML).join('')+' ▶ '+'💚'.repeat(d.th)+' '+(d.gain||[]).map(tk).join(' ');
+const dreamTxt=d=>d.ill?'🌀 환상 꿈 (남은 칸 모두 치료)':d.nm?`🌑 악몽: 광기통찰 ${d.nm.need.map(insHTML).join('')}${d.nm.coffee?'☕':''} ▶ 카타르시스 · 광기+${d.nm.mad} ${d.nm.gain.map(tk).join(' ')}`:d.cost.map(insHTML).join('')+' ▶ '+'💚'.repeat(d.th)+' '+(d.gain||[]).map(tk).join(' ');
 function drawGrief(){const d=G.decks.grief;if(!d.length)return null;const i=d.pop();return i<24?clone(BOARD.griefDeck[i]):Object.assign({meta:true,icon:'nm'},clone(META[i-24]));}
 function newSlot(c,g,latent,manifest){const s={c,g,dr:[latent],pos:0};if(manifest)s.dr.push(manifest);s.pos=clientOf(s).th+(g?g.th:0);return s;}
 async function therapy(p,ci,n){
@@ -625,12 +626,12 @@ async function therapy(p,ci,n){
     s.pos--;
     if(s.g&&s.pos<=clientOf(s).th){
       const g=s.g;s.g=null;p.vp+=g.vp||0;log(`✨ ${p.name} 카타르시스`);
-      if(g.start){p.room2=true;p.office=null;log('2번째 사무실 방 열림');}
+      if(g.start){p.room2=true;p.office=null;log('보조 상담실 열림');}
       for(const t of g.fx||[])await gain(p,t);
       if(s.c.k==='R'&&ROUTINE[s.c.i]&&ROUTINE[s.c.i].unc){await putMad(p,ROUTINE[s.c.i].q,{free:true,fromReserve:false});log('🌑 어두운 통찰 획득');}
     }
     if(s.pos<=0){
-      const c=clientOf(s);p.vp+=c.vp;p.cured.push(s.c);p.cl[ci]=null;log(`💚 ${p.name} 환자 완치 (+${c.vp}점)`);
+      const c=clientOf(s);p.vp+=c.vp;p.cured.push(s.c);p.cl[ci]=null;log(`💚 ${p.name} 내담자 완치 (+${c.vp}점)`);
     }
   }
 }
@@ -643,7 +644,7 @@ async function illusionPay(p,f){
   }
   pairs.forEach(x=>{p.dial[x.q][x.l]-=2;p.res+=2;});
   for(let i=0;i<(f.sup||0);i++)await pay(p,'s');
-  if(f.idea){if(p.bright<f.idea)throw Object.assign(new Error('밝은 아이디어가 모자라요'),{});p.bright-=f.idea;}
+  if(f.idea){if(p.bright<f.idea)throw Object.assign(new Error('기발한 아이디어가 모자라요'),{});p.bright-=f.idea;}
   if(f.coffee){if(p.coffee<f.coffee)throw Object.assign(new Error('커피가 모자라요'),{});p.coffee-=f.coffee;}
 }
 async function treat(p,ci){
@@ -652,8 +653,8 @@ async function treat(p,ci){
   if(d.ill){await illusionPay(p,d.ill);s.dr.pop();log(`🌀 ${p.name} 환상 꿈 치료`);commit();await therapy(p,ci,s.pos);await triggerRep(p);return;}
   if(d.nm){const nd=d.nm;if(!dreamOk(p,d))throw Object.assign(new Error('광기 통찰·통찰·커피가 모자라요'),{});
     await pay(p,'M');for(const c of nd.need)await pay(p,c);if(nd.coffee)p.coffee-=nd.coffee;
-    if(s.g&&s.g.meta){addHSB(p);log('변이 슬픔층 + 악몽 꿈 → 하트상자 +1');}
-    s.dr.pop();p.madness+=nd.mad;log(`🌑 ${p.name} 악몽 꿈 치료 (광기 +${nd.mad})`);commit();
+    if(s.g&&s.g.meta){addHSB(p);log('변이 상심의 막 + 악몽 → 하트 모양 상자 +1');}
+    s.dr.pop();p.madness+=nd.mad;log(`🌑 ${p.name} 악몽 치료 (광기 +${nd.mad})`);commit();
     const need=s.g?Math.max(1,s.pos-clientOf(s).th):1;await therapy(p,ci,need);for(const g of nd.gain)await gain(p,g);return;}
   if(!canPay(p,d.cost))throw Object.assign(new Error('통찰이 모자라요'),{});
   for(const c of d.cost)await pay(p,c);
@@ -661,7 +662,7 @@ async function treat(p,ci){
   if(d.choice){const k=await ask('보상 택1',d.choice.map(t=>({k:t,t:tk(t)})));gainsL.push(k);}
   if(d.vp)p.vp+=d.vp;
   const top=s.dr[s.dr.length-1];
-  if(top.k==='M'&&s.g&&d.icon&&s.g.icon&&d.icon.includes(s.g.icon)){addHSB(p);log('아이콘 일치 → 하트상자 +1');if(hasR(p,7))gainsL.push('gen:A3');}
+  if(top.k==='M'&&s.g&&d.icon&&s.g.icon&&d.icon.includes(s.g.icon)){addHSB(p);log('아이콘 일치 → 하트 모양 상자 +1');if(hasR(p,7))gainsL.push('gen:A3');}
   s.dr.pop();log(`🛋️ ${p.name} 치료 (치료 ${d.th})`);commit();
   await therapy(p,ci,d.th);
   for(const g of gainsL)await gain(p,g);
@@ -671,15 +672,15 @@ async function treatClients(p){
   for(let n=0;n<2*per;n++){
     const opts=[0,1].filter(i=>p.cl[i]&&done.filter(x=>x===p.cl[i].c.k+p.cl[i].c.i).length<per).map(i=>{const s=p.cl[i];const d=s.dr.length?dreamOf(s.dr[s.dr.length-1]):null;return{k:i,t:`방${i+1}: ${d?dreamTxt(d):'꿈 없음'}`,dis:!d||!dreamOk(p,d)};});
     if(!opts.length)break;
-    const k=await ask(`환자 치료 (${n+1}/${2*per})`,opts,{skip:n?'끝내기':false});if(k==null)break;
+    const k=await ask(`내담자 치료 (${n+1}/${2*per})`,opts,{skip:n?'끝내기':false});if(k==null)break;
     done.push(p.cl[k].c.k+p.cl[k].c.i);await treat(p,k);commit();
   }
 }
 async function useHSB(p){
   while(p.hsb>0){
-    const opts=[0,1].filter(i=>p.cl[i]).map(i=>({k:i,t:`방${i+1} 환자에게 치료점수 1 (남은 칸 ${p.cl[i].pos})`}));
+    const opts=[0,1].filter(i=>p.cl[i]).map(i=>({k:i,t:`방${i+1} 내담자에게 치료점수 1 (남은 칸 ${p.cl[i].pos})`}));
     if(!opts.length)break;
-    const k=await ask(`하트상자 사용 (보유 ${p.hsb})`,opts,{skip:'그만'});if(k==null)break;
+    const k=await ask(`하트 모양 상자 사용 (보유 ${p.hsb})`,opts,{skip:'그만'});if(k==null)break;
     p.hsb--;await therapy(p,k,1);commit();
   }
 }
@@ -689,18 +690,18 @@ async function draftClients(p){
     if(G.end&&G.round>G.endRound-0&&false)continue;
     const opts=[];['routine','case'].forEach(kind=>G.disp[kind].forEach((c,j)=>{const cc=kind==='routine'?ROUTINE[c.i]:CASESTUDY[c.i];opts.push({k:kind+j,t:`${kind==='routine'?'일반':'사례연구'} · 치료 ${cc.th}칸 · 완치 ${cc.vp}점 ${cc.tag?cc.tag.map(t=>LI[t]).join(''):''}`,sub:cc.fx||cc.cond});}));
     if(!opts.length)break;
-    const k=await ask(`방 ${ci+1}에 들일 환자 선택`,opts,{noCancel:true});
+    const k=await ask(`방 ${ci+1}에 들일 내담자 선택`,opts,{noCancel:true});
     const kind=k.startsWith('routine')?'routine':'case';const j=+k.slice(kind.length);
     const card=G.disp[kind].splice(j,1)[0];refillClient(kind);
     const g=card.g;let lat=null;
-    if(G.opts.illusion&&G.decks.ill&&G.decks.ill.length){const kk=await ask('아래에 깔 꿈 카드',[{k:'L',t:'잠재 꿈 한 장 (덱 맨 위)'},{k:'I',t:'🌀 환상 꿈 한 장 — 남은 치료 칸을 한 번에 채우고 평판 트랙 발동'}],{noCancel:true});if(kk==='I')lat={k:'I',i:G.decks.ill.pop()};}
+    if(G.opts.illusion&&G.decks.ill&&G.decks.ill.length){const kk=await ask('아래에 깔 꿈 카드',[{k:'L',t:'잠재몽 한 장 (덱 맨 위)'},{k:'I',t:'🌀 환상 꿈 한 장 — 남은 치료 칸을 한 번에 채우고 평판 트랙 발동'}],{noCancel:true});if(kk==='I')lat={k:'I',i:G.decks.ill.pop()};}
     if(!lat)lat=G.decks.latent.length?{k:'L',i:G.decks.latent.pop()}:null;
-    let man=null;const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,t:`발현 꿈: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
-    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',t:'🌑 악몽 꿈 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 꿈 덱 맨 위 한 장'});}
-    const mk=await ask('발현 꿈 카드 선택(잠재 꿈 위에 겹침)',mo,{noCancel:true});
+    let man=null;const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,t:`발현몽: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
+    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',t:'🌑 악몽 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 덱 맨 위 한 장'});}
+    const mk=await ask('발현몽 카드 선택(잠재몽 위에 겹침)',mo,{noCancel:true});
     if(mk==='nm'||mk==='nmdeck'){if(mk==='nm'){man={k:'N',i:G.disp.nm};G.disp.nm=G.decks.nm.length?G.decks.nm.pop():null;}else if(G.decks.nm.length)man={k:'N',i:G.decks.nm.pop()};}
     else if(mk==='deck'){if(G.decks.manifest.length)man={k:'M',i:G.decks.manifest.pop()};}else{const j2=+mk.slice(1);man={k:'M',i:G.disp.manifest.splice(j2,1)[0]};if(G.decks.manifest.length)G.disp.manifest.push(G.decks.manifest.pop());}
-    p.cl[ci]=newSlot({k:kind==='routine'?'R':'C',i:card.i},g,lat,man);log(`🧑‍⚕️ ${p.name} 새 환자 영입`);commit();
+    p.cl[ci]=newSlot({k:kind==='routine'?'R':'C',i:card.i},g,lat,man);log(`🧑‍⚕️ ${p.name} 새 내담자 영입`);commit();
     // 시작 점수 칸에 VP: 데이터 없음
   }
 }
@@ -737,8 +738,8 @@ function finalScore(p){
   const rank=order.indexOf(p);const mult=rank===0?2:rank===1?1:0;
   const cnt=G.treat.filter(x=>x.o===p.id).length+p.cured.length;
   add(`평판 ${rank+1}위 보너스`,mult*cnt,`논문+완치 ${cnt} × ${mult}`);
-  const dcount=Object.values(G.dist).filter(d=>d.slots.includes(p.id)).length;add('다른 지구의 플레이어색 통찰',BOARD.finalDistrict[dcount]||0,`${dcount}개 지구`);
-  const rows=p.nb.filter(r=>r.every(x=>x)).length;add('완성한 노트북 행',BOARD.finalRows[rows]||0,`${rows}행`);
+  const dcount=Object.values(G.dist).filter(d=>d.slots.includes(p.id)).length;add('다른 구역의 플레이어 색상 통찰',BOARD.finalDistrict[dcount]||0,`${dcount}개 구역`);
+  const rows=p.nb.filter(r=>r.every(x=>x)).length;add('완성한 노트 타일 줄',BOARD.finalRows[rows]||0,`${rows}행`);
   const tg=new Set();BOARD.ring.forEach(l=>{if(tagCount(p,l)-wildTags(p)>0)tg.add(l);});const nT=Math.min(6,tg.size+wildTags(p));add('서로 다른 장소 태그',BOARD.finalLoc[nT]||0,`${nT}종`);
   [...p.cl.filter(s=>s&&s.c.k==='C'&&!s.g).map(s=>s.c),...p.cured.filter(c=>c.k==='C')].forEach(c=>{
     const cs=CASESTUDY[c.i];let n=null;
@@ -760,8 +761,8 @@ function finalScore(p){
     }
     const manual=(p.man&&p.man[c.i])||0;
     add(`사례연구: ${cs.cond}`,n==null?manual:Math.min(cs.cap,n*cs.per),n==null?'수동 입력(조건 미확정)':`${n} × ${cs.per} (최대 ${cs.cap})`);});
-  add('하트상자 ×2',p.hsb*2,`${p.hsb}개`);
-  const bi=p.bright+Math.floor(p.coffee/3);add('밝은 아이디어(커피 3→1 포함)',bi,`💡${p.bright} + ☕${p.coffee}`);
+  add('하트 모양 상자 ×2',p.hsb*2,`${p.hsb}개`);
+  const bi=p.bright+Math.floor(p.coffee/3);add('기발한 아이디어(커피 3→1 포함)',bi,`💡${p.bright} + ☕${p.coffee}`);
   return {lines,total:t};
 }
 
@@ -769,7 +770,7 @@ function finalScore(p){
 /* ------------------------------ 모듈 ------------------------------ */
 /* ------------------------------ 악몽 확장 ------------------------------ */
 const NM=()=>!!(G&&G.opts&&G.opts.nightmare);
-const CRACKCAP=[1,2,3],CRACKMAD=[0,1,2],CRACKN=['작은','중간','큰'],SEC=['G','F','P'];
+const CRACKCAP=[1,2,3],CRACKMAD=[0,1,2],CRACKN=['소형','중형','대형'],SEC=['G','F','P'];
 const prevSec=q=>SEC[(SEC.indexOf(q)+2)%3];
 const crackTot=(p,q)=>p.crack?p.crack[q][0]+p.crack[q][1]+p.crack[q][2]:0;
 const crackFree=(p,q,i)=>p.crack[q][i]<CRACKCAP[i];
@@ -786,7 +787,7 @@ function madnessCheck(){
   const low=Math.min(...G.players.map(p=>p.madness));log(`🌀 광기 확인 — 가장 낮은 광기 ${low}`);
   G.players.forEach(p=>{p.madness=Math.max(0,p.madness-low);if(p.madness){p.vp-=p.madness;log(`${p.name} 광기 ${p.madness} → -${p.madness}점`);}});
 }
-const MADFX=[[3,'교수를 시계 반대방향으로도 이동'],[5,'아이디어 2개를 서로 다른 행동칸에 놓기'],[8,'중간 통찰 전이를 무제한(언제든)'],[13,'아이디어 회수 시 광기 6 반납']];
+const MADFX=[[3,'교수를 시계 반대방향으로도 이동'],[5,'아이디어 2개를 서로 다른 행동칸에 놓기'],[8,'중심도 통찰 이동를 무제한(언제든)'],[13,'아이디어 회수 시 광기 6 반납']];
 const gm=p=>G.gramo===p.id?1:0;
 const DORD=['G','P','R'];
 function fwFix(){if(!G.fw)return;for(let i=0;i<3;i++){const D=G.dist[G.fw];if(D.tok>0&&D.slots.some(x=>x==null))break;G.fw=DORD[(DORD.indexOf(G.fw)+1)%3];}}
@@ -814,7 +815,7 @@ async function rdvEffect(p,id){
   if(id==='tbl'){const mine=G.table.filter(x=>x.o===p.id);if(!mine.length){toast('테이블에 내 아이디어가 없어요');return;}
     const k=await ask('발동할 행동칸(내 아이디어가 가리키는 곳)',mine.map((x,i)=>({k:i,t:BOARD.actions[x.act].name})));const x=mine[k];await doAction(p,x.act);await advanceInk(p,BOARD.inkRows[x.vy]);await inkEffect(p);}
   if(id==='rep2')await repActs(p,2);
-  if(id==='loc3'){const used=new Set();for(let i=0;i<3;i++){const opts=BOARD.ring.filter(l=>!used.has(DISTRICT[l])).map(l=>({k:l,t:`${LI[l]}${LN[l]} (${DN[DISTRICT[l]]} 지구)`}));const l=await ask(`장소 효과 ${i+1}/3 — 지구마다 한 곳씩`,opts);used.add(DISTRICT[l]);await triggerLoc(p,l,{tag:l,extra:1});}}
+  if(id==='loc3'){const used=new Set();for(let i=0;i<3;i++){const opts=BOARD.ring.filter(l=>!used.has(DISTRICT[l])).map(l=>({k:l,t:`${LI[l]}${LN[l]} (${DN[DISTRICT[l]]} 구역)`}));const l=await ask(`장소 효과 ${i+1}/3 — 구역마다 한 곳씩`,opts);used.add(DISTRICT[l]);await triggerLoc(p,l,{tag:l,extra:1});}}
   if(id==='nb4'){for(let i=0;i<4;i++)await nbEffect(p);}
 }
 async function rendezvous(p){
@@ -824,7 +825,7 @@ async function rendezvous(p){
   const opts=G.rdv.map((r,i)=>({k:i,t:`요건: ${BOARD.rdvReq.find(x=>x.id===r.req).t}`,sub:`효과: ${BOARD.rdvEff.find(x=>x.id===r.eff).t}`,dis:r.pl.includes(p.id)||!rdvOk(p,r.req)}));
   const k=await ask('랑데부 목표에 아이디어 놓기',opts);
   const src=[];if(p.ideaSup>0)src.push({k:'s',t:`내 아이디어 공급에서 (보유 ${p.ideaSup})`});
-  const mine=G.table.filter(x=>x.o===p.id&&x.n-x.b>0);if(mine.length)src.push({k:'t',t:'미팅 테이블에 놓은 내 아이디어에서'});
+  const mine=G.table.filter(x=>x.o===p.id&&x.n-x.b>0);if(mine.length)src.push({k:'t',t:'회의 테이블에 놓은 내 아이디어에서'});
   if(!src.length)throw Object.assign(new Error('놓을 아이디어가 없어요'),{});
   const sk=src.length===1?src[0].k:await ask('아이디어를 어디서 가져올까요?',src);
   if(sk==='s')p.ideaSup--;else{const x=mine[0];x.n--;if(x.n<=0)G.table.splice(G.table.indexOf(x),1);}
@@ -842,14 +843,14 @@ function newGame(seats,opts){
   G0.decks.grief=sh(rng((opts&&opts.nightmare)?36:24));
   [1,2].forEach(l=>{const st=sh(rng(24)).slice(0,N);G0.nb[l]={stack:st,center:null,right:null};});
   G=G0;refillTiles();
-  // 위치 목표: 태그 있는 6장 중 하나로 프로이트 배치
+  // 장소 목표: 태그 있는 6장 중 하나로 프로이트 배치
   G.goals=sh(rng(7));const tagged=BOARD.goals.map((g,i)=>g.tag?i:-1).filter(i=>i>=0);G.freud=BOARD.goals[tagged[Math.random()*tagged.length|0]].tag;
   G.disp.manifest=rng((opts&&opts.nightmare)?3:4).map(()=>G.decks.manifest.pop());G.disp.research=rng(2).map(()=>G.decks.research.pop());
   for(let i=0;i<2;i++){G.disp.routine.push({i:G.decks.routine.pop(),g:drawGrief()});G.disp.case.push({i:G.decks.case.pop(),g:drawGrief()});}
-  seats.forEach((s,i)=>G.players.push({id:i,name:s.name,token:s.token||null,color:COLS[i],vp:0,rep:0,repT:0,coffee:4+(i===1||i===3?1:0),hsb:0,bright:(i===2||i===3)?1:0,
+  seats.forEach((s,i)=>G.players.push({id:i,name:s.name,token:s.token||null,bot:!!s.bot,color:COLS[i],vp:0,rep:0,repT:0,coffee:4+(i===1||i===3?1:0),hsb:0,bright:(i===2||i===3)?1:0,
     ideaSup:3,ideaLock:3,ink:0,dial:{G:[0,0,0],F:[0,0,0],P:[0,0,0]},res:7,pcOwned:0,rowU:[false,false,false],colU:[false,false,false],full:false,
     nb:[[null,null,null],[null,null,null],[null,null,null]],cl:[null,null],room2:false,office:true,cured:[],hand:[],inplay:[],goals:[],prof:null,man:{},acted:false,pet:0,glyph:null,madness:0,crack:{G:[0,0,0],F:[0,0,0],P:[0,0,0]},haunted:false,madTile:null}));
-  // 드래프트용 일반 환자 np+1명 (시작 슬픔층)
+  // 드래프트용 일반 내담자 np+1명 (시작 상심의 막)
   G.disp.pool=G.opts.mirror?sh(rng(5)).slice(0,np+1).map(i=>({k:'M',i,side:Math.random()<.5?'A':'B',g:clone(BOARD.startGrief)})):rng(np+1).map(()=>({i:G.decks.routine.pop(),g:clone(BOARD.startGrief)}));
   const gl=sh(['A','B','G','D']);G.players.forEach((p,i)=>p.glyph=gl[i]);
   if(G.opts.overlay){G.ov={};['G','R','P'].forEach(d=>{const ls=sh(BOARD.ring.filter(l=>DISTRICT[l]===d)),ov=sh([0,1]);ls.forEach((l,i)=>G.ov[l]=ov[i]);});}
@@ -858,28 +859,28 @@ function newGame(seats,opts){
   if(G.opts.fireworks)G.fw=DISTRICT[G.freud];
   if(G.opts.journalist){const cand=BOARD.goals.filter(g=>g.tag&&g.tag!==G.freud);G.jr=cand[Math.random()*cand.length|0].tag;}
   if(G.opts.rdv){const rq=sh(BOARD.rdvReq.map(x=>x.id)).slice(0,3),ef=sh(BOARD.rdvEff.map(x=>x.id)).slice(0,3);G.rdv=rq.map((r,i)=>({req:r,eff:ef[i],pl:[]}));}
-  G.cur=np-1;log('게임 시작 — 역순으로 시작 환자를 고릅니다');
+  G.cur=np-1;log('게임 시작 — 역순으로 시작 내담자를 고릅니다');
   return G;
 }
-function poolOpt(c,j){const cc=clientOf({c});return{k:j,t:`<span style="display:flex;gap:10px;align-items:center">${c.k==='M'?clientImg(c,'100px'):''}<span>치료 ${cc.th}칸(+슬픔층 ${c.g.th}) · 완치 ${cc.vp}점 ${(cc.tag||[]).map(t=>LI[t]).join('')}<br><small>${esc(cc.fx||'')}</small></span></span>`};}
-async function draftStep(){ // 시작 환자·꿈 고르기(역순) → 시작 타일(정순)
+function poolOpt(c,j){const cc=clientOf({c});return{k:j,t:`<span style="display:flex;gap:10px;align-items:center">${c.k==='M'?clientImg(c,'100px'):''}<span>치료 ${cc.th}칸(+상심의 막 ${c.g.th}) · 완치 ${cc.vp}점 ${(cc.tag||[]).map(t=>LI[t]).join('')}<br><small>${esc(cc.fx||'')}</small></span></span>`};}
+async function draftStep(){ // 시작 내담자·꿈 고르기(역순) → 시작 타일(정순)
   const p=P();
   if(G.phase==='draftC'){
-    const k=await ask(`${p.name}: 시작 일반 환자 선택`,G.disp.pool.map((c,j)=>poolOpt(c,j)),{noCancel:true});
+    const k=await ask(`${p.name}: 시작 일반 내담자 선택`,G.disp.pool.map((c,j)=>poolOpt(c,j)),{noCancel:true});
     const c=G.disp.pool.splice(k,1)[0];const lat={k:'L',i:G.decks.latent.pop()};
-    const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,t:`발현 꿈: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
-    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',t:'🌑 악몽 꿈 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 꿈 덱 맨 위 한 장'});}
-    const mk=await ask('발현 꿈 카드 선택',mo,{noCancel:true});let man;
+    const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,t:`발현몽: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
+    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',t:'🌑 악몽 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 덱 맨 위 한 장'});}
+    const mk=await ask('발현몽 카드 선택',mo,{noCancel:true});let man;
     if(mk==='nm'||mk==='nmdeck'){if(mk==='nm'){man={k:'N',i:G.disp.nm};G.disp.nm=G.decks.nm.length?G.decks.nm.pop():null;}else man={k:'N',i:G.decks.nm.pop()};}
     else if(mk==='deck')man={k:'M',i:G.decks.manifest.pop()};else{const j=+mk.slice(1);man={k:'M',i:G.disp.manifest.splice(j,1)[0]};G.disp.manifest.push(G.decks.manifest.pop());}
     p.cl[0]=newSlot({k:c.k||'R',i:c.i,side:c.side},c.g,lat,man);
-    log(`${p.name} 시작 환자 선택`);
-    if(G.cur>0)G.cur--;else{G.disp.pool.forEach(c=>{if(c.k!=='M')G.decks.routine.unshift(c.i);});G.disp.pool=[];G.phase='draftT';G.cur=G.first;log('이제 시작 노트북 타일을 고릅니다');}
+    log(`${p.name} 시작 내담자 선택`);
+    if(G.cur>0)G.cur--;else{G.disp.pool.forEach(c=>{if(c.k!=='M')G.decks.routine.unshift(c.i);});G.disp.pool=[];G.phase='draftT';G.cur=G.first;log('이제 시작 노트 타일을 고릅니다');}
   }else if(G.phase==='draftT'){
     const tiles=BOARD.startTiles.map((t,i)=>({t,i})).filter(x=>x.t.g===p.glyph);
     const topts=tiles.map(x=>({k:x.i,t:tileHTML({l:0,i:x.i},'230px')}));
     if(NM()&&p.madTile!=null)topts.push({k:'m'+p.madTile,t:tileHTML({l:4,i:p.madTile},'230px')+' <small>🌑 광기 시작 타일</small>'});
-    const k=await ask(`${p.name}: 시작 노트북 타일 (사무실 글리프 ${({A:'Α',B:'Β',G:'Γ',D:'Δ'})[p.glyph]})`,topts,{noCancel:true});
+    const k=await ask(`${p.name}: 시작 노트 타일 (상담실 카드 ${({A:'Α',B:'Β',G:'Γ',D:'Δ'})[p.glyph]})`,topts,{noCancel:true});
     if(typeof k==='string'){const mi=+k.slice(1);p.nb[0][0]={l:4,i:mi};p.prof=BOARD.madStarts[mi].ban.loc;await putMad(p,BOARD.madStarts[mi].ban.crack);}
     else{p.nb[0][0]={l:0,i:k};const b=BOARD.startTiles[k].ban;p.prof=b.loc;b.ins.forEach(q=>{p.dial[q][0]++;p.res--;});}
     log(`${p.name} 시작: 교수 ${LN[p.prof]}`);
@@ -904,39 +905,35 @@ const resDraw=(i,w)=>{const r=RES[i],vc={G:'#3f9a52',F:'#8a5cc4',P:'#cf4a35',W:'
   return `<div class="rcd" style="width:${w};--vc:${vc}"><div class="rh"><b>${QN[r.vol]||'야생'}${r.dbl?' ×2':''}</b><span>${r.tags.map(t=>LI[t]).join('')}</span></div><div class="rb">${(r.gain||[]).map(tk).join(' ')||'<small>효과 없음</small>'}</div></div>`;};
 const PC={yellow:'#e6b422',teal:'#1fa3a3',pink:'#e26fa6',brown:'#8a5a3a'};
 const IMG='um-img/';
-const SPR={
-  l1:{f:'l1.jpg',c:4,r:6,a:531.5/342.5},l2:{f:'l2.jpg',c:4,r:6,a:531.5/342.5},
-  latent:{f:'latent.jpg',c:6,r:4,a:720.5/1322.75},manifest:{f:'manifest.jpg',c:6,r:4,a:720.5/1322.75},
-  research:{f:'research.jpg',c:6,r:6,a:519.67/791.33},routine:{f:'routine.jpg',c:4,r:3,a:696.75/1074.67},casestudy:{f:'casestudy.jpg',c:4,r:3,a:696.75/1074.67},
-};
+const IMX={"casestudy-01":"png","casestudy-02":"png","casestudy-03":"png","casestudy-04":"png","casestudy-05":"png","casestudy-06":"png","casestudy-07":"png","casestudy-08":"png","casestudy-09":"png","casestudy-10":"png","casestudy-11":"png","casestudy-12":"png","mirror_A0":"png","mirror_A1":"png","mirror_A2":"png","mirror_A3":"png","mirror_A4":"png","mirror_B0":"png","mirror_B1":"png","mirror_B2":"png","mirror_B3":"png","mirror_B4":"png","routine-01":"png","routine-02":"png","routine-03":"png","routine-04":"png","routine-05":"png","routine-06":"png","routine-07":"png","routine-08":"png","routine-09":"png","routine-10":"png","routine-11":"png","routine-12":"png","ill_0":"jpg","ill_1":"jpg","ill_2":"jpg","ill_3":"jpg","ill_4":"png","ill_5":"png","latent-01":"png","latent-02":"png","latent-03":"png","latent-04":"png","latent-05":"png","latent-06":"png","latent-07":"png","latent-08":"png","latent-09":"png","latent-10":"png","latent-11":"png","latent-12":"png","latent-13":"png","latent-14":"png","latent-15":"png","latent-16":"png","latent-17":"png","latent-18":"png","latent-19":"png","latent-20":"png","latent-21":"png","latent-22":"png","latent-23":"png","latent-24":"png","manifest-01":"png","manifest-02":"png","manifest-03":"png","manifest-04":"png","manifest-05":"png","manifest-06":"png","manifest-07":"png","manifest-08":"png","manifest-09":"png","manifest-10":"png","manifest-11":"png","manifest-12":"png","manifest-13":"png","manifest-14":"png","manifest-15":"png","manifest-16":"png","manifest-17":"png","manifest-18":"png","manifest-19":"png","manifest-20":"png","manifest-21":"png","manifest-22":"png","manifest-23":"png","manifest-24":"png","goal_case2":"jpg","goal_cols2":"png","goal_cure5":"png","goal_haunted":"png","goal_ideas3":"png","goal_pc2":"png","goal_pub2":"png","goal_rout3":"jpg","l1-01":"png","l1-02":"png","l1-03":"png","l1-04":"png","l1-05":"png","l1-06":"png","l1-07":"png","l1-08":"png","l1-09":"png","l1-10":"png","l1-11":"png","l1-12":"png","l1-13":"png","l1-14":"png","l1-15":"png","l1-16":"png","l1-17":"png","l1-18":"png","l1-19":"png","l1-20":"png","l1-21":"png","l1-22":"png","l1-23":"png","l1-24":"png","l2-01":"png","l2-02":"png","l2-03":"png","l2-04":"png","l2-05":"png","l2-06":"png","l2-07":"png","l2-08":"png","l2-09":"png","l2-10":"png","l2-11":"png","l2-12":"png","l2-13":"png","l2-14":"png","l2-15":"png","l2-16":"png","l2-17":"png","l2-18":"png","l2-19":"png","l2-20":"png","l2-21":"png","l2-22":"png","l2-23":"png","l2-24":"png","mad_M1":"png","mad_M2":"png","mad_M3":"jpg","mad_M4":"png","mad_M5":"jpg","mad_M6":"png","start_Ag":"jpg","start_Ap":"png","start_Ar":"jpg","start_Bg":"png","start_Bp":"jpg","start_Br":"jpg","start_Dg":"png","start_Dp":"jpg","start_Dr":"jpg","start_Gg":"jpg","start_Gp":"jpg","start_Gr":"png","sch_0":"png","sch_1":"png","sch_10":"png","sch_11":"png","sch_2":"png","sch_3":"png","sch_4":"png","sch_5":"png","sch_6":"png","sch_7":"png","sch_8":"png","sch_9":"png","research-01":"png","research-02":"png","research-03":"png","research-04":"png","research-05":"png","research-06":"png","research-07":"png","research-08":"png","research-09":"png","research-10":"png","research-11":"png","research-12":"png","research-13":"png","research-14":"png","research-15":"png","research-16":"png","research-17":"png","research-18":"png","research-19":"png","research-20":"png","research-21":"png","research-22":"png","research-23":"png","research-24":"png","research-25":"png","research-26":"png","research-27":"png","research-28":"png","research-29":"png","research-30":"png","research-31":"png","research-32":"png","research-33":"png","research-34":"png","research-35":"png","research-36":"png","wild_0":"png","wild_1":"png","wild_10":"png","wild_11":"png","wild_2":"png","wild_3":"png","wild_4":"png","wild_5":"png","wild_6":"png","wild_7":"png","wild_8":"png","wild_9":"png"};
+const im=n=>IMG+n+'.'+(IMX[n]||'jpg');
+const SPR={l1:{p:'l1-',a:531.5/342.5},l2:{p:'l2-',a:531.5/342.5},latent:{p:'latent-',a:720.5/1322.75},manifest:{p:'manifest-',a:720.5/1322.75},research:{p:'research-',a:519.67/791.33},routine:{p:'routine-',a:696.75/1074.67},casestudy:{p:'casestudy-',a:696.75/1074.67}};
 function spr(kind,i,w,o){
-  const s=SPR[kind],col=i%s.c,row=(i/s.c)|0;
-  const bp=`${s.c>1?col/(s.c-1)*100:0}% ${s.r>1?row/(s.r-1)*100:0}%`;
-  const inner=`background:url(${IMG+s.f}) ${bp}/${s.c*100}% ${s.r*100}%`;
+  const s=SPR[kind],inner=`background:url(${im(s.p+String(i+1).padStart(2,'0'))}) 0 0/100% 100%`;
   if(o&&o.from!=null)return `<span class="sw" style="width:${w};aspect-ratio:${s.a/o.crop}"><span class="si" style="${inner};aspect-ratio:${s.a};top:-${o.from/o.crop*100}%"></span></span>`;
   return `<span class="sp" style="width:${w};aspect-ratio:${s.a};${inner}"></span>`;
 }
-// 카드는 원본 사진(um-img) 사용. 사진이 없는 카드(으스스한 환자·악몽 꿈)만 그린 카드(*Draw)로 대체
-const tileHTML=(r,w)=>{const t=TILE(r);if(!t)return'';if(r.l===0||r.l===4)return `<span class="sp" style="width:${w||'150px'};aspect-ratio:360/232;background:url(${IMG}${r.l===4?'mad':'start'}_${t.img}.jpg) center/100% 100%"></span>`;return spr('l'+r.l,r.i,w||'150px');};
-const clientImg=(c,w)=>((c.k==='R'||c.k==='C')&&c.i>=12)?clientDraw(c,w):c.k==='M'?`<span class="sp" style="width:${w};aspect-ratio:300/462;background:url(${IMG}mirror_${c.side}${c.i}.jpg) center/100% 100%"></span>`:spr(c.k==='R'?'routine':'casestudy',c.i,w);
-const resImg=(i,w)=>i>=48?(()=>{const dbl=RES[i].dbl,n=parseFloat(w)*(dbl?1.5:1);return `<span class="sp" style="width:${n}px;aspect-ratio:${dbl?'1':'220/330'};background:url(${IMG}sch_${i-48}.jpg) center/100% 100%"></span>`;})():i>=36?`<span class="sp" style="width:${w};aspect-ratio:220/330;background:url(${IMG}wild_${i-36}.jpg) center/100% 100%"></span>`:spr('research',i,w);
-const dreamBar=(d,w)=>d.k==='N'?dreamDraw(d,w):d.k==='I'?`<span class="sp" style="width:${w||'210px'};aspect-ratio:300/430;background:url(${IMG}ill_${d.i}.jpg) center/100% 100%"></span>`:spr(d.k==='L'?'latent':'manifest',d.i,w||'210px',{from:.745,crop:.255});
-const goalsHTML=()=>`<div class="row">${G.haunted&&NM()?`<img class="goal" src="${IMG}goal_haunted.jpg" title="광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인">`:''}${G.goals.map(i=>`<img class="goal" src="${IMG}goal_${BOARD.goals[i].id}.jpg" title="${BOARD.goals[i].text}">`).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
+// 카드는 원본 사진(um-img) 사용. 사진이 없는 카드(으스스한 내담자·악몽)만 그린 카드(*Draw)로 대체
+const tileHTML=(r,w)=>{const t=TILE(r);if(!t)return'';if(r.l===0||r.l===4)return `<span class="sp" style="width:${w||'150px'};aspect-ratio:360/232;background:url(${im(`${r.l===4?'mad':'start'}_${t.img}`)}) center/100% 100%"></span>`;return spr('l'+r.l,r.i,w||'150px');};
+const clientImg=(c,w)=>((c.k==='R'||c.k==='C')&&c.i>=12)?clientDraw(c,w):c.k==='M'?`<span class="sp" style="width:${w};aspect-ratio:300/462;background:url(${im(`mirror_${c.side}${c.i}`)}) center/100% 100%"></span>`:spr(c.k==='R'?'routine':'casestudy',c.i,w);
+const resImg=(i,w)=>i>=48?(()=>{const dbl=RES[i].dbl,n=parseFloat(w)*(dbl?1.5:1);return `<span class="sp" style="width:${n}px;aspect-ratio:${dbl?'1':'220/330'};background:url(${im(`sch_${i-48}`)}) center/100% 100%"></span>`;})():i>=36?`<span class="sp" style="width:${w};aspect-ratio:220/330;background:url(${im(`wild_${i-36}`)}) center/100% 100%"></span>`:spr('research',i,w);
+const dreamBar=(d,w)=>d.k==='N'?dreamDraw(d,w):d.k==='I'?`<span class="sp" style="width:${w||'210px'};aspect-ratio:300/430;background:url(${im(`ill_${d.i}`)}) center/100% 100%"></span>`:spr(d.k==='L'?'latent':'manifest',d.i,w||'210px',{from:.745,crop:.255});
+const goalsHTML=()=>`<div class="row">${G.haunted&&NM()?`<img class="goal" src="${im(`goal_haunted`)}" title="광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인">`:''}${G.goals.map(i=>`<img class="goal" src="${im(`goal_${BOARD.goals[i].id}`)}" title="${BOARD.goals[i].text}">`).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
 const pct=(x,W)=>(x/W*100).toFixed(3)+'%';
 const dreamDraw=(d,w)=>{const x=dreamOf(d);let b;
   if(x.ill){const f=x.ill;b='🌀 환상 꿈 · '+[...f.pair.map(l=>`같은 성질 ${LVN[l-1]} 2개`),f.sup?`억제 ${f.sup}회`:'',f.idea?`💡${f.idea}`:'',f.coffee?`☕${f.coffee}`:''].filter(Boolean).join(' + ')+' ▶ 남은 칸 전부 치료, 평판 발동';}
   else{b=dreamTxt(x);if(x.vp)b+=` <b>${x.vp}점</b>`;if(x.choice)b+=' 택1: '+x.choice.map(tk).join(' / ');if(x.icon)b+=' '+x.icon.map(i=>ICON[i]).join('');}
   return `<div class="dbar ${d.k}" style="width:${w||'210px'}">${b}</div>`;};
 const ICON={wind:'≋',cloud:'☁',eye:'👁'};
-const canAct=()=>G&&(LOCAL||(G.players[G.cur]&&G.players[G.cur].token===UI.uid));
+const canAct=()=>G&&!(G.players[G.cur]&&G.players[G.cur].bot)&&(LOCAL||(G.players[G.cur]&&G.players[G.cur].token===UI.uid));
 const viewIdx=()=>UI.view>=0&&UI.view<G.np?UI.view:(LOCAL?G.cur:(MY>=0?MY:0));
 
-/* ----- 미팅 테이블 ----- */
+/* ----- 회의 테이블 ----- */
 const MT={w:1467,h:1072,vx:[243,553,872,1190],vy:[425,583,745,910],ax:[397,715,1038],ay:[505,662,825],tx:[392,717,1038],ty:[222,348],tw:166};
 const mtC=ac=>({x:MT.ax[ac%3],y:MT.ay[(ac/3)|0]}); // 말풍선이 가리키는 행동 카드 위치
 function mtHTML(){
   const pk=UI.pickV;
-  let h=`<div class="mtw"><img src="${IMG}bd_table.jpg" alt="미팅 테이블">${dispHTML()}<svg class="mto" viewBox="0 0 ${MT.w} ${MT.h}">`;
+  let h=`<div class="mtw"><img src="${IMG}bd_table.jpg" alt="회의 테이블">${dispHTML()}<svg class="mto" viewBox="0 0 ${MT.w} ${MT.h}">`;
   G.table.forEach(x=>{[x.act].concat(x.act2!=null?[x.act2]:[]).forEach(ac=>{const {x:X,y:Y}=mtC(ac),c=PC[G.players[x.o].color];
     h+=`<line x1="${MT.vx[x.vx]}" y1="${MT.vy[x.vy]}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 14" opacity=".95"/><circle cx="${X}" cy="${Y}" r="16" fill="${c}" stroke="#fff" stroke-width="3"/>`;});});
   h+='</svg>';
@@ -965,25 +962,25 @@ function cityHTML(){
   const mark=(k,c,t,f)=>{const n=stack[k]=(stack[k]||0)+1;h+=put(CT.rx(k),CT.ry+(n-1)*40,'rk'+(f?' fr':''),t,`background:${c}`);};
   mark(G.fp,'#111','F',1);G.players.forEach(p=>mark(p.rep,PC[p.color],p.name.slice(0,1)));
   h+='</div>';
-  h+=`<div class="row" style="margin-top:6px">${['G','R','P'].map(d=>`<span class="chip">${DN[d]} 지구 · 토큰 ${G.dist[d].tok}${G.dist[d].repTop?'(평판)':''}</span>`).join('')}</div>`;
+  h+=`<div class="row" style="margin-top:6px">${['G','R','P'].map(d=>`<span class="chip">${DN[d]} 구역 · 토큰 ${G.dist[d].tok}${G.dist[d].repTop?'(평판)':''}</span>`).join('')}</div>`;
   return h;
 }
 const repHTML=()=>'';
 
-/* ----- 전시: 노트북 / 환자 / 꿈 / 연구 / 목표 / 논문 ----- */
-function dispHTML(){ // 미팅 보드 위 타일 칸 (레벨 I = 윗줄, II = 아랫줄 / 열 = 커피 1·2·3)
+/* ----- 전시: 노트 / 내담자 / 꿈 / 연구 / 목표 / 논문 ----- */
+function dispHTML(){ // 회의 테이블 보드판 위 타일 칸 (레벨 I = 윗줄, II = 아랫줄 / 열 = 커피 1·2·3)
   let h='';
   [1,2].forEach((l,ri)=>{const d=G.nb[l];[0,1,2].forEach(c=>{
     const i=c===0?(d.stack.length?d.stack[d.stack.length-1]:null):c===1?d.center:d.right;
     h+=`<div class="ts nbs" style="left:${pct(MT.tx[c],MT.w)};top:${pct(MT.ty[ri],MT.h)};width:${pct(MT.tw,MT.w)}">${i!=null?tileHTML({l,i},'100%'):''}${c===0?`<small class="dk">덱 ${d.stack.length}</small>`:''}</div>`;});});
   return h;
 }
-function griefChip(g){return g?`<div class="gf" title="슬픔층: 하트 / 필요자원 / 문양">🔒<span>💚${g.th}</span>/<span>${g.fx.map(tk).join('')||'-'}</span>/<span>${g.icon?ICON[g.icon]:'-'}</span></div>`:'';}
+function griefChip(g){return g?`<div class="gf" title="상심의 막: 하트 / 필요자원 / 문양">🔒<span>💚${g.th}</span>/<span>${g.fx.map(tk).join('')||'-'}</span>/<span>${g.icon?ICON[g.icon]:'-'}</span></div>`:'';}
 function clientsDispHTML(){
   const c=kind=>G.disp[kind].map(x=>`<div class="cdw"><span class="cc">${clientImg({k:kind==='routine'?'R':'C',i:x.i},'84px')}${griefChip(x.g)}</span></div>`).join('');
-  return `<div class="row top nw">${c('routine')}${c('case')}</div><div class="hint">덱: 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 슬픔층 ${G.decks.grief.length}</div>
-  <div class="hint">발현 꿈 전시 (덱 ${G.decks.manifest.length})</div><div class="row nw">${G.disp.manifest.map(m=>`<div class="cdw">${dreamBar({k:'M',i:m},'108px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div>
-  <div class="hint">연구카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'64px')).join('')}</div>`;
+  return `<div class="row top nw">${c('routine')}${c('case')}</div><div class="hint">덱: 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 상심의 막 ${G.decks.grief.length}</div>
+  <div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div><div class="row nw">${G.disp.manifest.map(m=>`<div class="cdw">${dreamBar({k:'M',i:m},'108px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div>
+  <div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'64px')).join('')}</div>`;
 }
 const goalsDraw=()=>`<div class="row">${G.haunted&&NM()?`<div class="goalc"><b>👻 유령의 목표</b><span>광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인</span></div>`:''}${G.goals.map(i=>{const g=BOARD.goals[i];return `<div class="goalc"><b>${esc(g.text)}</b><span>${g.tag?`${LI[g.tag]} ${LN[g.tag]} 태그 +2`:'◻️ 와일드 태그 +1'} · ⭐평판 +1</span></div>`;}).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
 const VC={G:'#3f9a52',F:'#8a5cc4',P:'#cf4a35',W:'#8a8a8a'};
@@ -992,11 +989,11 @@ function treatHTML(){
   const cur=t=>`<div class="tr">${spines(t.vols)}<b>${t.vp}점</b> ${t.tags.map(l=>LI[l]).join('')}</div>`;
   const left=BOARD.treatises.map((t,i)=>({t,i})).filter(x=>!G.treat.some(y=>y.i===x.i)&&(!x.t.dead||NM())).map(x=>cur(x.t)).join('');
   const have=G.treat.map(t=>{const T=BOARD.treatises[t.i];return `<div class="tr own" style="border-color:${PC[G.players[t.o].color]}">${spines(t.cards.flatMap(c=>RES[c].dbl?[RES[c].vol,RES[c].vol]:[RES[c].vol]))}<b>${T.vp}점</b> ${T.tags.map(l=>LI[l]).join('')}</div>`;}).join('');
-  return `<div class="row">${left}</div><div class="hint">발행됨</div><div class="row">${have||'<span class="hint">없음</span>'}</div>`;
+  return `<div class="row">${left}</div><div class="hint">발표됨</div><div class="row">${have||'<span class="hint">없음</span>'}</div>`;
 }
 
 /* ----- 플레이어 보드 ----- */
-const PB={w:1632,h:963,hsb:[524,592,661,731],cof:[1029,1107,1182,1257,1332,1406,1479],hy:87,ink:[[460,196],[462,352],[462,557],[462,763],[290,470]],sx:[634,912,1189],sy:[270,471,677],sw:256,sh:167,rowG:[368,568,768],rowX:1309,colG:[773,1040,1314],colY:884};
+const PB={w:1632,h:963,hsb:[524,592,661,731],cof:[1029,1107,1182,1257,1332,1406,1479],hy:87,ink:[[460,196],[462,352],[462,557],[462,763],[290,470]],sx:[634,912,1189],sy:[270,471,677],sw:256,sh:167,rowG:[368,568,768],rowX:1309,colTop:[766,1031,1310],topY:193,coinX:1476,coinY:[355,553,758],colG:[773,1040,1314],colY:884};
 const PBIMG={yellow:'orange',teal:'teal',pink:'pink',brown:'brown'};
 function pboardHTML(p){
   const at=(x,y,cls,inner)=>`<div class="${cls}" style="left:${pct(x,PB.w)};top:${pct(y,PB.h)}">${inner}</div>`;
@@ -1005,7 +1002,10 @@ function pboardHTML(p){
   h+=at(PB.hsb[Math.min(p.hsb,3)],PB.hy,'mk hs','💚')+at(PB.cof[Math.min(p.coffee,6)],PB.hy,'mk cf','☕')+at(PB.ink[p.ink][0],PB.ink[p.ink][1],'mk ik','');
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){const t=p.nb[r][c];
     h+=`<div class="ts" style="left:${pct(PB.sx[c],PB.w)};top:${pct(PB.sy[r],PB.h)};width:${pct(PB.sw,PB.w)}">${t?`<div class="flip">${tileHTML(t,'100%')}</div>`:''}</div>`;}
-  for(let c=unl;c<3;c++)h+=`<div class="lockc" style="left:${pct(PB.sx[c]-6,PB.w)};top:${pct(PB.sy[0]-8,PB.h)};width:${pct(PB.sw+12,PB.w)};height:${pct(PB.sy[2]-PB.sy[0]+PB.sh+16,PB.h)}">🔒</div>`;
+  const colFull=c=>[0,1,2].every(r=>p.nb[r][c]),rowFull=r=>p.nb[r].every(x=>x);
+  for(let c=unl;c<3;c++)h+=at(PB.colTop[c],PB.topY,'blk idea','💡'); // 세로열 위쪽: 아이디어 토큰이 막음
+  for(let r=0;r<3;r++)if(!rowFull(r))h+=at(PB.coinX,PB.coinY[r],'blk ins','◆'); // 행 끝 끌어올리기칸: 행을 다 채우면 해금
+  for(let c=0;c<3;c++)if(!colFull(c))h+=at(PB.colG[c],PB.colY,'blk ins','◆'); // 열 끝 자원칸: 열을 다 채우면 해금
   p.rowU.forEach((u,r)=>{if(u)h+=at(PB.rowX,PB.rowG[r],'mk gm','✔');});
   p.colU.forEach((u,c)=>{if(u)h+=at(PB.colG[c],PB.colY,'mk gm','✔');});
   h+='</div>';
@@ -1015,7 +1015,7 @@ const man=()=>!!UI.manual; // 수동 보정 모드일 때만 +/- 노출 (평소�
 function adjBtns(p,key,lab){return `<span class="chip">${lab}${man()?`<button class="sm" data-a="adj" data-v='["${key}",-1]'>−</button>`:''}<b>${p[key]}</b>${man()?`<button class="sm" data-a="adj" data-v='["${key}",1]'>＋</button>`:''}</span>`;}
 const adjBtnsInline=(p,k)=>man()?`<button class="sm" data-a="adj" data-v='["${k}",-1]'>−</button><button class="sm" data-a="adj" data-v='["${k}",1]'>＋</button>`:'';
 function clientRoom(p,i){
-  if(i===1&&!p.room2)return `<div class="cdw lock">방 2<br>잠김<br><small>시작 환자 카타르시스 후 열림</small></div>`;
+  if(i===1&&!p.room2)return `<div class="cdw lock">방 2<br>잠김<br><small>시작 내담자 카타르시스 후 열림</small></div>`;
   const s=p.cl[i];if(!s)return `<div class="cdw lock">방 ${i+1}<br>비어있음</div>`;
   const c=clientOf(s),top=s.dr.length?s.dr[s.dr.length-1]:null;
   return `<div class="cdw room"><span class="cc">${clientImg(s.c,'120px')}${s.g?griefChip(s.g):''}</span>
@@ -1037,19 +1037,19 @@ function myHTML(p){
   const mine=LOCAL||p.token===UI.uid;
   let h=`<div class="row"><i class="dot c-${p.color}"></i><h3 style="color:var(--ink)">${esc(p.name)}</h3><span class="vp-big">🏆 ${p.vp}</span> ${adjBtns(p,'vp','점수')}</div>`;
   h+=pboardHTML(p);
-  h+=`<div class="row" style="margin:6px 0">${adjBtns(p,'coffee','☕커피')}${adjBtns(p,'hsb','💚하트상자')}${adjBtns(p,'bright','💡밝은 아이디어')}${adjBtns(p,'ideaSup','💬아이디어')}<span class="chip">🔒 잠긴 아이디어 ${p.ideaLock}</span><span class="chip">⭐평판 ${p.rep}</span><span class="chip">플레이어색 통찰 ${p.pcOwned}</span>${NM()?adjBtns(p,'madness','🌀광기')+(p.haunted?'<span class="chip">👻 와일드 태그</span>':''):''}${G.opts&&G.opts.pets?`<span class="chip">🐾 Lv${p.pet}/4</span>`:''}${G.gramo===p.id?'<span class="chip">🎵 축음기</span>':''}</div>`;
+  h+=`<div class="row" style="margin:6px 0">${adjBtns(p,'coffee','☕커피')}${adjBtns(p,'hsb','💚하트 모양 상자')}${adjBtns(p,'bright','💡기발한 아이디어')}${adjBtns(p,'ideaSup','💬아이디어')}<span class="chip">🔒 잠긴 아이디어 ${p.ideaLock}</span><span class="chip">⭐평판 ${p.rep}</span><span class="chip">플레이어 색상 통찰 ${p.pcOwned}</span>${NM()?adjBtns(p,'madness','🌀광기')+(p.haunted?'<span class="chip">👻 와일드 태그</span>':''):''}${G.opts&&G.opts.pets?`<span class="chip">🐾 Lv${p.pet}/4</span>`:''}${G.gramo===p.id?'<span class="chip">🎵 축음기</span>':''}</div>`;
   h+=`<div class="box"><h3>🧠 통찰 다이얼 <span class="hint">중앙 ${p.res}개 ${adjBtnsInline(p,'res')}</span></h3>${dialHTML(p)}</div>`;
-  h+=`<div class="box"><h3>🛋️ 환자 방</h3><div class="row top">${clientRoom(p,0)}${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})</div></div>`;
-  h+=`<div class="box"><h3>🗞️ 연구카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
+  h+=`<div class="box"><h3>🛋️ 내담자 방</h3><div class="row top">${clientRoom(p,0)}${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})</div></div>`;
+  h+=`<div class="box"><h3>🗞️ 연구 카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
   return h;
 }
 function playersHTML(){
   return G.players.map((p,i)=>`<div class="pl ${i===G.cur?'cur':''} ${i===viewIdx()?'me':''}" data-a="view" data-v="${i}"><i class="dot c-${p.color}"></i><b>${esc(p.name)}</b>${i===G.first?'<span class="tag">선</span>':''}
     <span class="sp" style="flex:1"></span><span class="chip">⭐${p.rep}</span><span class="chip">🏆<b>${p.vp}</b></span><span class="chip">☕${p.coffee}</span><span class="chip">💚${p.hsb}</span></div>`).join('');
 }
-const MODS=[['pets','🐾 펫'],['gramo','🎵 축음기'],['overlay','🗺️ 장소 덮개'],['rdv','🤝 랑데부 목표'],['mirror','🪞 거울 환자'],['illusion','🌀 환상 꿈'],['fireworks','🎆 불꽃놀이'],['journalist','📰 기자'],['scholar','📚 학술 연구카드']];
+const MODS=[['pets','🐾 펫'],['gramo','🎵 축음기'],['overlay','🗺️ 장소 덮개'],['rdv','🤝 랑데부 목표'],['mirror','🪞 거울 내담자'],['illusion','🌀 환상 꿈'],['fireworks','🎆 불꽃놀이'],['journalist','📰 기자'],['scholar','📚 학술 연구 카드']];
 const EXPS=[['nightmare','🌑 악몽 확장']];
-const MODBTN=p=>{const o=G.opts||{};return (o.nightmare&&p.madness>=8?`<button data-a="any" data-v="mt">🌑 중간 통찰 전이(광기 8+)</button>`:'')+(o.pets?`<button data-a="any" data-v="pet">🐾 펫 효과 (Lv${p.pet})</button>`:'')+(o.gramo&&G.gramo!==p.id?`<button data-a="any" data-v="gr">🎵 축음기 (💚1)</button>`:'')+(o.rdv?`<button data-a="rdv">🤝 랑데부</button>`:'');};
+const MODBTN=p=>{const o=G.opts||{};return (o.nightmare&&p.madness>=8?`<button data-a="any" data-v="mt">🌑 중심도 통찰 이동(광기 8+)</button>`:'')+(o.pets?`<button data-a="any" data-v="pet">🐾 펫 효과 (Lv${p.pet})</button>`:'')+(o.gramo&&G.gramo!==p.id?`<button data-a="any" data-v="gr">🎵 축음기 (💚1)</button>`:'')+(o.rdv?`<button data-a="rdv">🤝 랑데부</button>`:'');};
 const SOON=[['bric','🧳 브릭아브락 타일'],['solo','🤖 솔로 (Id)']];
 const modsPick=()=>`<p class="hint" style="margin:4px 0">기본 게임 모듈 — 켜고 싶은 것만 눌러서 선택하세요 (여러 개 가능)</p><div class="row">${MODS.map(([k,t])=>`<button class="${(UI.opts||{})[k]?'pri':''}" data-a="opt" data-v="${k}">${t}</button>`).join('')}</div><p class="hint" style="margin:8px 0 4px">확장 — 선택해야 적용돼요</p><div class="row">${EXPS.map(([k,t])=>`<button class="${(UI.opts||{})[k]?'pri':''}" data-a="opt" data-v="${k}">${t}</button>`).join('')}</div><p class="hint" style="margin:8px 0 4px">준비 중 (선택 불가)</p><div class="row">${SOON.map(([k,t])=>`<button disabled title="아직 만들지 못했어요">${t}</button>`).join('')}</div><p class="hint">선택한 모듈은 새 게임을 시작할 때 적용돼요. 온라인은 방을 만들 때 고른 모듈로 고정돼요.</p>`;
 const modNames=o=>MODS.concat(EXPS).filter(([k])=>(o||{})[k]).map(([k,t])=>t).join(' · ')||'없음';
@@ -1057,20 +1057,20 @@ function modsBoxHTML(){
   const o=G.opts||{};if(!Object.values(o).some(Boolean))return '';
   let h='<div class="box"><h3>🧩 모듈</h3>';
   if(o.nightmare)h+=`<div class="hint">🌑 악몽 확장 — 광기: ${G.players.map(p=>`${esc(p.name)} ${p.madness}`).join(' · ')}<br>${MADFX.map(([n,t])=>`${n}+ ${t}`).join('<br>')}<br>광기 확인 토큰 ${G.mcTok?'남음(프로이트 평판 6)':'사용됨'} · 유령의 목표 ${G.haunted?'미획득(광기 13)':'획득됨'}<br>※ 펫·축음기의 악몽 면은 아직 없어요</div>`;
-  if(o.scholar)h+=`<div class="hint">📚 학술 연구카드 12장이 연구 덱에 섞였어요 (볼륨 ×2 카드는 논문 맨 앞 두 볼륨을 채우고 인용할 수 없어요)</div>`;
-  if(o.fireworks)h+=`<div class="hint">🎆 불꽃놀이: <b>${DN[G.fw]} 지구</b> — 이 지구 보너스는 필요 태그 -1 (쓰면 다음 지구로)</div>`;
+  if(o.scholar)h+=`<div class="hint">📚 학술 연구 카드 12장이 연구 덱에 섞였어요 (볼륨 ×2 카드는 논문 맨 앞 두 볼륨을 채우고 인용할 수 없어요)</div>`;
+  if(o.fireworks)h+=`<div class="hint">🎆 불꽃놀이: <b>${DN[G.fw]} 구역</b> — 이 구역 보너스는 필요 태그 -1 (쓰면 다음 구역로)</div>`;
   if(o.journalist)h+=`<div class="hint">📰 기자: <b>${LN[G.jr]}</b> — 효과 횟수 계산 시 모든 논문 태그도 내 것으로 침</div>`;
-  if(o.illusion)h+=`<div class="hint">🌀 환상 꿈 덱 ${G.decks.ill.length}장 — 새 환자를 들일 때 잠재 꿈 대신 고를 수 있어요</div>`;
+  if(o.illusion)h+=`<div class="hint">🌀 환상 꿈 덱 ${G.decks.ill.length}장 — 새 내담자를 들일 때 잠재몽 대신 고를 수 있어요</div>`;
   if(o.gramo)h+=`<div class="hint">🎵 축음기: ${G.gramo==null?'중앙(아직 아무도 안 가짐)':esc(G.players[G.gramo].name)} — 가진 사람은 제한 +1</div>`;
   if(o.pets)h+=`<div class="hint">🐾 펫: ${G.players.map(p=>`${esc(p.name)} Lv${p.pet}`).join(' · ')}<br>레벨(아래→위): ${BOARD.petName.join(' → ')}</div>`;
   if(o.overlay)h+=`<div class="hint">🗺️ 장소 덮개<br>${BOARD.ring.map(l=>`${LI[l]}${LN[l]}: ${(G.ov&&G.ov[l]!=null)?BOARD.overlays[DISTRICT[l]][G.ov[l]].map(fxHTML).join(' / '):''}`).join('<br>')}</div>`;
   if(o.rdv)h+=G.rdv.map(r=>`<div class="rdv"><b>${BOARD.rdvReq.find(x=>x.id===r.req).t}</b><br>▶ ${BOARD.rdvEff.find(x=>x.id===r.eff).t}<br>${r.pl.map(i=>`<i class="dot c-${G.players[i].color}"></i>`).join('')}</div>`).join('');
   return h+'</div>';
 }
-const ROUTINE_ANY=(p)=>[hasR(p,4)?`<button data-a="any" data-v="f">억제 → ☕ (플로게)</button>`:'',hasR(p,10)?`<button data-a="any" data-v="k">마이너 전이 (카프카)</button>`:''].join('');
+const ROUTINE_ANY=(p)=>[hasR(p,4)?`<button data-a="any" data-v="f">억제 → ☕ (플로게)</button>`:'',hasR(p,10)?`<button data-a="any" data-v="k">저심도 이동 (카프카)</button>`:''].join('');
 const hasLv=(p,l)=>'GFP'.split('').some(q=>p.dial[q][l]>0);
 function resChips(p){
-  return `<span class="res"><span class="chip" title="점수">🏆<b>${p.vp}</b></span><span class="chip" title="평판">⭐<b>${p.rep}</b></span><span class="chip" title="커피">☕<b>${p.coffee}</b></span><span class="chip" title="하트상자">💚<b>${p.hsb}</b></span><span class="chip" title="밝은 아이디어">💡<b>${p.bright}</b></span><span class="chip" title="아이디어 공급">💬<b>${p.ideaSup}</b></span><span class="chip" title="다이얼 통찰 / 중앙 통찰">🧠<b>${totalIns(p)}</b><small>(중앙 ${p.res})</small></span>${NM()?`<span class="chip" title="광기">🌀<b>${p.madness}</b></span>`:''}</span>`;
+  return `<span class="res"><span class="chip" title="점수">🏆<b>${p.vp}</b></span><span class="chip" title="평판">⭐<b>${p.rep}</b></span><span class="chip" title="커피">☕<b>${p.coffee}</b></span><span class="chip" title="하트 모양 상자">💚<b>${p.hsb}</b></span><span class="chip" title="기발한 아이디어">💡<b>${p.bright}</b></span><span class="chip" title="아이디어 공급">💬<b>${p.ideaSup}</b></span><span class="chip" title="다이얼 통찰 / 중앙 통찰">🧠<b>${totalIns(p)}</b><small>(중앙 ${p.res})</small></span>${NM()?`<span class="chip" title="광기">🌀<b>${p.madness}</b></span>`:''}</span>`;
 }
 function actionsHTML(){ // 상단 고정 행동바
   if(G.over)return finalHTML();
@@ -1082,18 +1082,18 @@ function actionsHTML(){ // 상단 고정 행동바
       <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}</div>
       <div class="r">${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel?'':'<button class="ghost" data-a="pcn">↩ 취소 (되돌리기)</button>'}</div></div>`;
   }
-  const pick=pk?`<div class="r"><div class="pickmsg">📍 미팅 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
+  const pick=pk?`<div class="r"><div class="pickmsg">📍 회의 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
   const head=`<div class="r"><span class="who"><i class="dot c-${p.color}"></i>${esc(p.name)}</span><span class="tag on">라운드 ${G.round}${G.end?' · 마지막':''}</span>${resChips(p)}<span class="sp"></span><button class="sm" data-a="manual" title="자원을 직접 +/- 할 수 있어요 (임시 데이터 보정용)">🛠 수동 보정 ${UI.manual?'ON':'OFF'}</button></div>`;
-  if(G.phase==='draftC'||G.phase==='draftT')return `<div class="abar">${pick}${head}<div class="r"><b>${G.phase==='draftC'?'시작 환자 고르기':'시작 노트북 타일 고르기'}</b> ${me?`<button class="pri main" data-a="draft">진행</button>`:'<span class="hint">(기다리는 중)</span>'}</div></div>`;
+  if(G.phase==='draftC'||G.phase==='draftT')return `<div class="abar">${pick}${head}<div class="r"><b>${G.phase==='draftC'?'시작 내담자 고르기':'시작 노트 타일 고르기'}</b> ${me?`<button class="pri main" data-a="draft">진행</button>`:'<span class="hint">(기다리는 중)</span>'}</div></div>`;
   if(!me)return `<div class="abar">${pick}${head}<div class="r"><span class="hint">다른 플레이어가 진행 중이에요…</span></div></div>`;
   const d=p.acted?'disabled':'',B=(v,t,ok)=>`<button data-a="any" data-v="${v}" ${ok===false?'disabled':''}>${t}</button>`;
   const extra=ROUTINE_ANY(p)+MODBTN(p);
-  const msg=p.acted?'주요 행동 완료. 자유행동을 더 하거나 턴을 종료하세요.':'주 행동 하나를 고르세요 — 아이디어 말하기 · 아이디어 회수 · 환자 치료 (자유행동은 언제든)';
+  const msg=p.acted?'주요 행동 완료. 자유행동을 더 하거나 턴을 종료하세요.':'주 행동 하나를 고르세요 — 아이디어 제시 · 아이디어 회수 · 내담자 치료 (자유행동은 언제든)';
   return `<div class="abar" style="--pc:${PC[p.color]}">${pick}${head}
     <div class="r"><div class="abar-text">${msg}</div></div>
-    <div class="r"><span class="grp"><span class="gl">주 행동 (택1)</span><button class="pri main" data-a="ideas" ${d}>💬 아이디어 말하기</button><button class="pri main" data-a="recall" ${d}>😴 아이디어 회수</button><button class="pri main" data-a="treat" ${d}>🛋️ 환자 치료</button></span>
-      <span class="sp"></span>${p.acted?'<span class="done">✔ 행동 완료</span>':''}<button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button><button class="pri main" data-a="end" title="하트상자 사용 → 환자 영입 → 다음 차례">✅ 턴 종료</button></div>
-    ${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 승급',p.coffee>=2)}${B('t','☕2 전이',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
+    <div class="r"><span class="grp"><span class="gl">주 행동 (택1)</span><button class="pri main" data-a="ideas" ${d}>💬 아이디어 제시</button><button class="pri main" data-a="recall" ${d}>😴 아이디어 회수</button><button class="pri main" data-a="treat" ${d}>🛋️ 내담자 치료</button></span>
+      <span class="sp"></span>${p.acted?'<span class="done">✔ 행동 완료</span>':''}<button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button><button class="pri main" data-a="end" title="하트 모양 상자 사용 → 내담자 영입 → 다음 차례">✅ 턴 종료</button></div>
+    ${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
 }
 function finalHTML(){
   const rs=G.players.map(p=>({p,s:finalScore(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.rep-a.p.rep);
@@ -1106,17 +1106,17 @@ function render(){
   ${actionsHTML()}
   <div class="grid"><div>
     <div class="box"><h3>👥 플레이어 (눌러서 보기)</h3>${playersHTML()}</div>
-    <div class="box"><h3>🗣️ 미팅 테이블 · 📓 노트북 타일</h3>${mtHTML()}</div>
+    <div class="box"><h3>🗣️ 회의 테이블 · 📓 노트 타일</h3>${mtHTML()}</div>
     <div class="box"><h3>🏙️ 빈(Wien) 지도 · 평판 트랙</h3>${cityHTML()}</div>
-    <div class="box"><h3>🎯 위치 목표</h3>${goalsHTML()}</div>
+    <div class="box"><h3>🎯 장소 목표</h3>${goalsHTML()}</div>
     ${modsBoxHTML()}
     <div class="box"><h3>📘 논문</h3>${treatHTML()}</div>
   </div><div>
     <div class="box">${myHTML(p)}</div>
-        <div class="box"><h3>🧑‍⚕️ 환자 · 꿈 · 연구 전시</h3>${clientsDispHTML()}</div>
+        <div class="box"><h3>🧑‍⚕️ 내담자 · 꿈 · 연구 전시</h3>${clientsDispHTML()}</div>
     <div class="box"><h3>📜 기록</h3><div class="log">${G.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
   </div></div></div>`;
-  initFold();
+  initFold();botKick();
 }
 const FOLD={};
 function initFold(){
@@ -1134,11 +1134,11 @@ document.addEventListener('click',e=>{
   const f=e.target.closest('[data-fold]');if(f){const all=f.dataset.fold==='1';document.querySelectorAll('#app .box').forEach(bx=>{FOLD[bx.dataset.fk]=all;bx.classList.toggle('folded',all);});}
 });
 function showHelp(){
-  const T=[['G2','통찰 토큰: 🌱성장 🕊자유 🔥열정 / ◇마이너 ⬡중간 ○메이저 / ★=아무색'],['gen:A1','통찰 생성'],['e','승급 — 통찰을 한 단계 바깥 고리로'],['t','전이 — 같은 고리의 다른 색으로'],['s','억제 — 한 단계 안쪽으로 (마이너는 중앙으로)'],['coffee','커피'],['idea','밝은 아이디어'],['hsb','하트상자 (치료 1점)'],['res','연구카드 획득'],['play','연구카드 사용'],['pub','논문 발행'],['nb','노트북 타일 획득'],['nbfx','내 타일 효과 1개 발동'],['prof','교수 이동'],['freud','프로이트 이동'],['locany','원하는 장소 효과'],['ink:1','잉크병 이동'],['rep','평판 +1'],['madness','광기 +1 (악몽 확장)']];
-  const mb=$('#mb');mb.innerHTML=`<h3>📖 아이콘 · 효과 참고</h3><div class="helpg">${T.map(([k,d])=>`<div class="hr"><span class="hk">${tk(k)}</span><span>${d}</span></div>`).join('')}</div>
-  <h3 style="margin-top:12px">장소 · 지구 (시계방향)</h3><div class="row">${BOARD.ring.map(l=>`<span class="chip" style="border-color:${DCOL[DISTRICT[l]]}">${LI[l]} ${LN[l]} · ${DN[DISTRICT[l]]}</span>`).join('→')}</div>
+  const T=[['G2','통찰 토큰: 🌱성장 🕊자유 🔥열정 / ◇저심도 ⬡중심도 ○고심도 / ★=아무색'],['gen:A1','통찰 생성'],['e','끌어올리기 — 통찰을 한 단계 바깥 고리로'],['t','이동 — 같은 고리의 다른 색으로'],['s','억제 — 한 단계 안쪽으로 (저심도는 중앙으로)'],['coffee','커피'],['idea','기발한 아이디어'],['hsb','하트 모양 상자 (치료 1점)'],['res','연구 카드 획득'],['play','연구 카드 사용'],['pub','논문 발표'],['nb','노트 타일 획득'],['nbfx','내 타일 효과 1개 발동'],['prof','교수 이동'],['freud','프로이트 이동'],['locany','원하는 장소 효과'],['ink:1','잉크병 이동'],['rep','평판 +1'],['madness','광기 +1 (악몽 확장)']];
+  const mb=$('#mb');mb.innerHTML=`<h3>📖 공식 참조표 (한글)</h3><div class="row" id="aidtabs">${[1,2,3,4].map(i=>`<button data-aid="${i}">${i}쪽</button>`).join('')}</div><div id="aidv" style="max-height:60vh;overflow:auto;margin:6px 0"><img src="um-img/aid_1.jpg" style="width:100%;max-width:700px"></div><h3>📖 아이콘 · 효과 참고</h3><div class="helpg">${T.map(([k,d])=>`<div class="hr"><span class="hk">${tk(k)}</span><span>${d}</span></div>`).join('')}</div>
+  <h3 style="margin-top:12px">장소 · 구역 (시계방향)</h3><div class="row">${BOARD.ring.map(l=>`<span class="chip" style="border-color:${DCOL[DISTRICT[l]]}">${LI[l]} ${LN[l]} · ${DN[DISTRICT[l]]}</span>`).join('→')}</div>
   <div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>`;
-  $('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
+  $('#modal').classList.add('on');mb.onclick=e=>{const ab=e.target.closest('[data-aid]');if(ab){$('#aidv').innerHTML='<img src="um-img/aid_'+ab.dataset.aid+'.jpg" style="width:100%;max-width:700px">';return;}if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
 }
 
 /* ------------------------------ 이벤트 ------------------------------ */
@@ -1157,6 +1157,8 @@ document.addEventListener('click',async e=>{
   if(a==='help'){showHelp();return;}
   if(a==='lg'){loginStart(v);return;}
   if(a==='local'){startLocal(+v);return;}
+  if(a==='ai'){startAI(+v);return;}
+  if(a==='fillbot'){fillBots();return;}
   if(a==='create'){createRoom(+v);return;}
   if(a==='join'){joinRoom($('#jc').value.trim().toUpperCase());return;}
   if(a==='openroom'){enterRoom(v);return;}
@@ -1182,14 +1184,14 @@ document.addEventListener('click',async e=>{
     if(v==='e'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'e');}
     if(v==='t'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'t');}
     if(v==='b'){if(p.coffee<3)throw new Error('커피 3 필요');p.coffee-=3;p.bright++;}
-    if(v==='v'){if(p.hsb<1)throw new Error('하트상자 없음');p.hsb--;p.vp+=2;}
+    if(v==='v'){if(p.hsb<1)throw new Error('하트 모양 상자 없음');p.hsb--;p.vp+=2;}
     if(v==='f'){const c=await askCell(p,'억제할 통찰 → 커피 1');suppressAt(p,c.q,c.l);addCoffee(p);}
-    if(v==='k'){const c=await askCell(p,'전이할 마이너 통찰',(q,l)=>l===0);const nq=await ask('어느 색으로?','GFP'.replace(c.q,'').split('').map(q=>({k:q,t:QI[q]+' '+QN[q]})));p.dial[c.q][0]--;p.dial[nq][0]++;}
-    if(v==='mt'){if(p.madness<8)throw new Error('광기 8 이상이 필요해요');const c=await askCell(p,'전이할 중간 통찰',(q,l)=>l===1);const nq=await ask('어느 색으로?','GFP'.replace(c.q,'').split('').map(q=>({k:q,t:QI[q]+' '+QN[q]})));p.dial[c.q][1]--;p.dial[nq][1]++;}
+    if(v==='k'){const c=await askCell(p,'이동할 저심도 통찰',(q,l)=>l===0);const nq=await ask('어느 색으로?','GFP'.replace(c.q,'').split('').map(q=>({k:q,t:QI[q]+' '+QN[q]})));p.dial[c.q][0]--;p.dial[nq][0]++;}
+    if(v==='mt'){if(p.madness<8)throw new Error('광기 8 이상이 필요해요');const c=await askCell(p,'이동할 중심도 통찰',(q,l)=>l===1);const nq=await ask('어느 색으로?','GFP'.replace(c.q,'').split('').map(q=>({k:q,t:QI[q]+' '+QN[q]})));p.dial[c.q][1]--;p.dial[nq][1]++;}
     if(v==='pet')await petUse(p);
-    if(v==='gr'){if(p.hsb<1)throw new Error('하트상자 1개가 필요해요');p.hsb--;G.gramo=p.id;log('🎵 '+p.name+' 축음기 획득');}
+    if(v==='gr'){if(p.hsb<1)throw new Error('하트 모양 상자 1개가 필요해요');p.hsb--;G.gramo=p.id;log('🎵 '+p.name+' 축음기 획득');}
     if(v==='h'){const need=[2,1,0];for(const l of need){const c=await askCell(p,`${LVN[l]} 통찰 1개 사용`,(q,ll)=>ll===l);p.dial[c.q][c.l]--;p.res++;}addHSB(p);}
-    if(v==='c'){throw new Error('커피 3 → 밝은 아이디어는 「☕3 → 💡」 버튼');}
+    if(v==='c'){throw new Error('커피 3 → 기발한 아이디어는 「☕3 → 💡」 버튼');}
   });
 });
 
@@ -1202,6 +1204,54 @@ function commit(){
   else if(CODE&&UI.uid&&j!==lastJ){lastJ=j;ver++;const d={state:j,ver,at:Date.now(),round:G.round,over:!!G.over},c=CODE;
     chain=chain.then(async()=>{const f=await fb();await f.fs.setDoc(f.fs.doc(f.dbi,'unconscious_states/'+c),d);if(G&&G.over&&UI.meta&&UI.meta.host===UI.uid)await f.fs.setDoc(f.fs.doc(f.dbi,'unconscious_games/'+c),{...UI.meta,status:'ended'});}).catch(e=>console.error(e));}
   render();
+}
+
+/* ------------------------------ AI 플레이어 ------------------------------ */
+let botT=null,botRun=false,botFail=0;
+function botPick(title,opts,cfg){
+  const o=opts.filter(x=>!x.dis);
+  if(!o.length)return cfg.skip?null:opts[0].k;
+  if(/몇 개/.test(title))return o[o.length-1].k;
+  if(/기발한 아이디어로|잉크병 이동/.test(title)&&cfg.skip)return null;
+  if(cfg.skip&&!cfg.noCancel&&Math.random()<.15)return null;
+  return o[Math.random()*o.length|0].k;
+}
+function botKick(){
+  if(botT||botRun||!G||G.over||UI.busy||UI.prompt||UI.pickV)return;
+  const p=G.players[G.cur];if(!p||!p.bot)return;
+  if(!LOCAL&&!(UI.meta&&UI.meta.host===UI.uid))return;
+  botT=setTimeout(()=>{botT=null;botTurn();},900);
+}
+async function botTurn(){
+  if(botRun||!G||G.over||UI.busy)return;const p=P();if(!p||!p.bot)return;
+  botRun=true;UI.bot=true;
+  try{
+    if(G.phase==='draftC'||G.phase==='draftT'){await flow(draftStep);}
+    else if(G.phase==='play'){
+      let done=false;
+      const order=[];
+      const canIdea=p.ideaSup+p.bright>0&&G.table.length<16;
+      const mine=G.table.some(x=>x.o===p.id);
+      if(Math.random()<.5)order.push('treat');
+      if(canIdea)order.push('ideas');
+      if(mine||!canIdea)order.push('recall');
+      ['treat','ideas','recall'].forEach(x=>{if(!order.includes(x))order.push(x);});
+      for(const a of order){
+        if(a==='ideas')done=await flow(()=>stateIdeas(p));
+        else if(a==='treat')done=await flow(async()=>{await treatClients(p);p.acted=true;});
+        else done=await flow(async()=>{await recall(p);p.acted=true;});
+        if(done)break;
+      }
+      botFail=0;
+      const ok=await flow(()=>endTurn(P()));
+      if(!ok){botFail++;if(botFail>=2){botFail=0;const q=P();q.acted=false;let nx=G.cur+1;if(nx>=G.np){nx=0;G.round++;}G.cur=nx;log('🤖 '+q.name+' 턴 건너뜀');commit();}}
+    }
+  }catch(e){console.error(e);}
+  finally{UI.bot=false;botRun=false;setTimeout(botKick,50);}
+}
+function startAI(n){
+  LOCAL=true;CODE=null;const seats=[{name:UI.nick||'나'}].concat(rng(n).map(i=>({name:'🤖 AI '+(i+1),bot:true})));
+  newGame(seats,UI.opts||{});G.ai=true;UI.view=0;commit();
 }
 function startLocal(n){
   LOCAL=true;CODE=null;newGame(rng(n).map(i=>({name:'플레이어 '+(i+1)})),UI.opts||{});UI.view=-1;commit();
@@ -1254,10 +1304,15 @@ async function sit(i){
   const f=await fb(),ref=f.fs.doc(f.dbi,'unconscious_games/'+CODE),sn=await f.fs.getDoc(ref);const m=sn.data();if(m.status!=='lobby')return;
   m.seats.forEach(s=>{if(s.token===UI.uid){s.token=null;s.name='';}});m.seats[i].token=UI.uid;m.seats[i].name=UI.nick;await f.fs.setDoc(ref,m);
 }
+async function fillBots(){
+  const m=UI.meta;if(!m||m.host!==UI.uid||m.status!=='lobby')return;
+  let n=0;m.seats.forEach((s,i)=>{if(!s.token){n++;s.token='bot:'+i;s.bot=true;s.name='🤖 AI '+n;}});
+  const f=await fb();await f.fs.setDoc(f.fs.doc(f.dbi,'unconscious_games/'+CODE),m);
+}
 async function startOnline(){
   const m=UI.meta;if(!m||m.host!==UI.uid)return;
   if(m.seats.some(s=>!s.token)){UI.fmsg='빈 자리가 있어요';render();return;}
-  const order=sh(m.seats);G=newGame(order.map(s=>({name:s.name,token:s.token})),m.opts||{});MY=G.players.findIndex(p=>p.token===UI.uid);UI.view=MY;
+  const order=sh(m.seats);G=newGame(order.map(s=>({name:s.name,token:s.token,bot:!!s.bot})),m.opts||{});MY=G.players.findIndex(p=>p.token===UI.uid);UI.view=MY;
   try{const f=await fb();await f.fs.setDoc(f.fs.doc(f.dbi,'unconscious_games/'+CODE),{...m,status:'playing',started:Date.now()});}catch(e){console.error(e);}
   commit();
 }
@@ -1265,11 +1320,12 @@ function lobbyHTML(){
   if(CODE&&UI.meta&&!G){
     const m=UI.meta,host=m.host===UI.uid;
     return `<div class="center"><h2>방 ${CODE}</h2><p class="hint">초대 링크: ${location.origin+location.pathname}#${CODE}</p><p class="hint">🧩 선택된 모듈: ${modNames(m.opts)}</p>
-    ${m.seats.map((s,i)=>`<div class="pl"><i class="dot c-${COLS[i]}"></i><b>${esc(s.name||'빈자리')}</b>${!s.token||s.token===UI.uid?`<button class="sm" data-a="sit" data-v="${i}">${s.token===UI.uid?'내 자리':'앉기'}</button>`:''}</div>`).join('')}
-    ${host?'<button class="pri" data-a="start">게임 시작</button>':'<p class="hint">방장이 시작하길 기다리는 중…</p>'} <button data-a="leave">나가기</button><p class="hint">${esc(UI.fmsg)}</p></div>`;
+    ${m.seats.map((s,i)=>`<div class="pl"><i class="dot c-${COLS[i]}"></i><b>${esc(s.name||'빈자리')}</b>${!s.bot&&(!s.token||s.token===UI.uid)?`<button class="sm" data-a="sit" data-v="${i}">${s.token===UI.uid?'내 자리':'앉기'}</button>`:''}</div>`).join('')}
+    ${host?'<button data-a="fillbot">🤖 빈자리 AI로 채우기</button> <button class="pri" data-a="start">게임 시작</button>':'<p class="hint">방장이 시작하길 기다리는 중…</p>'} <button data-a="leave">나가기</button><p class="hint">${esc(UI.fmsg)}</p></div>`;
   }
   return `<div class="center"><h1>🛋️ 무의식 (Unconscious Mind)</h1><p class="hint">룰 보조형 온라인 테이블 · 일부 보드 데이터는 임시값(<span class="tmp">임시</span> 표시)</p>
   <h3 style="margin-top:12px">모듈</h3>${modsPick()}
+  <h3 style="margin-top:12px">🤖 AI 대전 (나 + AI)</h3><div class="row">${[1,2,3].map(n=>`<button class="pri" data-a="ai" data-v="${n}">AI ${n}명과 대전</button>`).join('')}</div>
   <h3 style="margin-top:12px">로컬 테스트 (한 화면에서 번갈아)</h3><div class="row">${[2,3,4].map(n=>`<button data-a="local" data-v="${n}">${n}인</button>`).join('')}</div>
   <h3 style="margin-top:16px">온라인</h3>${UI.user?`<p>👤 ${esc(UI.nick)} <button class="sm" onclick="fb().then(f=>f.au.signOut(f.auth))">로그아웃</button></p>
    <div class="row">${[2,3,4].map(n=>`<button class="pri" data-a="create" data-v="${n}">${n}인 방 만들기</button>`).join('')}</div>
