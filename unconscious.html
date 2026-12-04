@@ -37,7 +37,7 @@ h1,h2,h3{margin:0}
 .ac{position:absolute;width:100px;height:72px;background:#d9c39a;color:#3a2814;border-radius:8px;font-size:11px;line-height:1.2;padding:4px;text-align:center;display:flex;flex-direction:column;justify-content:center;border:1px solid #8b6c3f}
 .ac b{font-size:12px}.ac small{opacity:.7}
 .vx{position:absolute;width:24px;height:24px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;background:rgba(0,0,0,.25)}
-.vx.blk{background:#000;border-style:solid;opacity:.5}.vx.pickable{border-color:var(--gold);background:rgba(227,196,106,.3);cursor:pointer;animation:pl 1s infinite}
+.vx.blk{background:#000;border-style:solid;opacity:.5}.vx.pickable{border-color:var(--gold);background:rgba(227,196,106,.3);cursor:pointer}
 .vx.has{border-style:solid}
 @keyframes pl{50%{transform:scale(1.2)}}
 .inkn{position:absolute;right:2px;font-size:10px;color:#cdb88f}
@@ -72,6 +72,11 @@ h1,h2,h3{margin:0}
 #modal h3{color:var(--gold);margin-bottom:8px}#modal .opts{display:flex;flex-direction:column;gap:6px}#modal .opts button{text-align:left;padding:9px 12px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:99px;z-index:60;display:none}
 @media(max-width:520px){.mt{zoom:.78}.nbg{grid-template-columns:repeat(3,110px)}.tile{width:106px}}
+.gnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1500px;margin:0 auto;padding:12px 10px 0}
+.gnav .sp{flex:1}.gnav b{font-size:14px}
+.gbtn{font:inherit;display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.09);color:var(--ink);text-decoration:none;cursor:pointer}
+.gbtn:hover{background:rgba(255,255,255,.18)}select.gbtn{padding:0 10px}select.gbtn option{color:#222}
+.ltabs{display:flex;gap:8px;margin:10px 0}.ltabs button{flex:1;padding:10px}
 .center{max-width:560px;margin:50px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .center input{width:100%;margin:5px 0}
 .sp{display:inline-block;vertical-align:top;background-repeat:no-repeat;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -83,13 +88,18 @@ h1,h2,h3{margin:0}
 .vh{position:absolute;width:6.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .vh.blk{background:rgba(0,0,0,.72);box-shadow:0 0 0 2px #000}
 .vh.blk::after{content:'✕';color:#aaa;font-size:15px}
-.vh.pickable{background:rgba(227,196,106,.4);box-shadow:0 0 0 3px var(--gold);cursor:pointer;animation:pl 1s infinite}
+.vh.pickable{background:rgba(227,196,106,.4);box-shadow:0 0 0 3px var(--gold);cursor:pointer}
 .vh b{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;border:3px solid #fff;box-shadow:0 2px 6px #000}
 .fg,.rk{position:absolute;transform:translate(-50%,-50%);width:3.4%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;box-shadow:0 2px 5px #000}
 .rk{width:2.8%}.fg.fr,.rk.fr{border-color:var(--gold);color:var(--gold)}
 .mk{position:absolute;transform:translate(-50%,-50%);width:4.4%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1em;pointer-events:none}
 .mk.hs,.mk.cf{background:rgba(255,255,255,.2);box-shadow:0 0 0 3px #fff,0 0 12px 3px rgba(255,255,255,.7)}
-.mk.ik{width:6%;box-shadow:0 0 0 4px var(--gold),0 0 18px 6px rgba(227,196,106,.85);background:rgba(227,196,106,.22)}
+.mk.ik{width:6.4%;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none}
+.mk.ik img{width:100%;display:block;filter:drop-shadow(0 0 7px rgba(227,196,106,.95)) drop-shadow(0 3px 3px #000)}
+.insi{height:1.45em;width:1.45em;object-fit:contain;vertical-align:-.38em;margin:0 1px}
+.qi{height:1.25em;width:1.25em;object-fit:contain;vertical-align:-.28em}
+.ic{height:1.45em;width:1.45em;object-fit:contain;vertical-align:-.35em}
+.mcheck{position:absolute;transform:translate(-50%,-50%);width:4.6%;filter:drop-shadow(0 3px 4px #000);pointer-events:none;z-index:4}
 .mk.gm{width:3.2%;background:rgba(80,220,120,.65);color:#fff;font-size:12px;box-shadow:0 0 10px 3px rgba(80,220,120,.9)}
 .ts{position:absolute}.ts .sp{width:100%}
 .nbrow{display:flex;gap:10px;align-items:center;margin-bottom:8px}.nbrow .stk{width:70px;text-align:center;font-size:12px;color:var(--mut)}
@@ -100,7 +110,7 @@ h1,h2,h3{margin:0}
 .gv{position:absolute;left:0;right:0;bottom:0;top:46%;background:rgba(240,240,245,.86);color:#222;border-radius:0 0 6px 6px;text-align:center;font-size:11.5px;padding:4px;overflow:hidden}
 .gf{margin-top:3px;background:rgba(240,240,245,.18);border-radius:6px;padding:2px 5px;font-size:11px;color:#e6e6f0}.cc .gf{position:absolute;left:3%;right:3%;top:2%;margin:0;background:rgba(15,10,6,.55);backdrop-filter:blur(1px);border:1px solid rgba(255,255,255,.25);padding:1px 4px;font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;display:flex;gap:3px;justify-content:center;align-items:center;pointer-events:none}
 .row.top{align-items:flex-start}
-img.goal{width:170px;border-radius:8px;box-shadow:0 2px 6px #000}
+img.goal{width:100%;border-radius:8px;box-shadow:0 2px 6px #000}
 .tr{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:#2a1f16;border:2px solid #5a4630;font-size:13px}.tr.own{background:#3a2c1c}
 .sp2{display:inline-block;width:10px;height:26px;border-radius:2px}
 .dial{display:grid;grid-template-columns:auto repeat(3,1fr);gap:5px;align-items:center;max-width:460px}
@@ -128,6 +138,7 @@ img.goal{width:170px;border-radius:8px;box-shadow:0 2px 6px #000}
 .ts .tc{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:12px}
 .cc2{display:flex;flex-direction:column;gap:3px;aspect-ratio:300/340;padding:7px;border-radius:9px;border:2px solid #8b6c3f;background:#ead8b5;color:#2a1b0a;font-size:12px;vertical-align:top}
 .cc2.cas{background:#c9d8e8}.cc2.mir{background:#e6d6f0;border-color:#7a4fa6}.cc2.unc{background:linear-gradient(160deg,#2b1d3d,#0d0a14);color:#d8c8f0;border-color:#5a3d86}
+.myb{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}.myc{flex:1 1 240px;min-width:240px}.mys{width:74px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.petb{width:96px;flex:none;display:flex;flex-direction:column;gap:3px;font-size:11px;align-items:center}.petw{position:relative;width:100%}.petw img{width:100%;display:block;border-radius:8px;border:1px solid #000}.pmk{position:absolute;left:27%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #f3d77a;box-shadow:0 0 6px #f3d77a;background:rgba(243,215,122,.28);pointer-events:none}.pbl{border:1px solid var(--line);border-radius:7px;padding:4px 5px;background:rgba(0,0,0,.25);opacity:.6}.pbl.on{opacity:1;border-color:#e3c46a;background:rgba(227,196,106,.15)}.pbl small{color:var(--mut)}@media(max-width:700px){.myb{flex-wrap:wrap}.mys{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.petb{width:100%}}.goalg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:600px}.cc3{aspect-ratio:696.75/1074.67;box-sizing:border-box;border:2px solid #5a3d86;border-radius:7%/4.5%;background:linear-gradient(160deg,#2b1d3d,#0d0a14);color:#e6d8ff;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:22% 4% 6%;text-align:center;line-height:1.15}.cc3 i{font-style:normal;opacity:.8}.cc3 .hh{display:flex;flex-wrap:wrap;justify-content:center}.cc3 .vv{font-size:1.8em;color:#f3d77a}.cc3.unc{box-shadow:inset 0 0 12px #000}
 .cc2 b:first-child{font-size:13px}.cc2 .tg{font-size:15px}.cc2 small{margin-top:auto;font-size:11px;line-height:1.25}
 .rcd{display:inline-block;vertical-align:top;margin:2px;aspect-ratio:220/330;border-radius:8px;border:2px solid var(--vc);background:#efe3c6;color:#2a1b0a;font-size:12px;overflow:hidden}
 .rcd .rh{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;background:var(--vc);color:#fff;font-size:12px}
@@ -146,22 +157,27 @@ img.goal{width:170px;border-radius:8px;box-shadow:0 2px 6px #000}
 .dlw{position:relative;width:100%;max-width:460px;margin:4px auto;user-select:none}.dlw img{width:100%;display:block;border-radius:50%}
 .dcb{position:absolute;transform:translate(-50%,-50%);width:9%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:15px;opacity:.65}
 .dcb.has{opacity:1;background:rgba(0,0,0,.72);border-color:#fff}.dcb.G{border-color:#5ccf78}.dcb.F{border-color:#b98bf0}.dcb.P{border-color:#ff7660}.dcb.res{width:12%;font-size:20px}
-.dcb .bt{position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;gap:2px;margin-top:2px;white-space:nowrap}
+.dcb.ck{width:6.4%;font-size:13px;opacity:.8}.dcb .bt{position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;gap:2px;margin-top:2px;white-space:nowrap}
 /* 상단 행동바 */
-.abar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#34261a,#241b15);border:1px solid var(--gold);border-radius:14px;padding:8px 10px;margin-bottom:10px;box-shadow:0 6px 16px rgba(0,0,0,.55)}
-.abar .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.abar .r+.r{margin-top:6px}
+.abar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#34261a,#241b15);border:1px solid var(--gold);border-radius:12px;padding:4px 8px;margin-bottom:8px;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.abar .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.abar .r+.r{margin-top:3px}
 .abar .who{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;margin-right:4px}
 .abar .res{display:flex;gap:4px;flex-wrap:wrap}.abar .chip{font-size:13px}.abar .chip small{color:var(--mut)}
-.abar .grp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:3px 6px;border-radius:10px;background:rgba(0,0,0,.28)}
+.abar .grp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:2px 5px;border-radius:10px;background:rgba(0,0,0,.28)}
 .abar .gl{font-size:11px;color:var(--mut);margin-right:2px}
-.abar button.main{padding:8px 14px;font-size:14.5px}
+.abar button.main{padding:4px 11px;font-size:13.5px}
+.abar button{padding:3px 9px;font-size:13px}
+.abar .abar-text{font-size:12.5px;line-height:1.25}
 .abar{border-left:6px solid var(--pc,var(--gold))}
 .abar.prompt{background:#1f1711;max-height:60vh;overflow-y:auto;overscroll-behavior:contain}
 .abar-text{flex:1 1 260px;min-width:0;font-size:14px}
-.abar .opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.abar .opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;max-width:320px;padding:7px 10px;border-radius:8px}
+.abar .opts{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin-top:4px}
+.abar .opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;max-width:320px;padding:4px 9px;border-radius:8px}
 .abar .opt:hover:not(:disabled){border-color:var(--gold)}
-.abar .opt small{font-size:11.5px;margin-top:2px}
+.abar .opt small{font-size:11px;margin-top:1px}
+.abar.prompt .opts>button{white-space:nowrap}.abar.prompt .opts>button.opt{white-space:normal}
+.slotpick{position:absolute;z-index:6;outline:3px solid var(--gold);outline-offset:-3px;background:rgba(227,196,106,.28);cursor:pointer;border-radius:8px}
+.slotpick:hover{background:rgba(227,196,106,.5)}
 .abar button.on{background:var(--gold);color:#2a1c0a}
 .abar button.ghost{background:transparent}
 .abar .sp{flex:1;box-shadow:none;display:block}
@@ -180,7 +196,7 @@ img.goal{width:170px;border-radius:8px;box-shadow:0 2px 6px #000}
  *  - tmp 표시된 데이터는 BOARD(data.js)만 고치면 반영됨
  * ===================================================================== */
 const CANCEL={cancel:1};
-const QN={G:'성장',F:'자유',P:'열정'},QI={G:'🌱',F:'🕊',P:'🔥'},LV=['◇','⬡','○'],LVN=['저심도','중심도','고심도'];
+const QN={G:'성장',F:'자유',P:'열정'},QI={G:'<img class="qi" src="um-img/ins_G2.png" alt="성장">',F:'<img class="qi" src="um-img/ins_F2.png" alt="자유">',P:'<img class="qi" src="um-img/ins_P2.png" alt="열정">'},LV=['◇','⬡','○'],LVN=['저심도','중심도','고심도'];
 const LN={THE:'극장',LIB:'도서관',OPE:'오페라',UNI:'대학',MUS:'박물관',CAF:'카페'},LI={THE:'🎭',LIB:'📚',OPE:'🎩',UNI:'🏛️',MUS:'🎨',CAF:'☕'};
 const DN={G:'초록',R:'빨강',P:'보라'};
 const COLS=['yellow','teal','pink','brown'],CN={yellow:'노랑',teal:'청록',pink:'분홍',brown:'갈색'};
@@ -199,15 +215,20 @@ const RES=researchDeck().concat(WILD_RES,SCHOLAR_RES);
 const volOk=(card,col)=>col==='W'?card==='W':(card===col||card==='W');
 const volColor=v=>v==='G'?'#6fd486':v==='F'?'#c9a2ff':v==='P'?'#ff8b78':'#9a9a9a';
 const wildTags=p=>(p.haunted?1:0)+(p.goals.some(g=>BOARD.goals[g].id==='cure5')?1:0)+p.inplay.reduce((s2,i)=>s2+RES[i].tags.filter(t=>t==='*').length,0)+G.treat.filter(t=>t.o===p.id).reduce((s2,t)=>s2+BOARD.treatises[t.i].tags.filter(x=>x==='*').length,0);
-function insHTML(spec){ // 'G2' 같은 통찰 토큰
-  const q=spec[0],l=+spec[1]-1; return `<span class="in ${q}" title="${q==='A'?'아무색':QN[q]} ${LVN[l]}">${q==='A'?'★':QI[q]}${LV[l]}</span>`; }
+const SVGA={1:'<polygon points="12,1 23,12 12,23 1,12" fill="#f4efdc" stroke="#6b5a3a" stroke-width="2"/>',2:'<polygon points="6,3 18,3 23,12 18,21 6,21 1,12" fill="#f4efdc" stroke="#6b5a3a" stroke-width="2"/>',3:'<circle cx="12" cy="12" r="10.5" fill="#f2c633" stroke="#6b5a3a" stroke-width="2"/>'};
+function insHTML(spec){ // 'G2' 같은 통찰 토큰 — 성장/자유/열정 문양 이미지, 아무색(A)은 도형
+  const q=spec[0],l=+spec[1]-1,ti=`${q==='A'?'아무 성향':QN[q]} ${LVN[l]}`;
+  if(q==='A')return `<svg class="insi" viewBox="0 0 24 24" role="img" aria-label="${ti}"><title>${ti}</title>${SVGA[l+1]}</svg>`;
+  return `<img class="insi" src="um-img/ins_${q}${l+1}.png" title="${ti}" alt="${ti}">`;
+}
 function tk(t){
   if(/^[GFPA][123]$/.test(t))return insHTML(t);
   if(t.startsWith('gen:'))return '＋'+insHTML(t.slice(4));
   if(t.startsWith('vp:'))return `<b>${t.slice(3)}점</b>`;
   if(t.startsWith('optmad:'))return '🌑광기통찰(선택)';
+  if(t.startsWith('dark:'))return '<img class="ic" src="um-img/tok_dark.png" alt="검은 통찰"> 검은 통찰';
   if(t.startsWith('ink:'))return '🖋️×'+t.slice(4)+'까지';
-  return ({coffee:'☕',idea:'💡',hsb:'💚',res:'🗞️획득',play:'🗞️사용',pub:'📘논문',nb:'➕타일',nbfx:'⚡타일효과',prof:'🚶교수이동',freud:'🎩프로이트',locany:'📍장소효과',ink:'🖋️잉크병',rep:'⭐평판',profF:'🚶→프로이트',madness:'🌀광기+1',e:'⬆끌어올리기',t:'↔이동',s:'⬇억제'})[t]||esc(t);
+  return ({coffee:'☕',idea:'💡',hsb:'💚',res:'🗞️획득',play:'🗞️사용',pub:'📘논문',nb:'➕타일',nbfx:'⚡타일효과',prof:'🚶교수이동',freud:'🎩프로이트',locany:'📍장소효과',ink:'🖋️잉크병',rep:'⭐평판',profF:'🚶→프로이트',madness:'<img class="ic" src="um-img/tok_madness.png" alt="광기">+1',e:'⬆끌어올리기',t:'↔이동',s:'⬇억제'})[t]||esc(t);
 }
 const fxHTML=f=>!f?'':(f.cost?f.cost.map(tk).join(' ')+' ▶ ':'')+(f.gain||[]).map(tk).join(' ')+(f.loc?` ${LI[f.loc]}`:'');
 const tileDraw=(r,w)=>{const t=TILE(r);if(!t)return'';const b=t.banner||t.ban,lv=r.l===0?'st':r.l===4?'md':'l'+r.l;
@@ -220,7 +241,7 @@ function log(m){G.log.unshift(m);if(G.log.length>120)G.log.length=120;}
 function ask(title,opts,cfg={}){
   if(UI.bot)return Promise.resolve(botPick(title,opts,cfg));
   // 팝업 대신 상단 행동바 안에 선택지를 띄운다 (스위트랜드 방식)
-  return new Promise((res,rej)=>{UI.prompt={title,opts,cfg,res,rej};render();window.scrollTo({top:0,behavior:'smooth'});});
+  return new Promise((res,rej)=>{UI.prompt={title,opts,cfg,res,rej};render();if(cfg.scrollTo){const el=document.querySelector(cfg.scrollTo);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}else window.scrollTo({top:0,behavior:'smooth'});});
 }
 function answerPrompt(kind,i){
   const pr=UI.prompt;if(!pr)return;UI.prompt=null;
@@ -471,12 +492,14 @@ async function placeTile(p,ref){
   const vac=[];const col3=p.nb.filter(row=>row[2]).length;
   for(let r=0;r<3;r++){const c=p.nb[r].findIndex(x=>x==null);if(c<0)continue;if(BOARD.col3NeedsCured&&c===2&&col3>p.cured.length)continue;vac.push({r,c});}
   if(vac.length){
-    const k=await ask('타일을 놓을 행 (각 행의 가장 왼쪽 빈칸)',vac.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{skip:'버리기'});
+    UI.view=p.id;
+    const k=await ask('타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',vac.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{skip:'버리기',scrollTo:'.pbw',slots:vac.map(v=>({r:v.r,c:v.c}))});
     if(k==null){log(`${p.name} 타일 버림`);return;}
     const {r,c}=vac[k];p.nb[r][c]=ref;checkComplete(p,r,c);
   }else{
-    const rep=[].concat(...p.nb.map((row,r)=>row.map((t,c)=>t?{k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`}:null))).filter(Boolean);
-    const k=await ask('놓을 수 있는 빈 칸이 없어요 — 교체할 타일',rep,{skip:'새 타일 버리기'});
+    const rep=[].concat(...p.nb.map((row,r)=>row.map((t,c)=>t?{k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,r,c}:null))).filter(Boolean);
+    UI.view=p.id;
+    const k=await ask('놓을 수 있는 빈 칸이 없어요 — 교체할 타일 (버튼 또는 내 보드의 타일을 직접 누르세요)',rep,{skip:'새 타일 버리기',scrollTo:'.pbw',slots:rep.map(x=>({r:x.r,c:x.c}))});
     if(k!=null)p.nb[(k/3)|0][k%3]=ref;
   }
 }
@@ -612,8 +635,8 @@ const mirrorText=c=>{const e=MIRROR[c.i][c.side];return e.opt?e.opt.map(g=>g.map
 const clientOf=s=>s.c.k==='M'?{th:2,vp:7,tag:[],fx:'거울 내담자('+MIRROR[s.c.i].name+'): 평판 트랙을 발동할 때 → '+mirrorText(s.c)}:s.c.k==='R'?ROUTINE[s.c.i]:CASESTUDY[s.c.i];
 const clientDraw=(c,w)=>{
   if(c.k==='M'){const m=MIRROR[c.i];return `<div class="cc2 mir" style="width:${w}"><b>🪞 거울 내담자 · ${m.name}</b><span>치료 💚💚 · 완치 <b>7점</b></span><small>평판 트랙 발동 시: ${mirrorText(c)}</small></div>`;}
-  const x=c.k==='R'?ROUTINE[c.i]:CASESTUDY[c.i],unc=c.i>=12;
-  return `<div class="cc2 ${c.k==='R'?'rou':'cas'}${unc?' unc':''}" style="width:${w}"><b>${unc?'🌑 으스스한 ':''}${c.k==='R'?'일반 내담자':'사례연구'}</b><span>치료 ${'💚'.repeat(x.th)} · 완치 <b>${x.vp}점</b></span><span class="tg">${(x.tag||[]).map(t=>LI[t]).join('')}</span><small>${esc(x.fx||`종료점수: ${x.cond} ×${x.per}점 (최대 ${x.cap})`)}</small></div>`;};
+  const x=c.k==='R'?ROUTINE[c.i]:CASESTUDY[c.i],unc=c.i>=12,px=parseFloat(w)||84;
+  return `<div class="cc3${unc?' unc':''}" style="width:${w};font-size:${Math.max(8,px/8.5).toFixed(1)}px"><i>${c.k==='R'?'일반':'사례'}${unc?' 🌑':''}</i><span class="hh">${'💚'.repeat(x.th)}</span><span class="tg">${(x.tag||[]).map(t=>LI[t]).join('')}</span><b class="vv">${x.vp}</b><i>완치</i></div>`;};
 const dreamOf=d=>d.k==='L'?LATENT[d.i]:d.k==='I'?{ill:ILLUSION[d.i],cost:[],th:0}:d.k==='N'?{nm:NM_DREAMS[d.i],cost:[],th:0}:MANIFEST[d.i];
 const dreamOk=(p,d)=>d.ill?true:d.nm?(canPay(p,['M',...d.nm.need])&&p.coffee>=(d.nm.coffee||0)):canPay(p,d.cost);
 const dreamTxt=d=>d.ill?'🌀 환상 꿈 (남은 칸 모두 치료)':d.nm?`🌑 악몽: 광기통찰 ${d.nm.need.map(insHTML).join('')}${d.nm.coffee?'☕':''} ▶ 카타르시스 · 광기+${d.nm.mad} ${d.nm.gain.map(tk).join(' ')}`:d.cost.map(insHTML).join('')+' ▶ '+'💚'.repeat(d.th)+' '+(d.gain||[]).map(tk).join(' ');
@@ -905,6 +928,7 @@ const resDraw=(i,w)=>{const r=RES[i],vc={G:'#3f9a52',F:'#8a5cc4',P:'#cf4a35',W:'
   return `<div class="rcd" style="width:${w};--vc:${vc}"><div class="rh"><b>${QN[r.vol]||'야생'}${r.dbl?' ×2':''}</b><span>${r.tags.map(t=>LI[t]).join('')}</span></div><div class="rb">${(r.gain||[]).map(tk).join(' ')||'<small>효과 없음</small>'}</div></div>`;};
 const PC={yellow:'#e6b422',teal:'#1fa3a3',pink:'#e26fa6',brown:'#8a5a3a'};
 const IMG='um-img/';
+const ICMAD='<img class="ic" src="um-img/tok_madness.png" alt="광기">',ICDARK='<img class="ic" src="um-img/tok_dark.png" alt="검은 통찰">';
 const IMX={"idea_teal":"png","idea_yellow":"png","idea_brown":"png","idea_pink":"png","ins_clear":"png","ins_teal":"png","ins_yellow":"png","ins_brown":"png","ins_pink":"png","casestudy-01":"png","casestudy-02":"png","casestudy-03":"png","casestudy-04":"png","casestudy-05":"png","casestudy-06":"png","casestudy-07":"png","casestudy-08":"png","casestudy-09":"png","casestudy-10":"png","casestudy-11":"png","casestudy-12":"png","mirror_A0":"png","mirror_A1":"png","mirror_A2":"png","mirror_A3":"png","mirror_A4":"png","mirror_B0":"png","mirror_B1":"png","mirror_B2":"png","mirror_B3":"png","mirror_B4":"png","routine-01":"png","routine-02":"png","routine-03":"png","routine-04":"png","routine-05":"png","routine-06":"png","routine-07":"png","routine-08":"png","routine-09":"png","routine-10":"png","routine-11":"png","routine-12":"png","ill_0":"jpg","ill_1":"jpg","ill_2":"jpg","ill_3":"jpg","ill_4":"png","ill_5":"png","latent-01":"png","latent-02":"png","latent-03":"png","latent-04":"png","latent-05":"png","latent-06":"png","latent-07":"png","latent-08":"png","latent-09":"png","latent-10":"png","latent-11":"png","latent-12":"png","latent-13":"png","latent-14":"png","latent-15":"png","latent-16":"png","latent-17":"png","latent-18":"png","latent-19":"png","latent-20":"png","latent-21":"png","latent-22":"png","latent-23":"png","latent-24":"png","manifest-01":"png","manifest-02":"png","manifest-03":"png","manifest-04":"png","manifest-05":"png","manifest-06":"png","manifest-07":"png","manifest-08":"png","manifest-09":"png","manifest-10":"png","manifest-11":"png","manifest-12":"png","manifest-13":"png","manifest-14":"png","manifest-15":"png","manifest-16":"png","manifest-17":"png","manifest-18":"png","manifest-19":"png","manifest-20":"png","manifest-21":"png","manifest-22":"png","manifest-23":"png","manifest-24":"png","goal_case2":"jpg","goal_cols2":"png","goal_cure5":"png","goal_haunted":"png","goal_ideas3":"png","goal_pc2":"png","goal_pub2":"png","goal_rout3":"jpg","l1-01":"png","l1-02":"png","l1-03":"png","l1-04":"png","l1-05":"png","l1-06":"png","l1-07":"png","l1-08":"png","l1-09":"png","l1-10":"png","l1-11":"png","l1-12":"png","l1-13":"png","l1-14":"png","l1-15":"png","l1-16":"png","l1-17":"png","l1-18":"png","l1-19":"png","l1-20":"png","l1-21":"png","l1-22":"png","l1-23":"png","l1-24":"png","l2-01":"png","l2-02":"png","l2-03":"png","l2-04":"png","l2-05":"png","l2-06":"png","l2-07":"png","l2-08":"png","l2-09":"png","l2-10":"png","l2-11":"png","l2-12":"png","l2-13":"png","l2-14":"png","l2-15":"png","l2-16":"png","l2-17":"png","l2-18":"png","l2-19":"png","l2-20":"png","l2-21":"png","l2-22":"png","l2-23":"png","l2-24":"png","mad_M1":"png","mad_M2":"png","mad_M3":"jpg","mad_M4":"png","mad_M5":"jpg","mad_M6":"png","start_Ag":"jpg","start_Ap":"png","start_Ar":"jpg","start_Bg":"png","start_Bp":"jpg","start_Br":"jpg","start_Dg":"png","start_Dp":"jpg","start_Dr":"jpg","start_Gg":"jpg","start_Gp":"jpg","start_Gr":"png","sch_0":"png","sch_1":"png","sch_10":"png","sch_11":"png","sch_2":"png","sch_3":"png","sch_4":"png","sch_5":"png","sch_6":"png","sch_7":"png","sch_8":"png","sch_9":"png","research-01":"png","research-02":"png","research-03":"png","research-04":"png","research-05":"png","research-06":"png","research-07":"png","research-08":"png","research-09":"png","research-10":"png","research-11":"png","research-12":"png","research-13":"png","research-14":"png","research-15":"png","research-16":"png","research-17":"png","research-18":"png","research-19":"png","research-20":"png","research-21":"png","research-22":"png","research-23":"png","research-24":"png","research-25":"png","research-26":"png","research-27":"png","research-28":"png","research-29":"png","research-30":"png","research-31":"png","research-32":"png","research-33":"png","research-34":"png","research-35":"png","research-36":"png","wild_0":"png","wild_1":"png","wild_10":"png","wild_11":"png","wild_2":"png","wild_3":"png","wild_4":"png","wild_5":"png","wild_6":"png","wild_7":"png","wild_8":"png","wild_9":"png"};
 const im=n=>IMG+n+'.'+(IMX[n]||'jpg');
 const SPR={l1:{p:'l1-',a:531.5/342.5},l2:{p:'l2-',a:531.5/342.5},latent:{p:'latent-',a:720.5/1322.75},manifest:{p:'manifest-',a:720.5/1322.75},research:{p:'research-',a:519.67/791.33},routine:{p:'routine-',a:696.75/1074.67},casestudy:{p:'casestudy-',a:696.75/1074.67}};
@@ -930,7 +954,7 @@ const tileHTML=(r,w)=>addTip(tileHTML0(r,w),tileTip(r));
 const clientImg=(c,w)=>addTip(clientImg0(c,w),clientTip(c));
 const resImg=(i,w)=>addTip(resImg0(i,w),resTip(i));
 const dreamBar=(d,w)=>addTip(dreamBar0(d,w),dreamTip(d));
-const goalsHTML=()=>`<div class="row">${G.haunted&&NM()?`<img class="goal" src="${im(`goal_haunted`)}" title="광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인">`:''}${G.goals.map(i=>`<img class="goal" src="${im(`goal_${BOARD.goals[i].id}`)}" title="${BOARD.goals[i].text}">`).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
+const goalsHTML=()=>`<div class="goalg">${G.haunted&&NM()?`<img class="goal" src="${im(`goal_haunted`)}" title="광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인">`:''}${G.goals.map(i=>`<img class="goal" src="${im(`goal_${BOARD.goals[i].id}`)}" title="${BOARD.goals[i].text}">`).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
 const pct=(x,W)=>(x/W*100).toFixed(3)+'%';
 const dreamDraw=(d,w)=>{const x=dreamOf(d);let b;
   if(x.ill){const f=x.ill;b='🌀 환상 꿈 · '+[...f.pair.map(l=>`같은 성질 ${LVN[l-1]} 2개`),f.sup?`억제 ${f.sup}회`:'',f.idea?`💡${f.idea}`:'',f.coffee?`☕${f.coffee}`:''].filter(Boolean).join(' + ')+' ▶ 남은 칸 전부 치료, 평판 발동';}
@@ -973,6 +997,7 @@ function cityHTML(){
   const stack={};
   const mark=(k,c,t,f)=>{const n=stack[k]=(stack[k]||0)+1;h+=put(CT.rx(k),CT.ry+(n-1)*40,'rk'+(f?' fr':''),t,`background:${c}`);};
   mark(G.fp,'#111','F',1);G.players.forEach(p=>mark(p.rep,PC[p.color],p.name.slice(0,1)));
+  if(NM()&&G.mcTok)h+=put(CT.rx(6),CT.ry-62,'mcheck','<img src="um-img/tok_mcheck.png" style="width:100%;display:block" title="광기 확인 — 프로이트 마커가 이 칸에 도달하면 광기 확인을 해요">');
   h+='</div>';
   h+=`<div class="row" style="margin-top:6px">${['G','R','P'].map(d=>`<span class="chip">${DN[d]} 구역 · 토큰 ${G.dist[d].tok}${G.dist[d].repTop?'(평판)':''}</span>`).join('')}</div>`;
   return h;
@@ -989,7 +1014,7 @@ function dispHTML(){ // 회의 테이블 보드판 위 타일 칸 (레벨 I = �
 }
 function griefChip(g){return g?`<div class="gf" title="상심의 막: 하트 / 필요자원 / 문양">🔒<span>💚${g.th}</span>/<span>${g.fx.map(tk).join('')||'-'}</span>/<span>${g.icon?ICON[g.icon]:'-'}</span></div>`:'';}
 function clientsDispHTML(){
-  const c=kind=>G.disp[kind].map(x=>`<div class="cdw"><span class="cc">${clientImg({k:kind==='routine'?'R':'C',i:x.i},x.i>=12?'150px':'84px')}${griefChip(x.g)}</span></div>`).join('');
+  const c=kind=>G.disp[kind].map(x=>`<div class="cdw"><span class="cc">${clientImg({k:kind==='routine'?'R':'C',i:x.i},'84px')}${griefChip(x.g)}</span></div>`).join('');
   return `<div class="row top nw">${c('routine')}${c('case')}</div><div class="hint">덱: 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 상심의 막 ${G.decks.grief.length}</div>
   <div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div><div class="row nw">${G.disp.manifest.map(m=>`<div class="cdw">${dreamBar({k:'M',i:m},'108px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div>
   <div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'64px')).join('')}</div>`;
@@ -1011,9 +1036,10 @@ function pboardHTML(p){
   const at=(x,y,cls,inner)=>`<div class="${cls}" style="left:${pct(x,PB.w)};top:${pct(y,PB.h)}">${inner}</div>`;
   const unl=3-p.ideaLock;
   let h=`<div class="pbw"><img src="${IMG}pb_${PBIMG[p.color]||'brown'}.jpg" alt="${esc(p.name)} 개인 보드">`;
-  h+=at(PB.hsb[Math.min(p.hsb,3)],PB.hy,'mk hs','💚')+at(PB.cof[Math.min(p.coffee,6)],PB.hy,'mk cf','☕')+at(PB.ink[p.ink][0],PB.ink[p.ink][1],'mk ik','');
+  h+=at(PB.hsb[Math.min(p.hsb,3)],PB.hy,'mk hs','💚')+at(PB.cof[Math.min(p.coffee,6)],PB.hy,'mk cf','☕')+at(PB.ink[p.ink][0],PB.ink[p.ink][1],'mk ik',`<img src="um-img/bottle_${p.color}.png" alt="잉크병">`);
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){const t=p.nb[r][c];
     h+=`<div class="ts" style="left:${pct(PB.sx[c],PB.w)};top:${pct(PB.sy[r],PB.h)};width:${pct(PB.sw,PB.w)};height:${pct(PB.sh,PB.h)}">${t?`<div class="flip">${tileHTML(t,'100%')}</div>`:''}</div>`;}
+  if(UI.prompt&&UI.prompt.cfg&&UI.prompt.cfg.slots&&p===P())UI.prompt.cfg.slots.forEach((sl,i)=>{h+=`<div class="slotpick" data-a="pslot" data-v="${i}" title="여기에 놓기" style="left:${pct(PB.sx[sl.c],PB.w)};top:${pct(PB.sy[sl.r],PB.h)};width:${pct(PB.sw,PB.w)};height:${pct(PB.sh,PB.h)}"></div>`;});
   const colFull=c=>[0,1,2].every(r=>p.nb[r][c]),rowFull=r=>p.nb[r].every(x=>x);
   for(let c=unl;c<3;c++)h+=at(PB.colTop[c],PB.topY,'blk img',`<img src="${im('idea_'+p.color)}">`); // 세로열 위쪽: 아이디어 토큰이 막음
   for(let r=0;r<3;r++)if(!rowFull(r))h+=at(PB.coinX,PB.coinY[r],'blk img',`<img src="${im('ins_'+p.color)}">`); // 행 끝 끌어올리기칸: 행을 다 채우면 해금
@@ -1035,22 +1061,28 @@ function clientRoom(p,i){
     <div class="dstack">${s.dr.length?[...s.dr].reverse().map(d=>dreamBar(d,'120px')).join(''):'<div class="hint">꿈 없음</div>'}</div></div>`;
 }
 const DW=1254,DPOS={"F":[[597,390],[560,258],[540,130]],"G":[[455,765],[360,860],[270,962]],"P":[[850,692],[987,722],[1112,752]]},DRES=[620,610];
+const CRKPOS={F:[[1090,380],[1146,532],[935,565]],G:[[170,330],[298,195],[440,300]],P:[[585,1150],[428,1113],[480,905]]};
 function dialHTML(p){
   const at=(x,y,cls,inner)=>`<div class="${cls}" style="left:${pct(x,DW)};top:${pct(y,DW)}">${inner}</div>`;
   let h=`<div class="dlw"><img src="${IMG}bd_dial.jpg" alt="통찰 다이얼">`;
   for(const q of 'GFP')for(let l=0;l<3;l++){const [x,y]=DPOS[q][l];
     h+=at(x,y,'dcb '+q+(p.dial[q][l]?' has':''),`<b>${p.dial[q][l]}</b>${man()?`<span class="bt"><button class="sm" data-a="dl" data-v='["${q}",${l},-1]'>−</button><button class="sm" data-a="dl" data-v='["${q}",${l},1]'>＋</button></span>`:''}`);}
   h+=at(DRES[0],DRES[1],'dcb res has',`<b>${p.res}</b>${adjBtnsInline(p,'res')?`<span class="bt">${adjBtnsInline(p,'res')}</span>`:''}`);
+  if(NM())for(const q of 'GFP')for(let i=0;i<3;i++){const [x,y]=CRKPOS[q][i],n=p.crack[q][i];
+    h+=at(x,y,'dcb ck '+q+(n?' has':''),`<b>${n}</b>${man()?`<span class="bt"><button class="sm" data-a="ck" data-v='["${q}",${i},-1]'>−</button><button class="sm" data-a="ck" data-v='["${q}",${i},1]'>＋</button></span>`:''}`).replace('<div class="','<div title="'+CRACKN[i]+' 균열 (수용 '+CRACKCAP[i]+', 광기+'+CRACKMAD[i]+')" class="');}
   h+='</div>';
-  if(NM())h+=`<div class="row">${'GFP'.split('').map(q=>`<span class="chip dq ${q}">${QI[q]} 균열 ${[0,1,2].map(i=>`<span class="crk" title="${CRACKN[i]} 균열(수용 ${CRACKCAP[i]}, 광기+${CRACKMAD[i]})">${p.crack[q][i]}/${CRACKCAP[i]}${man()?`<button class="sm" data-a="ck" data-v='["${q}",${i},-1]'>−</button><button class="sm" data-a="ck" data-v='["${q}",${i},1]'>＋</button>`:''}</span>`).join(' ')}</span>`).join('')}</div>`;
   return h;
 }
 let MYP={};
+function petBoardHTML(p){
+  const k=(NM()?'n':'b')+((p.id%4)+1),Y=[49.7,36.5,24,12.4];
+  return `<div class="petb"><div class="petw"><img src="um-img/pet_${k}.png" alt="펫 보드">${Y.map((y,i)=>p.pet>i?`<i class="pmk" style="top:${y}%" title="Lv${i+1}: ${BOARD.petName[i]}"></i>`:'').join('')}</div><small>🐾 Lv${p.pet}/4</small></div>`;
+}
 function myHTML(p){MYP={};
   const mine=LOCAL||p.token===UI.uid;
-  let h=`<div class="row"><i class="dot c-${p.color}"></i><h3 style="color:var(--ink)">${esc(p.name)}</h3><span class="vp-big">🏆 ${p.vp}</span> ${adjBtns(p,'vp','점수')}</div>`;
-  h+=pboardHTML(p);
-  h+=`<div class="row" style="margin:6px 0">${adjBtns(p,'coffee','☕커피')}${adjBtns(p,'hsb','💚하트 모양 상자')}${adjBtns(p,'bright','💡기발한 아이디어')}${adjBtns(p,'ideaSup','💬아이디어')}<span class="chip">🔒 잠긴 아이디어 ${p.ideaLock}</span><span class="chip">⭐평판 ${p.rep}</span><span class="chip">플레이어 색상 통찰 ${p.pcOwned}</span>${NM()?adjBtns(p,'madness','🌀광기')+(p.haunted?'<span class="chip">👻 와일드 태그</span>':''):''}${G.opts&&G.opts.pets?`<span class="chip">🐾 Lv${p.pet}/4</span>`:''}${G.gramo===p.id?'<span class="chip">🎵 축음기</span>':''}</div>`;
+  const pets=!!(G.opts&&G.opts.pets);
+  let h=`<div class="myb${pets?' pets':''}">${pets?petBoardHTML(p):''}<div class="myc">${pboardHTML(p)}</div><div class="mys"><span><i class="dot c-${p.color}"></i> <b>${esc(p.name)}</b></span><span class="vp-big">🏆 ${p.vp}</span>${adjBtns(p,'vp','점수')}</div></div>`;
+  h+=`<div class="row" style="margin:6px 0">${adjBtns(p,'coffee','☕커피')}${adjBtns(p,'hsb','💚하트 모양 상자')}${adjBtns(p,'bright','💡기발한 아이디어')}${adjBtns(p,'ideaSup','💬아이디어')}<span class="chip">🔒 잠긴 아이디어 ${p.ideaLock}</span><span class="chip">⭐평판 ${p.rep}</span><span class="chip">플레이어 색상 통찰 ${p.pcOwned}</span>${NM()?adjBtns(p,'madness',ICMAD+'광기')+(p.haunted?'<span class="chip">👻 와일드 태그</span>':''):''}${G.opts&&G.opts.pets?`<span class="chip">🐾 Lv${p.pet}/4</span>`:''}${G.gramo===p.id?'<span class="chip">🎵 축음기</span>':''}</div>`;
   MYP.dial=`<div class="box"><h3>🧠 통찰 다이얼 <span class="hint">중앙 ${p.res}개 ${adjBtnsInline(p,'res')}</span></h3>${dialHTML(p)}</div>`;
   MYP.client=`<div class="box"><h3>🛋️ 내담자 방</h3><div class="row top">${clientRoom(p,0)}${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})</div></div>`;
   MYP.res=`<div class="box"><h3>🗞️ 연구 카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
@@ -1095,11 +1127,10 @@ function actionsHTML(){ // 상단 고정 행동바
     const pr=UI.prompt,c=pr.cfg||{};
     return `<div class="abar prompt" style="--pc:${PC[p.color]}"><div class="r">${resChips(p)}</div>
       <div class="r"><div class="abar-text"><b>${esc(p.name)}</b> ${pr.title}${c.body?`<div class="hint">${c.body}</div>`:''}</div></div>
-      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}</div>
-      <div class="r">${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel?'':'<button class="ghost" data-a="pcn">↩ 취소 (되돌리기)</button>'}</div></div>`;
+      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div></div>`;
   }
   const pick=pk?`<div class="r"><div class="pickmsg">📍 회의 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
-  const head=`<div class="r"><span class="who"><i class="dot c-${p.color}"></i>${esc(p.name)}</span><span class="tag on">라운드 ${G.round}${G.end?' · 마지막':''}</span>${resChips(p)}<span class="sp"></span><button class="sm" data-a="manual" title="자원을 직접 +/- 할 수 있어요 (임시 데이터 보정용)">🛠 수동 보정 ${UI.manual?'ON':'OFF'}</button></div>`;
+  const head=`<div class="r"><span class="who"><i class="dot c-${p.color}"></i>${esc(p.name)}</span><span class="tag on">라운드 ${G.round}${G.end?' · 마지막':''}</span>${resChips(p)}</div>`;
   if(G.phase==='draftC'||G.phase==='draftT')return `<div class="abar">${pick}${head}<div class="r"><b>${G.phase==='draftC'?'시작 내담자 고르기':'시작 노트 타일 고르기'}</b> ${me?`<button class="pri main" data-a="draft">진행</button>`:'<span class="hint">(기다리는 중)</span>'}</div></div>`;
   if(!me)return `<div class="abar">${pick}${head}<div class="r"><span class="hint">다른 플레이어가 진행 중이에요…</span></div></div>`;
   const d=p.acted?'disabled':'',B=(v,t,ok)=>`<button data-a="any" data-v="${v}" ${ok===false?'disabled':''}>${t}</button>`;
@@ -1115,17 +1146,20 @@ function finalHTML(){
   const rs=G.players.map(p=>({p,s:finalScore(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.rep-a.p.rep);
   return `<div class="box"><h3>🏁 최종 점수</h3>`+rs.map((r,i)=>`<div class="box"><b>${i+1}위 ${esc(r.p.name)} — ${r.s.total}점</b>${r.s.lines.map(l=>`<div class="hint">${esc(l.n)}: <b>${l.v}</b> ${esc(l.note||'')}</div>`).join('')}</div>`).join('')+`</div>`;
 }
+function navHTML(){
+  const u=UI.user;
+  return `<div class="gnav"><a class="gbtn" href="index.html">🏠 메인 화면</a><select class="gbtn" aria-label="게임 바꾸기" onchange="if(this.value)location.href=this.value"><option value="sweetland.html">🍰 스위트랜드</option><option value="ostia.html">⚓ OSTIA</option><option value="unconscious.html" selected>🛋️ 무의식</option></select><span class="sp"></span>${u?`<b>${esc(UI.nick)}</b><span class="hint">@${esc((u.email||'').split('@')[0])}</span><button class="gbtn" data-a="logout">로그아웃</button>`:'<button class="gbtn" data-a="gologin">🔑 로그인</button>'}</div>`;
+}
 function render(){
-  const app=$('#app');if(!G){app.innerHTML=lobbyHTML();return;}
+  const app=$('#app');if(!G){app.innerHTML=navHTML()+lobbyHTML();return;}
   const p=G.players[viewIdx()],pk=UI.pickV;const mh=myHTML(p);
-  app.innerHTML=`<div class="wrap"><div class="top"><b>🛋️ 무의식 온라인</b>${CODE?`<span class="tag">방 ${CODE}</span>`:'<span class="tag">로컬 테스트</span>'}<span class="tag on">라운드 ${G.round}</span><span class="tag">프로이트 평판 ${G.fp}/10</span><span class="sp"></span><button data-fold="1">⏶ 모두 접기</button><button data-fold="0">⏷ 모두 펴기</button><button data-a="help">📖 아이콘·효과 참고</button><button data-a="leave">나가기</button></div>
+  app.innerHTML=`<div class="wrap">${navHTML()}<div class="top"><b>🛋️ 무의식 온라인</b>${CODE?`<span class="tag">방 ${CODE}</span>`:'<span class="tag">로컬 테스트</span>'}<span class="tag on">라운드 ${G.round}</span><span class="tag">프로이트 평판 ${G.fp}/10</span><span class="sp"></span><button data-fold="1">⏶ 모두 접기</button><button data-fold="0">⏷ 모두 펴기</button>${modsBoxHTML()?'<button data-a="modhelp">🧩 모듈 설명</button>':''}<button data-a="help">📖 아이콘·효과 참고</button><button data-a="leave">나가기</button></div>
   ${actionsHTML().replace(/^(<div class="abar[^>]*>)/,'$1'+playersStrip())}
   <div class="grid"><div>
     <div class="box"><h3>🗣️ 회의 테이블 · 📓 노트 타일</h3>${mtHTML()}</div>
     <div class="box"><h3>🏙️ 빈(Wien) 지도 · 평판 트랙</h3>${cityHTML()}</div>
     <div class="box"><h3>🎯 장소 목표</h3>${goalsHTML()}</div>
-    ${modsBoxHTML()}
-    <div class="box"><h3>📘 논문</h3>${treatHTML()}</div>
+      <div class="box"><h3>📘 논문</h3>${treatHTML()}</div>
   </div><div>
     <div class="box">${mh}</div>
     <div class="sub2">${MYP.dial}<div class="stk2">${MYP.client}${MYP.res}</div></div>
@@ -1149,9 +1183,13 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('.box>h3.fh');if(t){const bx=t.parentElement;const k=bx.dataset.fk;FOLD[k]=!FOLD[k];bx.classList.toggle('folded',FOLD[k]);return;}
   const f=e.target.closest('[data-fold]');if(f){const all=f.dataset.fold==='1';document.querySelectorAll('#app .box').forEach(bx=>{FOLD[bx.dataset.fk]=all;bx.classList.toggle('folded',all);});}
 });
+function showMods(){
+  const mb=$('#mb');mb.innerHTML='<h3>🧩 모듈 설명</h3>'+modsBoxHTML().replace('<div class="box"><h3>🧩 모듈</h3>','<div>')+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';
+  $('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
+}
 function showHelp(){
   const T=[['G2','통찰 토큰: 🌱성장 🕊자유 🔥열정 / ◇저심도 ⬡중심도 ○고심도 / ★=아무색'],['gen:A1','통찰 생성'],['e','끌어올리기 — 통찰을 한 단계 바깥 고리로'],['t','이동 — 같은 고리의 다른 색으로'],['s','억제 — 한 단계 안쪽으로 (저심도는 중앙으로)'],['coffee','커피'],['idea','기발한 아이디어'],['hsb','하트 모양 상자 (치료 1점)'],['res','연구 카드 획득'],['play','연구 카드 사용'],['pub','논문 발표'],['nb','노트 타일 획득'],['nbfx','내 타일 효과 1개 발동'],['prof','교수 이동'],['freud','프로이트 이동'],['locany','원하는 장소 효과'],['ink:1','잉크병 이동'],['rep','평판 +1'],['madness','광기 +1 (악몽 확장)']];
-  const mb=$('#mb');mb.innerHTML=`<h3>📖 공식 참조표 (한글)</h3><div class="row" id="aidtabs">${[1,2,3,4].map(i=>`<button data-aid="${i}">${i}쪽</button>`).join('')}</div><div id="aidv" style="max-height:60vh;overflow:auto;margin:6px 0"><img src="um-img/aid_1.jpg" style="width:100%;max-width:700px"></div><h3>📖 아이콘 · 효과 참고</h3><div class="helpg">${T.map(([k,d])=>`<div class="hr"><span class="hk">${tk(k)}</span><span>${d}</span></div>`).join('')}</div>
+  const mb=$('#mb');mb.innerHTML=`<h3>📖 공식 참조표 (한글)</h3><div class="row" id="aidtabs">${[1,2,3,4].map(i=>`<button data-aid="${i}">${i}쪽</button>`).join('')}</div><div id="aidv" style="max-height:60vh;overflow:auto;margin:6px 0"><img src="um-img/aid_1.jpg" style="width:100%;max-width:700px"></div><h3>📖 아이콘 참조표 (한글)</h3><img src="um-img/refK.jpg" style="width:100%;max-width:620px">${NM()?'<h3>🌑 광기 단계별 효과</h3><img src="um-img/refM.jpg" style="width:100%;max-width:340px">':''}<h3>📖 아이콘 · 효과 참고</h3><div class="helpg">${T.map(([k,d])=>`<div class="hr"><span class="hk">${tk(k)}</span><span>${d}</span></div>`).join('')}</div>
   <h3 style="margin-top:12px">장소 · 구역 (시계방향)</h3><div class="row">${BOARD.ring.map(l=>`<span class="chip" style="border-color:${DCOL[DISTRICT[l]]}">${LI[l]} ${LN[l]} · ${DN[DISTRICT[l]]}</span>`).join('→')}</div>
   <div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>`;
   $('#modal').classList.add('on');mb.onclick=e=>{const ab=e.target.closest('[data-aid]');if(ab){$('#aidv').innerHTML='<img src="um-img/aid_'+ab.dataset.aid+'.jpg" style="width:100%;max-width:700px">';return;}if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
@@ -1160,7 +1198,7 @@ function showHelp(){
 /* ------------------------------ 이벤트 ------------------------------ */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;let v=b.dataset.v;try{v=JSON.parse(v);}catch(_){}
-  if(a==='pk'){answerPrompt('o',+v);return;}
+  if(a==='pk'||a==='pslot'){answerPrompt('o',+v);return;}
   if(a==='psk'){answerPrompt('s');return;}
   if(a==='pcn'){answerPrompt('c');return;}
   if(a==='freemenu'){UI.freeOpen=!UI.freeOpen;render();return;}
@@ -1171,6 +1209,7 @@ document.addEventListener('click',async e=>{
   if(a==='vcancel'&&UI.pickV){const r=UI.pickV.rej;UI.pickV=null;r(CANCEL);return;}
   if(a==='leave'){leave();return;}
   if(a==='help'){showHelp();return;}
+  if(a==='modhelp'){showMods();return;}
   if(a==='lg'){loginStart(v);return;}
   if(a==='local'){startLocal(+v);return;}
   if(a==='ai'){startAI(+v);return;}
@@ -1181,6 +1220,9 @@ document.addEventListener('click',async e=>{
   if(a==='sit'){sit(v);return;}
   if(a==='start'){startOnline();return;}
   if(a==='tab'){UI.form=v;render();return;}
+  if(a==='ltab'){UI.tab=v;render();return;}
+  if(a==='gologin'){UI.tab='online';render();return;}
+  if(a==='logout'){fb().then(f=>f.au.signOut(f.auth));return;}
   if(a==='opt'){UI.opts=UI.opts||{};UI.opts[v]=!UI.opts[v];render();return;}
   if(a==='manual'){UI.manual=!UI.manual;render();return;}
   if(!G)return;
@@ -1288,7 +1330,7 @@ async function initAuth(){
   try{const f=await fb();const set=u=>{UI.user=u&&!u.isAnonymous?u:null;UI.uid=UI.user?UI.user.uid:null;UI.nick=UI.user?(UI.user.displayName||UI.user.email.split('@')[0]):'';if(!G)render();};
     set(f.auth.currentUser);f.au.onAuthStateChanged(f.auth,set);
   }catch(e){console.error(e);UI.fmsg='서버에 연결하지 못했어요 (로컬 테스트는 가능)';render();}
-  const h=(location.hash||'').replace('#','').toUpperCase();if(/^I[A-HJ-NP-Z2-9]{4}$/.test(h)){UI.invite=h;}
+  const h=(location.hash||'').replace('#','').toUpperCase();if(/^I[A-HJ-NP-Z2-9]{4}$/.test(h)){UI.invite=h;UI.tab='online';}
 }
 async function loginStart(mode){
   const id=$('#fid').value.trim().toLowerCase(),pw=$('#fpw').value,nk=($('#fnk')||{}).value;
@@ -1339,17 +1381,17 @@ function lobbyHTML(){
     ${m.seats.map((s,i)=>`<div class="pl"><i class="dot c-${COLS[i]}"></i><b>${esc(s.name||'빈자리')}</b>${!s.bot&&(!s.token||s.token===UI.uid)?`<button class="sm" data-a="sit" data-v="${i}">${s.token===UI.uid?'내 자리':'앉기'}</button>`:''}</div>`).join('')}
     ${host?'<button data-a="fillbot">🤖 빈자리 AI로 채우기</button> <button class="pri" data-a="start">게임 시작</button>':'<p class="hint">방장이 시작하길 기다리는 중…</p>'} <button data-a="leave">나가기</button><p class="hint">${esc(UI.fmsg)}</p></div>`;
   }
-  return `<div class="center"><h1>🛋️ 무의식 (Unconscious Mind)</h1><p class="hint">룰 보조형 온라인 테이블 · 일부 보드 데이터는 임시값(<span class="tmp">임시</span> 표시)</p>
-  <h3 style="margin-top:12px">모듈</h3>${modsPick()}
-  <h3 style="margin-top:12px">🤖 AI 대전 (나 + AI)</h3><div class="row">${[1,2,3].map(n=>`<button class="pri" data-a="ai" data-v="${n}">AI ${n}명과 대전</button>`).join('')}</div>
-  <h3 style="margin-top:12px">로컬 테스트 (한 화면에서 번갈아)</h3><div class="row">${[2,3,4].map(n=>`<button data-a="local" data-v="${n}">${n}인</button>`).join('')}</div>
-  <h3 style="margin-top:16px">온라인</h3>${UI.user?`<p>👤 ${esc(UI.nick)} <button class="sm" onclick="fb().then(f=>f.au.signOut(f.auth))">로그아웃</button></p>
+  const tab=UI.tab==='online'?'online':'dev';
+  const tabs=`<div class="ltabs"><button class="${tab==='dev'?'pri':''}" data-a="ltab" data-v="dev">이 기기에서 (AI·핫시트)</button><button class="${tab==='online'?'pri':''}" data-a="ltab" data-v="online">온라인</button></div>`;
+  const dev=`<h3>🤖 AI와 대전</h3><p class="hint">나 + AI 1~3명. 로그인 없이 바로 시작해요.</p><div class="row">${[1,2,3].map(n=>`<button class="pri" data-a="ai" data-v="${n}">AI ${n}명과 대전</button>`).join('')}</div>
+   <h3 style="margin-top:14px">👥 핫시트 (한 화면에서 번갈아)</h3><p class="hint">여러 명이 한 기기를 돌려가며 해요.</p><div class="row">${[2,3,4].map(n=>`<button data-a="local" data-v="${n}">${n}인</button>`).join('')}</div>`;
+  const online=UI.user?`<h3>🌐 온라인 대전</h3><p class="hint">친구와 방 코드로 각자 기기에서 같이 해요. 위에서 고른 모듈·확장이 방에 적용돼요.</p>
    <div class="row">${[2,3,4].map(n=>`<button class="pri" data-a="create" data-v="${n}">${n}인 방 만들기</button>`).join('')}</div>
    <div class="row" style="margin-top:8px"><input id="jc" placeholder="방 코드 (I....)" maxlength="5" style="width:130px;text-transform:uppercase" value="${UI.invite||''}"><button data-a="join">입장</button></div>`
-   :`<div class="row"><button data-a="tab" data-v="in" class="${UI.form==='in'?'pri':''}">로그인</button><button data-a="tab" data-v="up" class="${UI.form==='up'?'pri':''}">가입</button></div>
+   :`<h3>🌐 온라인 대전</h3><p class="hint">온라인은 로그인이 필요해요. 스위트랜드·오스티아와 같은 계정을 써요.</p><div class="row"><button data-a="tab" data-v="in" class="${UI.form==='in'?'pri':''}">로그인</button><button data-a="tab" data-v="up" class="${UI.form==='up'?'pri':''}">가입</button></div>
    <input id="fid" placeholder="아이디 (영문 소문자·숫자·_)" autocomplete="username">${UI.form==='up'?'<input id="fnk" placeholder="닉네임 (1~12자)" maxlength="12">':''}<input id="fpw" type="password" placeholder="비밀번호 (4자 이상)" autocomplete="current-password">
-   <button class="pri" data-a="lg" data-v="${UI.form}">${UI.form==='up'?'가입':'로그인'}</button><p class="hint">스위트랜드·오스티아와 같은 계정을 쓸 수 있어요</p>`}
-  <p class="hint" style="color:#ff9b8b">${esc(UI.fmsg)}</p></div>`;
+   <button class="pri" data-a="lg" data-v="${UI.form}">${UI.form==='up'?'가입':'로그인'}</button>`;
+  return `<div class="center"><h1>🛋️ 무의식 (Unconscious Mind)</h1><p class="hint">룰 보조형 보드게임 · 카드와 보드는 원본 이미지를 써요</p>${tabs}<h3 style="margin-top:6px">모듈 · 확장</h3>${modsPick()}<div style="margin-top:14px">${tab==='dev'?dev:online}</div><p class="hint" style="color:#ff9b8b">${esc(UI.fmsg)}</p></div>`;
 }
 window.addEventListener('DOMContentLoaded',()=>{render();initAuth();(function(){const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);let timer=null; const show=(t,x,y)=>{tip.innerHTML=t.dataset.tip;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(innerWidth-w-4,x+12))+'px';tip.style.top=(y+hh+20>innerHeight?Math.max(4,y-hh-12):y+16)+'px';}; const hide=()=>{clearTimeout(timer);tip.style.display='none';}; document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)show(t,e.clientX,e.clientY);else hide();}); document.addEventListener('mousemove',e=>{if(tip.style.display==='block'){const t=e.target.closest&&e.target.closest('[data-tip]');if(t)show(t,e.clientX,e.clientY);}}); document.addEventListener('mouseout',e=>{if(!e.relatedTarget)hide();}); document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return;const p=e.touches[0];timer=setTimeout(()=>show(t,p.clientX,p.clientY),300);},{passive:true}); let hold=null,sx=0,sy=0,tt=0;document.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;tt=Date.now();clearTimeout(hold);},{passive:true});document.addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.abs(p.clientX-sx)>12||Math.abs(p.clientY-sy)>12)hide();},{passive:true});document.addEventListener('touchend',()=>{clearTimeout(timer);clearTimeout(hold);if(tip.style.display==='block')hold=setTimeout(hide,2500);},{passive:true});document.addEventListener('touchstart',e=>{if(!e.target.closest('[data-tip]'))hide();},{passive:true});document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){const t=e.target.closest('[data-tip]');show(t,sx,sy);}}); document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))e.preventDefault();});})();});
 </script>
