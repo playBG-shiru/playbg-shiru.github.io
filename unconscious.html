@@ -20,7 +20,7 @@ h1,h2,h3{margin:0}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 .top .sp{flex:1}.tag{padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.35);font-size:12.5px}
 .tag.on{background:var(--gold);color:#222;font-weight:700}
-.grid>div{min-width:0}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)!important}}.grid{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(480px,1.3fr);gap:10px}
+.plst{float:right;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:58%;margin-left:6px}.plc{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.28);font-size:12.5px;cursor:pointer}.plc.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.plc.me{background:rgba(227,196,106,.16)}.plc small{color:var(--mut)}.sub2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;margin-bottom:10px}.sub2>.box,.sub2 .stk2>.box{margin-bottom:0}.stk2{display:flex;flex-direction:column;gap:10px;min-width:0}@media(max-width:900px){.sub2{grid-template-columns:minmax(0,1fr)}.plst{float:none;max-width:100%;justify-content:flex-start;margin:0 0 6px}}.grid>div{min-width:0}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)!important}}.grid{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(480px,1.3fr);gap:10px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
 .box h3{font-size:15px;margin-bottom:6px;color:var(--gold)}.box h3.fh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}.box h3.fh::after{content:"▾";margin-left:auto;opacity:.7;transition:transform .15s}.box.folded h3.fh::after{transform:rotate(90deg)}.box.folded>.fb{display:none}.box.folded h3.fh{margin-bottom:0}
@@ -989,7 +989,7 @@ function dispHTML(){ // 회의 테이블 보드판 위 타일 칸 (레벨 I = �
 }
 function griefChip(g){return g?`<div class="gf" title="상심의 막: 하트 / 필요자원 / 문양">🔒<span>💚${g.th}</span>/<span>${g.fx.map(tk).join('')||'-'}</span>/<span>${g.icon?ICON[g.icon]:'-'}</span></div>`:'';}
 function clientsDispHTML(){
-  const c=kind=>G.disp[kind].map(x=>`<div class="cdw"><span class="cc">${clientImg({k:kind==='routine'?'R':'C',i:x.i},'84px')}${griefChip(x.g)}</span></div>`).join('');
+  const c=kind=>G.disp[kind].map(x=>`<div class="cdw"><span class="cc">${clientImg({k:kind==='routine'?'R':'C',i:x.i},x.i>=12?'150px':'84px')}${griefChip(x.g)}</span></div>`).join('');
   return `<div class="row top nw">${c('routine')}${c('case')}</div><div class="hint">덱: 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 상심의 막 ${G.decks.grief.length}</div>
   <div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div><div class="row nw">${G.disp.manifest.map(m=>`<div class="cdw">${dreamBar({k:'M',i:m},'108px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div>
   <div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'64px')).join('')}</div>`;
@@ -1045,15 +1045,19 @@ function dialHTML(p){
   if(NM())h+=`<div class="row">${'GFP'.split('').map(q=>`<span class="chip dq ${q}">${QI[q]} 균열 ${[0,1,2].map(i=>`<span class="crk" title="${CRACKN[i]} 균열(수용 ${CRACKCAP[i]}, 광기+${CRACKMAD[i]})">${p.crack[q][i]}/${CRACKCAP[i]}${man()?`<button class="sm" data-a="ck" data-v='["${q}",${i},-1]'>−</button><button class="sm" data-a="ck" data-v='["${q}",${i},1]'>＋</button>`:''}</span>`).join(' ')}</span>`).join('')}</div>`;
   return h;
 }
-function myHTML(p){
+let MYP={};
+function myHTML(p){MYP={};
   const mine=LOCAL||p.token===UI.uid;
   let h=`<div class="row"><i class="dot c-${p.color}"></i><h3 style="color:var(--ink)">${esc(p.name)}</h3><span class="vp-big">🏆 ${p.vp}</span> ${adjBtns(p,'vp','점수')}</div>`;
   h+=pboardHTML(p);
   h+=`<div class="row" style="margin:6px 0">${adjBtns(p,'coffee','☕커피')}${adjBtns(p,'hsb','💚하트 모양 상자')}${adjBtns(p,'bright','💡기발한 아이디어')}${adjBtns(p,'ideaSup','💬아이디어')}<span class="chip">🔒 잠긴 아이디어 ${p.ideaLock}</span><span class="chip">⭐평판 ${p.rep}</span><span class="chip">플레이어 색상 통찰 ${p.pcOwned}</span>${NM()?adjBtns(p,'madness','🌀광기')+(p.haunted?'<span class="chip">👻 와일드 태그</span>':''):''}${G.opts&&G.opts.pets?`<span class="chip">🐾 Lv${p.pet}/4</span>`:''}${G.gramo===p.id?'<span class="chip">🎵 축음기</span>':''}</div>`;
-  h+=`<div class="box"><h3>🧠 통찰 다이얼 <span class="hint">중앙 ${p.res}개 ${adjBtnsInline(p,'res')}</span></h3>${dialHTML(p)}</div>`;
-  h+=`<div class="box"><h3>🛋️ 내담자 방</h3><div class="row top">${clientRoom(p,0)}${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})</div></div>`;
-  h+=`<div class="box"><h3>🗞️ 연구 카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
+  MYP.dial=`<div class="box"><h3>🧠 통찰 다이얼 <span class="hint">중앙 ${p.res}개 ${adjBtnsInline(p,'res')}</span></h3>${dialHTML(p)}</div>`;
+  MYP.client=`<div class="box"><h3>🛋️ 내담자 방</h3><div class="row top">${clientRoom(p,0)}${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})</div></div>`;
+  MYP.res=`<div class="box"><h3>🗞️ 연구 카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
   return h;
+}
+function playersStrip(){
+  return `<div class="plst">${G.players.map((p,i)=>`<span class="plc ${i===G.cur?'cur':''} ${i===viewIdx()?'me':''}" data-a="view" data-v="${i}"><i class="dot c-${p.color}"></i>${esc(p.name)}${i===G.first?'<small>선</small>':''}</span>`).join('')}</div>`;
 }
 function playersHTML(){
   return G.players.map((p,i)=>`<div class="pl ${i===G.cur?'cur':''} ${i===viewIdx()?'me':''}" data-a="view" data-v="${i}"><i class="dot c-${p.color}"></i><b>${esc(p.name)}</b>${i===G.first?'<span class="tag">선</span>':''}
@@ -1113,18 +1117,18 @@ function finalHTML(){
 }
 function render(){
   const app=$('#app');if(!G){app.innerHTML=lobbyHTML();return;}
-  const p=G.players[viewIdx()],pk=UI.pickV;
+  const p=G.players[viewIdx()],pk=UI.pickV;const mh=myHTML(p);
   app.innerHTML=`<div class="wrap"><div class="top"><b>🛋️ 무의식 온라인</b>${CODE?`<span class="tag">방 ${CODE}</span>`:'<span class="tag">로컬 테스트</span>'}<span class="tag on">라운드 ${G.round}</span><span class="tag">프로이트 평판 ${G.fp}/10</span><span class="sp"></span><button data-fold="1">⏶ 모두 접기</button><button data-fold="0">⏷ 모두 펴기</button><button data-a="help">📖 아이콘·효과 참고</button><button data-a="leave">나가기</button></div>
-  ${actionsHTML()}
+  ${actionsHTML().replace(/^(<div class="abar[^>]*>)/,'$1'+playersStrip())}
   <div class="grid"><div>
-    <div class="box"><h3>👥 플레이어 (눌러서 보기)</h3>${playersHTML()}</div>
     <div class="box"><h3>🗣️ 회의 테이블 · 📓 노트 타일</h3>${mtHTML()}</div>
     <div class="box"><h3>🏙️ 빈(Wien) 지도 · 평판 트랙</h3>${cityHTML()}</div>
     <div class="box"><h3>🎯 장소 목표</h3>${goalsHTML()}</div>
     ${modsBoxHTML()}
     <div class="box"><h3>📘 논문</h3>${treatHTML()}</div>
   </div><div>
-    <div class="box">${myHTML(p)}</div>
+    <div class="box">${mh}</div>
+    <div class="sub2">${MYP.dial}<div class="stk2">${MYP.client}${MYP.res}</div></div>
         <div class="box"><h3>🧑‍⚕️ 내담자 · 꿈 · 연구 전시</h3>${clientsDispHTML()}</div>
     <div class="box"><h3>📜 기록</h3><div class="log">${G.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
   </div></div></div>`;
