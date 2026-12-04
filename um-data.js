@@ -146,7 +146,7 @@ function researchDeck(){
   }
   return out;
 }
-// ※ 보라/빨강은 [A,A]/[B,B]의 A·B 배치가 시트와 반대일 수 있음(보라 [MUS×2]F1, [OPE×2]F1) — 사진 확인 후 보정
+// ✔ 2026-12 원본 사진(github um-img)과 대조 완료: 보라/빨강 [A,A]/[B,B] 배치 정상 (순서만 시트와 다르고 구성은 동일)
 
 // 일반 환자(Routine): th=치료트랙 길이(하트), vp=완치 점수, tag=장소 태그, fx=상시 효과(해독 중, 문장은 추정)
 const ROUTINE = [
@@ -315,7 +315,7 @@ const BOARD = {
 const MIRROR=[
   {name:'프로이트',A:{gain:['freud']},B:{opt:[['freud'],['profF']]}},
   {name:'힐퍼딩',A:{gain:['hsb']},B:{gain:['idea','coffee']}},
-  {name:'융',A:{gain:['nbfx']},B:{opt:[['pub'],['res']]}},
+  {name:'융',A:{gain:['res','play']},B:{opt:[['pub'],['res']]}},
   {name:'슈필라인',A:{gain:['e','t']},B:{gain:['coffee','coffee','coffee']}},
   {name:'아들러',A:{gain:['gen:A2']},B:{gain:['gen:G1','gen:F1','gen:P1']}},
 ];
