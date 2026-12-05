@@ -1416,6 +1416,9 @@ document.addEventListener('click',async e=>{
   if(a==='pcn'){answerPrompt('c');return;}
   if(a==='bntoggle'){UI.bnOpen=UI.bnOpen===false;render();return;}
   if(a==='freemenu'){UI.freeOpen=!UI.freeOpen;render();return;}
+  if(a==='help'){showHelp();return;}      // 보기만 하는 창은 행동 중에도 열려야 함
+  if(a==='modhelp'){showMods();return;}
+  if(a==='rdvview'){const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🤝 랑데부 목표</h3><div class="hint">카드에 마우스를 올리면 설명이 나와요 (왼쪽 요건 · 오른쪽 효과)</div>'+rdvHTML()+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';$('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};return;}
   if(UI.busy&&a!=='vtx'&&a!=='vcancel')return;
   if(a==='any'||a==='end')UI.freeOpen=false;
   if(a==='view'){UI.view=+v;render();return;}
@@ -1438,7 +1441,6 @@ document.addEventListener('click',async e=>{
   if(a==='gologin'){UI.tab='online';render();return;}
   if(a==='logout'){fb().then(f=>f.au.signOut(f.auth));return;}
   if(a==='optall'){UI.opts=UI.opts||{};const all=MODS.concat(EXPS).every(([k])=>UI.opts[k]);MODS.concat(EXPS).forEach(([k])=>UI.opts[k]=!all);render();return;}
-  if(a==='rdvview'){const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🤝 랑데부 목표</h3><div class="hint">카드에 마우스를 올리면 설명이 나와요 (왼쪽 요건 · 오른쪽 효과)</div>'+rdvHTML()+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';$('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};return;}
   if(a==='cured'){showCured(+v);return;}
   if(a==='ovmode'){UI.opts=UI.opts||{};UI.opts.ovMode=v;render();return;}
   if(a==='opt'){UI.opts=UI.opts||{};UI.opts[v]=!UI.opts[v];render();return;}
