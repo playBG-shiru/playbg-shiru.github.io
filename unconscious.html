@@ -636,8 +636,14 @@ async function doAction(p,a){
   else if(id==='gen3'){for(const q of 'GFP')await genIns(p,q,0);}
   else if(id==='play'){const k=await ask('연구 카드 사용 또는 논문 발표',[{k:'p',t:'연구 카드 1-2장 사용'},{k:'u',t:'논문 발표'}]);if(k==='p')await playResearch(p,2);else await gain(p,'pub');}
   else if(id==='prof')await moveProf(p);
-  else if(id==='elev'){for(let i=0;i<2;i++){if(!cells(p,(q,l)=>l<2).length)break;const k=await ask(`끌어올리기 ${i+1}/2`,[{k:1,t:'끌어올리기'}],{skip:true});if(!k)break;await gain(p,'e');}
-    const k=await ask('이동 1회',[{k:1,t:'이동'}],{skip:true});if(k&&cells(p).length)await gain(p,'t');}
+  else if(id==='elev'){let er=2,tl=1; // 끌어올리기 2회 + 이동 1회: 순서는 자유 (남은 행동 중에서 고름)
+    while(er>0||tl>0){
+      const o=[];if(er>0&&cells(p,(q,l)=>l<2).length)o.push({k:'e',t:`끌어올리기 (남은 ${er}회)`});if(tl>0&&cells(p).length)o.push({k:'t',t:'이동 (남은 1회)'});
+      if(!o.length)break;
+      const k=await ask('끌어올리기 2회 + 이동 1회 — 다음에 할 행동',o,{skip:'나머지 포기'});
+      if(!k)break;
+      if(k==='e'){er--;await gain(p,'e');}else{tl--;await gain(p,'t');}
+    }}
   else if(id==='res')await gainResearch(p);
   else if(id==='freud')await moveFreud(p);
 }
