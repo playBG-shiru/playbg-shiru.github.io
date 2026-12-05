@@ -116,7 +116,7 @@ img.li{height:1.35em;width:1.35em;vertical-align:-.3em;border-radius:3px}.ovi{po
 .gf{margin-top:3px;background:rgba(240,240,245,.18);border-radius:6px;padding:2px 5px;font-size:11px;color:#e6e6f0}.cc .gf{position:absolute;left:3%;right:3%;top:2%;margin:0;background:rgba(15,10,6,.55);backdrop-filter:blur(1px);border:1px solid rgba(255,255,255,.25);padding:1px 4px;font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;display:flex;gap:3px;justify-content:center;align-items:center;pointer-events:none}
 .row.top{align-items:flex-start}
 
-.gw{position:relative}.gw.won img.goal{opacity:.45;filter:grayscale(.6)}.gp{position:absolute;left:3px;right:3px;top:3px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;pointer-events:none}.gp span{background:rgba(0,0,0,.75);border-radius:99px;padding:0 6px;font-size:11.5px;font-weight:700;display:inline-flex;gap:3px;align-items:center;color:#fff}
+.gw{position:relative}.gw.won img.goal{opacity:.45;filter:grayscale(.6)}.gp{position:absolute;right:3px;top:3px;display:grid;grid-template-columns:repeat(2,auto);gap:2px;justify-content:end;pointer-events:none}.gp span{background:rgba(0,0,0,.75);border-radius:99px;padding:0 6px;font-size:11.5px;font-weight:700;display:inline-flex;gap:3px;align-items:center;color:#fff}
 img.goal{width:100%;display:block;border-radius:8px;box-shadow:0 2px 6px #000}
 .tr{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:#2a1f16;border:2px solid #5a4630;font-size:13px}.tr.own{background:#3a2c1c}
 .sp2{display:inline-block;width:10px;height:26px;border-radius:2px}
@@ -1022,7 +1022,7 @@ const tileHTML0=(r,w)=>{const t=TILE(r);if(!t)return'';if(r.l===0||r.l===4)retur
 const UNC_R=[17,16,13,14,18,15],UNC_C=[15,13,14,16];
 const clientImg0=(c,w)=>((c.k==='R'||c.k==='C')&&c.i>=12)?spr(c.k==='R'?'casestudy':'routine',(c.k==='R'?UNC_R:UNC_C)[c.i-12]-1,w):c.k==='M'?`<span class="sp" style="width:${w};aspect-ratio:300/462;background:url(${im(`mirror_${c.side}${c.i}`)}) center/100% 100%"></span>`:spr(c.k==='R'?'routine':'casestudy',c.i,w);
 const resImg0=(i,w)=>i>=48?(()=>{const dbl=RES[i].dbl;return `<span class="sp" style="width:${w};aspect-ratio:220/330;background:url(${im(`sch_${i-48}`)}) center/100% 100%"></span>`;})():i>=36?`<span class="sp" style="width:${w};aspect-ratio:220/330;background:url(${im(`wild_${i-36}`)}) center/100% 100%"></span>`:spr('research',i,w);
-const dreamBar0=(d,w)=>d.k==='N'?`<span class="sw" style="width:${w||'210px'};aspect-ratio:${(188/346/.255).toFixed(3)}"><span class="si" style="background:url(${im('nm_'+d.i)}) 0 0/100% 100%;aspect-ratio:${(188/346).toFixed(4)};top:-368.5%"></span></span>`:d.k==='I'?`<span class="sp" style="width:${w||'210px'};aspect-ratio:300/430;background:url(${im(`ill_${d.i}`)}) center/100% 100%"></span>`:spr(d.k==='L'?'latent':'manifest',d.i,w||'210px',{from:.745,crop:.255});
+const dreamBar0=(d,w)=>d.k==='N'?`<span class="sw" style="width:${w||'210px'};aspect-ratio:${(188/346/.255).toFixed(3)}"><span class="si" style="background:url(${im('nm_'+d.i)}) 0 0/100% 100%;aspect-ratio:${(188/346).toFixed(4)};top:-292.2%"></span></span>`:d.k==='I'?`<span class="sp" style="width:${w||'210px'};aspect-ratio:300/430;background:url(${im(`ill_${d.i}`)}) center/100% 100%"></span>`:spr(d.k==='L'?'latent':'manifest',d.i,w||'210px',{from:.745,crop:.255});
 
 /* 툴팁: 마우스를 올리거나(PC) 길게 누르면(폰) 설명이 나옴 */
 const tq=s=>String(s).replace(/"/g,'&quot;');
