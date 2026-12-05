@@ -1119,7 +1119,7 @@ function dispHTML(){ // 회의 테이블 보드판 위 타일 칸 (레벨 I = �
 }
 function griefChip(g,c){
   if(!g)return '';
-  const tip=(c?clientTip(c)+'<br>':'')+'<b>상심의 막</b> 💚'+g.th+' · '+(g.fx.map(tk).join(' ').replace(MADRE,madMerge)||'-')+(g.icon&&ICON[g.icon]?' · '+ICON[g.icon]:'')+(g.vp?' · '+g.vp+'점':'');
+  const tip=(c?clientTip(c)+'<br>':'')+'<b>상심의 막</b> 💚'+g.th+' · '+(g.fx.map(tkL).join(' ').replace(MADRE,madMerge)||'-')+(g.icon&&ICON[g.icon]?' · '+ICON[g.icon]:'')+(g.vp?' · '+g.vp+'점':'');
   return g.gi!=null?`<img class="veil" src="um-img/veil_${g.gi}.png" data-tip="${tq(tip)}" alt="상심의 막">`:`<div class="gf" data-tip="${tq(tip)}">🔒💚${g.th}</div>`;
 }
 const curedStrip=p=>!p.cured.length?'':'<div class="curs">'+p.cured.map(c=>`<span class="curc" data-tip="${tq(clientTip(c))}"><span class="curi">${clientImg(c,'100%')}</span></span>`).join('')+'</div>';
