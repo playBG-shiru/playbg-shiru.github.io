@@ -242,7 +242,7 @@ function insHTML(spec){ // 'G2' 같은 통찰 토큰 — 성장/자유/열정 �
   return `<img class="insi" src="um-img/ins_${q}${l+1}.png" title="${ti}" alt="${ti}">`;
 }
 const GI=(n,t)=>`<img class="ic" src="um-img/g_${n}.png" title="${t||''}" alt="${t||n}">`;
-const IC={coffee:['coffee','커피'],idea:['brilliant-idea','기발한 아이디어'],hsb:['heart-box','하트 모양 상자'],res:['research-card-gain','연구 카드 획득'],play:['research-card-use','연구 카드 사용'],pub:['publish-thesis','논문 발표'],nb:['notebook-tile-gain','노트북 타일 획득'],nbfx:['notebook-tile-trigger','노트북 타일 효과 발동'],prof:['professor-move','교수 이동'],freud:['freud-move','프로이트 이동'],locany:['location-effect','원하는 장소 효과'],ink:['ink-bottle-move','잉크병 이동'],rep:['reputation','평판'],profF:['professor-move-to-freud','교수 → 프로이트 위치'],e:['insight-raise','통찰 끌어올리기'],t:['insight-move','통찰 이동'],s:['insight-suppress','통찰 억제'],reptrig:['trigger-reputation-track','평판 트랙 발동'],treat1:['treat-client','내담자 치료 1회']};
+const IC={coffee:['coffee','커피'],idea:['brilliant-idea','기발한 아이디어'],hsb:['heart-box','하트 모양 상자'],res:['research-card-gain','연구 카드 획득'],play:['research-card-use','연구 카드 사용'],pub:['publish-thesis','논문 발표'],nb:['notebook-tile-gain','노트북 타일 획득'],nbfx:['notebook-tile-trigger','노트북 타일 효과 발동'],nbcol:['notebook-tile-trigger-all','노트 한 열의 타일 효과 모두 발동'],prof:['professor-move','교수 이동'],freud:['freud-move','프로이트 이동'],locany:['location-effect','원하는 장소 효과'],ink:['ink-bottle-move','잉크병 이동'],rep:['reputation','평판'],profF:['professor-move-to-freud','교수 → 프로이트 위치'],e:['insight-raise','통찰 끌어올리기'],t:['insight-move','통찰 이동'],s:['insight-suppress','통찰 억제'],reptrig:['trigger-reputation-track','평판 트랙 발동'],treat1:['treat-client','내담자 치료 1회']};
 function tk(t){
   if(/^[GFPA][123]$/.test(t))return insHTML(t);
   if(t.startsWith('gen:'))return insHTML(t.slice(4));
@@ -386,6 +386,7 @@ async function gain(p,t){
     case'pub':{if(hasR(p,3)){const k=await ask('논문 발표 또는 대체',[{k:'p',t:'논문 발표'},{k:'r',t:'대신 연구 카드 1장 획득 + 1장 사용 (쇠르츠발트)'}]);if(k==='r'){await gainResearch(p);await playResearch(p,1);break;}}await publish(p);break;}
     case'nb':await gainTile(p,0,true);break;
     case'nbfx':await nbEffect(p);break;
+    case'nbcol':await nbColEffect(p);break;
     case'profF':{if(p.prof===G.freud){toast('이미 프로이트와 같은 장소예요');break;}p.prof=G.freud;commit();await triggerLoc(p,p.prof);break;}
     case'treat1':await treatOne(p);break;
     case'reptrig':await triggerRep(p);break;
@@ -498,10 +499,30 @@ async function playResearch(p,max){
     await gainList(p,RES[c].gain);
   }
 }
+function pubFeasible(p,T){ // 내 사용 중인 연구 카드 + 다른 사람 논문 인용으로 이 논문의 볼륨을 모두 채울 수 있는지 (publish의 선택 규칙과 동일)
+  const rec=(v,pool,used)=>{
+    if(v>=T.vols.length)return true;
+    const col=T.vols[v];
+    for(const i of pool){
+      if(!volOk(RES[i].vol,col))continue;
+      if(RES[i].dbl&&!(v===0&&T.vols.length>1&&volOk(RES[i].vol,T.vols[1])))continue;
+      if(rec(v+(RES[i].dbl?2:1),pool.filter(x=>x!==i),used))return true;
+    }
+    if(v>0)for(let ix=0;ix<G.treat.length;ix++){
+      const tr=G.treat[ix];if(tr.o===p.id)continue;
+      const u=used[ix]||0,cc=tr.cards[tr.cards.length-1-u];
+      if(cc!=null&&!RES[cc].dbl&&volOk(RES[cc].vol,col)&&rec(v+1,pool,Object.assign({},used,{[ix]:u+1})))return true;
+    }
+    return false;
+  };
+  return rec(0,[...p.inplay],{});
+}
 async function publish(p){
-  const avail=BOARD.treatises.map((t,i)=>({t,i})).filter(x=>!G.treat.some(y=>y.i===x.i)&&(!x.t.dead||NM()));
-  if(!avail.length){toast('발표할 논문이 없어요');return;}
   if(p.pcOwned<=0){toast('플레이어 색상 통찰이 필요해요');return;}
+  const all=BOARD.treatises.map((t,i)=>({t,i})).filter(x=>!G.treat.some(y=>y.i===x.i)&&(!x.t.dead||NM()));
+  const avail=all.filter(x=>pubFeasible(p,x.t));
+  if(!all.length){toast('발표할 논문이 없어요');return;}
+  if(!avail.length){toast('지금 내 연구 카드(와 인용)로 발표할 수 있는 논문이 없어요');return;}
   const ti=await ask('발표할 논문',avail.map(x=>({k:x.i,t:`${x.t.vols.map(v=>`<span style="color:${volColor(v)}">■</span>`).join('')} ${x.t.vp}점 · 태그 ${x.t.tags.map(l=>LI[l]).join('')}`})));
   const T=BOARD.treatises[ti];const cards=[];
   const pool=[...p.inplay];const cites=[];
@@ -577,6 +598,13 @@ async function nbEffect(p){
   const opts=[];p.nb.forEach((row,r)=>row.forEach((t,c)=>{if(t&&TILE(t).main)opts.push({k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,dis:TILE(t).main.cost&&!canPay(p,TILE(t).main.cost)});}));
   if(!opts.length)return;const k=await ask('발동할 노트 타일 효과',opts,{skip:true});if(k==null)return;
   await runFx(p,TILE(p.nb[(k/3)|0][k%3]).main);
+}
+
+async function nbColEffect(p){ // 노트 한 열(세로 3칸)의 타일 효과를 위에서 아래로 모두 발동
+  const opts=[0,1,2].map(c=>{const ts=p.nb.map(row=>row[c]).filter(t=>t&&TILE(t).main);return{k:c,t:`${c+1}열: ${ts.map(t=>fxHTML(TILE(t).main)).join(' / ')||'효과 없음'}`,dis:!ts.length};});
+  if(opts.every(o=>o.dis))return;
+  const k=await ask('발동할 노트 열 (그 열의 타일 효과를 모두 발동)',opts,{skip:true});if(k==null)return;
+  for(let r=0;r<3;r++){const t=p.nb[r][k];if(!t||!TILE(t).main)continue;const m=TILE(t).main;if(m.cost&&!canPay(p,m.cost)){toast(`행${r+1}열${k+1}: 비용이 모자라 건너뛰었어요`);continue;}await runFx(p,m);}
 }
 
 /* ------------------------------ 잉크병 ------------------------------ */
@@ -761,7 +789,7 @@ async function treat(p,ci){
     await pay(p,'M');for(const c of nd.need)await pay(p,c);if(nd.coffee)p.coffee-=nd.coffee;
     if(s.g&&s.g.meta){addHSB(p);log('변이 상심의 막 + 악몽 → 하트 모양 상자 +1');}
     s.dr.pop();p.madness+=nd.mad;log(`🌑 ${p.name} 악몽 치료 (광기 +${nd.mad})`);commit();
-    const need=s.g?Math.max(1,s.pos-clientOf(s).th):1;await therapy(p,ci,need);await gainList(p,nd.gain);return;}
+    const need=s.g?Math.max(1,s.pos-3):1; // 카타르시스 칸(치료 트랙 3번)까지 이동await therapy(p,ci,need);await gainList(p,nd.gain);return;}
   if(!canPay(p,d.cost))throw Object.assign(new Error('통찰이 모자라요'),{});
   for(const c of d.cost)await pay(p,c);
   let gainsL=[...(d.gain||[])];
@@ -928,6 +956,14 @@ function rdvOk(p,id){
     case'maj3':return p.dial.G[2]+p.dial.F[2]+p.dial.P[2]>=3;
     case'idea3':return new Set(G.table.filter(x=>x.o===p.id).map(x=>x.vx+','+x.vy)).size>=3;
   }return false;
+}
+function rdvReady(p){ // 지금 바로 완료할 수 있는 랑데부 목표가 있는지
+  if(!G.opts||!G.opts.rdv||!G.rdv)return false;
+  if(p.prof!==G.freud)return G.rdv.some(r=>!r.pl.includes(p.id)&&rdvOk(p,r.req))?'far':false;
+  const placed=G.rdv.filter(r=>r.pl.includes(p.id)).length;
+  if(p.ideaLock===3&&placed>=2)return false;
+  if(!(p.ideaSup>0||G.table.some(x=>x.o===p.id&&x.n-x.b>0)))return false;
+  return G.rdv.some(r=>!r.pl.includes(p.id)&&rdvOk(p,r.req));
 }
 async function rdvEffect(p,id){
   const e=BOARD.rdvEff.find(x=>x.id===id);
@@ -1363,7 +1399,7 @@ function actionsHTML(){ // 상단 고정 행동바
   return `<div class="abar" style="--pc:${PC[p.color]}">${head}
     ${pk?'':`<div class="r"><div class="abar-text">${msg}</div></div>`}
     <div class="r">${pickIn||`<span class="grp"><span class="gl">주 행동 (택1)</span><button class="pri main" data-a="ideas" ${d}><img class="ti" src="${im('idea_'+p.color)}"> 아이디어 제시</button><button class="pri main" data-a="recall" ${d}>😴 아이디어 회수</button><button class="pri main" data-a="treat" ${d}>🛋️ 내담자 치료</button></span>`}
-      <span class="sp"></span>${p.acted?'<span class="done">✔ 행동 완료</span>':''}<button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button><button class="pri main" data-a="end" title="하트 모양 상자 사용 → 내담자 영입 → 다음 차례">✅ 턴 종료</button></div>
+      <span class="sp"></span>${p.acted?'<span class="done">✔ 행동 완료</span>':''}${rdvReady(p)==='far'?'<button disabled title="요건은 채웠어요. 내 교수가 프로이트와 같은 장소에 있어야 해요">🤝 랑데부 (교수를 프로이트 장소로)</button>':rdvReady(p)?'<button class="pri main" data-a="rdv" title="요건을 채운 랑데부 목표에 아이디어를 놓고 효과를 받아요">🤝 랑데부 목표 완료</button>':''}<button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button><button class="pri main" data-a="end" title="하트 모양 상자 사용 → 내담자 영입 → 다음 차례">✅ 턴 종료</button></div>
     ${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
 }
 function finalHTML(){
