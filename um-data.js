@@ -315,7 +315,7 @@ const BOARD = {
 const MIRROR=[
   {name:'프로이트',A:{gain:['freud']},B:{opt:[['freud'],['profF']]}},
   {name:'힐퍼딩',A:{gain:['hsb']},B:{gain:['idea','coffee']}},
-  {name:'융',A:{gain:['res','play']},B:{opt:[['pub'],['res']]}},
+  {name:'융',A:{gain:['nbfx']},B:{opt:[['pub'],['res']]}}, // A=노트 타일 효과 1개 발동 / B=논문 출판 또는 연구 카드 1장 (룰북)
   {name:'슈필라인',A:{gain:['e','t']},B:{gain:['coffee','coffee','coffee']}},
   {name:'아들러',A:{gain:['gen:A2']},B:{gain:['gen:G1','gen:F1','gen:P1']}},
 ];
