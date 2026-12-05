@@ -285,7 +285,7 @@ async function flow(fn){ // 취소 시 되돌리는 안전 실행 (되돌리기 
     try{await fn();break;}
     catch(e){
       if(e===CANCEL&&rec.ans.length){rec.ans.pop();rec.i=0;UI.prompt=null;UI.pickV=null;deepRestore(G,JSON.parse(snap));continue;}
-      ok=false;if(e===CANCEL){G=JSON.parse(snap);toast('취소했어요');}else{console.error(e);G=JSON.parse(snap);toast('오류: '+e.message);}break;}
+      ok=false;if(e===CANCEL){deepRestore(G,JSON.parse(snap));toast('취소했어요');}else{console.error(e);deepRestore(G,JSON.parse(snap));toast('오류: '+e.message);}break;} // G를 통째로 바꾸면 이미 잡아 둔 p(플레이어) 참조가 옛 객체가 되어 평판 등이 어긋남 → 내용만 되돌림
   }
   UI.rec=null;UI.lock=null;UI.locked=false;UI.busy=false;UI.pickV=null;checkGoals();commit();return ok;
 }
