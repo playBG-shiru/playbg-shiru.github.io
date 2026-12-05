@@ -267,7 +267,7 @@ function ask(title,opts,cfg={}){
   if(UI.bot)return Promise.resolve(botPick(title,opts,cfg));
   // 팝업 대신 상단 행동바 안에 선택지를 띄운다 (스위트랜드 방식)
   const R=UI.rec;if(R&&R.i<R.ans.length)return Promise.resolve(R.ans[R.i++]); // 한 단계 되돌린 뒤 이전 답을 그대로 재생
-  return new Promise((res0,rej)=>{const res=v=>{if(R){R.ans.push(v);R.i=R.ans.length;}res0(v);};UI.prompt={title,opts,cfg,res,rej};render();if(cfg.scrollTo){const el=document.querySelector(cfg.scrollTo);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}else window.scrollTo({top:0,behavior:'smooth'});});
+  return new Promise((res0,rej)=>{const res=v=>{if(R){R.ans.push(v);R.i=R.ans.length;}res0(v);};UI.prompt={title,opts,cfg,res,rej};render();if(cfg.scrollTo){const el=document.querySelector(cfg.scrollTo);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}});
 }
 function answerPrompt(kind,i){
   const pr=UI.prompt;if(!pr)return;UI.prompt=null;
