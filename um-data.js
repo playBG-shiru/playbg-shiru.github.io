@@ -337,9 +337,9 @@ const NM_DREAMS=[
 ];
 // 변이 상심의 막 12장: 카타르시스 시 점수 + 광기 1 + 효과 (loc:X = 그 장소 태그 효과)
 const META=[
- {th:3,vp:6,fx:['madness','loc:OPE']},{th:4,vp:13,fx:['madness','freud']},{th:3,vp:6,fx:['madness','loc:CAF']},{th:3,vp:6,fx:['madness','loc:LIB']},
+ {th:3,vp:6,fx:['madness','loc:OPE']},{th:4,vp:13,fx:['madness','prof']},{th:3,vp:6,fx:['madness','loc:CAF']},{th:3,vp:6,fx:['madness','loc:LIB']},
  {th:3,vp:6,fx:['madness','prof']},{th:4,vp:13,fx:['madness','nbfx']},{th:3,vp:6,fx:['madness','loc:THE']},{th:3,vp:6,fx:['madness','loc:MUS']},
- {th:4,vp:13,fx:['madness','prof']},{th:3,vp:6,fx:['madness','freud']},{th:3,vp:6,fx:['madness','loc:UNI']},{th:3,vp:6,fx:['madness','nbfx']},
+ {th:4,vp:13,fx:['madness','freud']},{th:3,vp:6,fx:['madness','freud']},{th:3,vp:6,fx:['madness','loc:UNI']},{th:3,vp:6,fx:['madness','nbfx']},
 ];
 // 으스스한 내담자: 일반 6장(카타르시스 시 어두운 통찰) / 사례연구 4장(광기 통찰로 종료 점수)
 ROUTINE.push(

@@ -244,6 +244,7 @@ const IC={coffee:['coffee','커피'],idea:['brilliant-idea','기발한 아이디
 function tk(t){
   if(/^[GFPA][123]$/.test(t))return insHTML(t);
   if(t.startsWith('gen:'))return insHTML(t.slice(4));
+  if(t.startsWith('loc:'))return `${LI[t.slice(4)]}${LN[t.slice(4)]} 장소 효과`;
   if(t.startsWith('vp:'))return `<b>${t.slice(3)}점</b>`;
   if(t.startsWith('optmad:'))return MI(t.slice(7))+'(선택)';
   if(t.startsWith('dark:'))return GI('black-insight','검은 통찰')+' 검은 통찰';
