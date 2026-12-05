@@ -324,8 +324,9 @@ async function pay(p,s){
   const o2=cells(p,(cq,cl)=>(q==='A'||cq===q)&&cl>=lv).map(c=>({k:c.q+c.l,t:`${cellLabel(c)} ×${c.n}`}));
   if(NM())for(const cq of 'GFP')if((q==='A'||cq===q)&&crackTot(p,cq)>0)o2.push({k:cq+'3',t:`${MI(cq)} ${QN[cq]} 광기 통찰 ×${crackTot(p,cq)}`});
   if(!o2.length)throw Object.assign(new Error('해당하는 통찰이 없어요'),{});
-  const ex=q!=='A'?o2.filter(x=>+x.k[1]===lv):[]; // 비용과 같은 단계(예: 저심도)의 통찰이 있으면 묻지 않고 그것부터 사용
-  const kk=ex.length===1?ex[0].k:o2.length===1?o2[0].k:await ask(`사용할 통찰: ${q==='A'?'아무색':QI[q]+QN[q]} ${LVN[lv]} 이상`,o2);
+  const nrm=o2.filter(x=>x.k[1]!=='3'); // 쓸 수 있는 통찰 중 가장 낮은 단계부터 묻지 않고 사용 (저심도 → 중심도 → 고심도). 같은 단계에 색이 여럿일 때만 색을 물음
+  const cand=nrm.length?nrm.filter(x=>+x.k[1]===Math.min(...nrm.map(y=>+y.k[1]))):o2;
+  const kk=cand.length===1?cand[0].k:await ask(`사용할 통찰: ${q==='A'?'아무색':QI[q]+QN[q]} ${LVN[lv]} 이상`,cand);
   if(kk[1]==='3')await takeMad(p,kk[0]);else{const kd=defKind(p,kk[0],+kk[1]);takeKind(p,kk[0],+kk[1],kd);p.res++;if(kd==='bk')p.blkR=(p.blkR||0)+1;} // 같은 칸에서는 투명 통찰을 먼저 내림
 }
 function suppressAt(p,q,l,kind){syncPC(p);kind=kind||defKind(p,q,l);takeKind(p,q,l,kind);if(l>0)putKind(p,q,l-1,kind);else{p.res++;if(kind==='bk')p.blkR=(p.blkR||0)+1;}}
