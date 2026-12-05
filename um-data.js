@@ -375,4 +375,4 @@ const SCHOLAR_RES=[
 ];
 
 // AI 자기대결 학습 결과(가중치)
-const AIW_SAVED={"vp":15.3,"hsb":34.31,"coffee":25.92,"bright":4.77,"pc":15.64,"res":0.91,"rep":20.84,"prog":27.3,"rdy":10.35,"rdyAll":8.37,"d0":0.67,"d1":3.9,"d2":9.97,"tbl":4.62,"sup":0.26,"nb":7.94,"play":3.71,"hand":0.98,"mad":14.16};
+const AIW_SAVED={"vp":63.2,"hsb":322.32,"coffee":44.75,"bright":1.05,"pc":41.94,"res":0.42,"rep":6.22,"prog":17.89,"rdy":13.49,"rdyAll":1.66,"d0":0.83,"d1":26.69,"d2":14.24,"tbl":3.39,"sup":0.17,"nb":8.21,"play":0.64,"hand":0.69,"mad":5.46,"gap":0,"a_gen3":4.75,"a_elev":1.44,"a_nb1":18.31,"a_nb2":0.65,"a_nb3":6.56,"a_res":2.09,"a_play":0.32,"a_prof":1.54,"a_freud":0.77};

@@ -644,7 +644,7 @@ const VX=[8,135,265,392],VY=[8,105,205,300];
 const cellXY=(cx,cy)=>({x:20+cx*130,y:20+cy*100});
 const adjActs=(vx,vy)=>{const o=[];for(let cy=Math.max(0,vy-1);cy<=Math.min(2,vy);cy++)for(let cx=Math.max(0,vx-1);cx<=Math.min(2,vx);cx++)o.push(cy*3+cx);return o;};
 const blocked=(vx,vy)=>(G.np===2&&(vx===0||vx===3))||(G.np===3&&(vx===0||vx===3)&&(vy===0||vy===3));
-function pickVertex(list){if(UI.bot)return Promise.resolve(list[Math.random()*list.length|0]);const R=UI.rec;if(R&&R.i<R.ans.length)return Promise.resolve(R.ans[R.i++]);return new Promise((res0,rej)=>{const res=v=>{if(R){R.ans.push(v);R.i=R.ans.length;}res0(v);};UI.pickV={list,res,rej};render();});}
+function pickVertex(list){if(UI.bot)return Promise.resolve(botPick('아이디어를 놓을 자리',list.map(v=>({k:v,t:v})),{noCancel:true}));const R=UI.rec;if(R&&R.i<R.ans.length)return Promise.resolve(R.ans[R.i++]);return new Promise((res0,rej)=>{const res=v=>{if(R){R.ans.push(v);R.i=R.ans.length;}res0(v);};UI.pickV={list,res,rej};render();});}
 async function stateIdeas(p){
   const own=G.table.filter(x=>x.o===p.id);
   const free=[];for(let vx=0;vx<4;vx++)for(let vy=0;vy<4;vy++)if(!blocked(vx,vy)&&!G.table.some(x=>x.vx===vx&&x.vy===vy))free.push(vx+','+vy);
@@ -1554,12 +1554,25 @@ function commit(){
 let botT=null,botRun=false,botFail=0;
 /* --- AI 두뇌: 같은 턴을 여러 번 가상으로 해 보고(시뮬레이션) 점수가 가장 높은 결과의 선택을 그대로 실행 --- */
 let SIM=false,BREC=null,BPLAY=null;
+function aiGap(p,costs){ // 치료 비용까지 "몇 걸음 모자라나" (0 = 지금 낼 수 있음). 통찰을 끌어올려야 하면 단계 차이만큼, 아예 없으면 더 크게
+  const d=clone(p.dial);let cf=p.coffee,gap=0;
+  const lvOf=s=>s==='coffee'||s==='s'||s==='M'?-1:+s[1]-1;
+  [...costs].sort((a,b)=>lvOf(b)-lvOf(a)||(a[0]==='A')-(b[0]==='A')).forEach(s=>{
+    if(s==='coffee'){if(cf>=1)cf--;else gap+=2;return;}
+    if(s==='M'){gap+=3;return;}
+    if(s==='s'){if(cf>=1)cf--;else{let ok=false;for(const q of 'GFP')for(let l=0;l<3&&!ok;l++)if(d[q][l]>0){d[q][l]--;ok=true;}if(!ok)gap+=2;}return;}
+    const qs=s[0]==='A'?'GFP':s[0],lv=lvOf(s);let best=null;
+    for(const q of qs)for(let l=0;l<3;l++){if(d[q][l]<=0)continue;const need=Math.max(0,lv-l);if(!best||need<best.need||(need===best.need&&l<best.l))best={q,l,need};}
+    if(best){d[best.q][best.l]--;gap+=best.need;}else gap+=lv+2;
+  });
+  return gap;
+}
 function aiEval(p){ // 지금 상태가 얼마나 좋은지 점수로 (점수·내담자 진행·자원·준비된 것들)
   const w=AIW_BY[p.id]||AIW;
   let v=p.vp*w.vp+p.hsb*w.hsb+p.coffee*w.coffee+p.bright*w.bright+p.pcOwned*w.pc+p.res*w.res+(p.rep||0)*w.rep;
   (p.cl||[]).forEach(s=>{if(!s)return;v+=((s.tot||s.pos)-s.pos)*w.prog;
     try{const d=s.dr.length?dreamOf(s.dr[s.dr.length-1]):null; // 맨 위 꿈을 곧 치료할 수 있을수록 가산
-      if(d&&d.cost&&d.cost.length){const m=d.cost.filter(c=>canPay(p,[c])).length;v+=m*w.rdy+(m===d.cost.length?w.rdyAll:0);}}catch(e){}});
+      if(d&&d.cost&&d.cost.length){const m=d.cost.filter(c=>canPay(p,[c])).length;v+=m*w.rdy+(m===d.cost.length?w.rdyAll:0)-aiGap(p,d.cost)*w.gap;}}catch(e){}});
   for(const q of 'GFP')for(let l=0;l<3;l++)v+=(p.dial[q][l]||0)*w['d'+l];
   v+=G.table.filter(x=>x.o===p.id).reduce((a,x)=>a+x.n*w.tbl,0)+p.ideaSup*w.sup;
   v+=p.nb.reduce((a,row)=>a+row.filter(Boolean).length,0)*w.nb+p.inplay.length*w.play+p.hand.length*w.hand;
@@ -1567,9 +1580,10 @@ function aiEval(p){ // 지금 상태가 얼마나 좋은지 점수로 (점수·�
   return v;
 }
 /* AI 점수 계산식의 숫자들. 학습(aiTrain)으로 찾은 값은 um-data.js의 AIW_SAVED에 들어가고, 없으면 기본값 */
-const AIW0={vp:14,hsb:26,coffee:2,bright:3,pc:10,res:1.5,rep:4,prog:9,rdy:3,rdyAll:14,d0:2,d1:3.5,d2:5,tbl:3,sup:1,nb:5,play:5,hand:2,mad:9};
+const AIW0={vp:14,hsb:26,coffee:2,bright:3,pc:10,res:1.5,rep:4,prog:9,rdy:3,rdyAll:14,d0:2,d1:3.5,d2:5,tbl:3,sup:1,nb:5,play:5,hand:2,mad:9,gap:0,a_gen3:3,a_elev:3,a_nb1:1.5,a_nb2:1.5,a_nb3:1.5,a_res:1.5,a_play:1,a_prof:1,a_freud:1}; /* a_행동: 아이디어를 놓을 때 그 행동칸을 고를 확률 가중치 */ // gap: 치료 비용까지 모자란 걸음 수 벌점 (실험해 보니 0이 가장 좋아 끔)
 const AIW=Object.assign({},AIW0,typeof AIW_SAVED==='object'&&AIW_SAVED?AIW_SAVED:{});
-const AIW_BY={};let AI_TRIALS=36,TRAIN=false;
+const actW=id=>{const pl=G&&G.players[G.cur],w=(pl&&AIW_BY[pl.id])||AIW;const v=w['a_'+id];return Math.max(.05,v!=null?v:1);}; // 행동칸을 고를 확률 가중치(학습 대상)
+const AIW_BY={};let AI_TRIALS=36,TRAIN=false,AI_PLY=2,AI_MIX=.6; // AI_PLY: 다음 턴을 몇 번 가상으로 해 볼지(0=끔), AI_MIX: 다음 턴 점수 반영 비율
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
 async function aiGame(wa,wb,rounds){ // 두 AI(숫자 A·B)가 라운드 수만큼 대결 → 각자 점수
   LOCAL=true;CODE=null;
@@ -1581,10 +1595,10 @@ async function aiGame(wa,wb,rounds){ // 두 AI(숫자 A·B)가 라운드 수만�
   while(!G.over&&G.round<=rounds&&guard++<400){const r=G.round,c=G.cur;const hang=await Promise.race([botTurn().then(()=>0),new Promise(res=>setTimeout(()=>res(1),4000))]);if(hang){botRun=false;SIM=false;BREC=null;BPLAY=null;return null;} // 멈춘 판은 버림
     if(G.round===r&&G.cur===c&&G.phase==='play'){const q=P();q.acted=false;let nx=G.cur+1;if(nx>=G.np){nx=0;G.round++;}G.cur=nx;}}
   const a=G.players.find(p=>p.name==='A'),b=G.players.find(p=>p.name==='B');
-  return[a.vp,b.vp];
+  return[finalScore(a).total,finalScore(b).total]; // 최종 점수(평판·노트·태그 등 포함)로 비교
 }
 async function aiTrain(o){ // 자기 대전 학습: 후보 숫자가 현재 최고 숫자를 이기면 교체 (진화 전략)
-  o=Object.assign({gens:20,games:6,rounds:12,trials:8,sigma:.25,log:console.log},o||{});
+  o=Object.assign({gens:20,games:6,rounds:999,trials:8,sigma:.25,log:console.log},o||{});
   const keys=Object.keys(AIW0);let champ=Object.assign({},AIW);TRAIN=true;const t0=AI_TRIALS;AI_TRIALS=o.trials;window.__trainStop=false;const hist=[];
   try{
     for(let g=1;g<=o.gens&&!window.__trainStop;g++){
@@ -1610,13 +1624,30 @@ async function aiTrial(p,acts){ // 가상 실행: 행동을 차례로 시도하�
   }
   BREC=null;return{dec,done,score:aiEval(p)};
 }
+function aiReady(p){ // 치료 준비도: 2 = 내담자 전원 치료 가능, 1 = 일부만 가능, 0 = 불가
+  const cl=(p.cl||[]).filter(s=>s&&s.dr&&s.dr.length);if(!cl.length)return 0;
+  const ok=cl.filter(s=>{try{const d=dreamOf(s.dr[s.dr.length-1]);return !!(d&&d.cost&&d.cost.length&&d.cost.every(c=>canPay(p,[c])));}catch(e){return false;}}).length;
+  return ok===cl.length?2:ok?1:0;
+}
+function aiOrder(p,base){ // 행동 순서: 준비 안 됐으면 노트·자원 모으기(아이디어/회상) 먼저, 준비되면 치료 먼저
+  const ready=aiReady(p),a=base.slice();
+  const wt=ready===2?{treat:8,ideas:1.5,recall:1}:ready===1?{treat:.8,ideas:3,recall:1.6}:{treat:.4,ideas:3,recall:1.6},out=[];
+  while(a.length){const tot=a.reduce((s,x)=>s+wt[x],0);let r=Math.random()*tot,i=0;for(;i<a.length-1;i++){r-=wt[a[i]];if(r<=0)break;}out.push(a.splice(i,1)[0]);}
+  return out;
+}
 async function aiPlan(p){ // 여러 번 가상으로 해 보고 가장 좋은 계획을 고름
   const s0=JSON.stringify(G),base=['treat','ideas','recall'];let best=null;
   SIM=true;UI.bot=true;
   try{
     for(let t=0;t<AI_TRIALS;t++){
-      const acts=base.slice().sort(()=>Math.random()-.5);
+      const acts=aiOrder(p,base);
       const r=await aiTrial(p,acts);
+      const w=AIW_BY[p.id]||AIW,M=w.ply!=null?w.ply:AI_PLY,mix=w.mix!=null?w.mix:AI_MIX;
+      if(M>0){ // 2수 앞 내다보기: 이 턴 결과에서 "다음 내 턴"을 M번 가상으로 해 보고 그중 최고 점수를 섞어 반영 (치료 준비를 미리 하게 됨)
+        const s1=JSON.stringify(G);let b2=-Infinity;
+        for(let m=0;m<M;m++){p.acted=false;const r2=await aiTrial(p,aiOrder(p,base));if(r2.score>b2)b2=r2.score;deepRestore(G,JSON.parse(s1));}
+        if(b2>-Infinity)r.score=(1-mix)*r.score+mix*b2;
+      }
       if(!best||r.score>best.score)best=r;
       deepRestore(G,JSON.parse(s0));
     }
@@ -1639,6 +1670,15 @@ function botPickRaw(title,opts,cfg){
   if(/몇 개/.test(title))return o[o.length-1].k;
   if(/기발한 아이디어로|잉크병 이동/.test(title)&&cfg.skip)return null;
   if(cfg.skip&&!cfg.noCancel&&Math.random()<.15)return null;
+  if(/아이디어를 놓을 자리/.test(title)){ // 자리를 고르면 닿는 행동칸이 정해지므로, 쓸 만한 행동칸에 닿는 자리를 더 자주 고름
+    const pl=G.players[G.cur],used=G.table.filter(x=>x.o===pl.id).flatMap(x=>x.act2!=null?[x.act,x.act2]:[x.act]);
+    const wt=o.map(x=>{const [vx,vy]=x.k.split(',').map(Number);const as=adjActs(vx,vy).filter(a=>!used.includes(a));return as.length?Math.max(...as.map(a=>{const id=BOARD.actions[a].id;return actW(id);})):.05;});
+    let r=Math.random()*wt.reduce((s,v)=>s+v,0);for(let i=0;i<o.length;i++){r-=wt[i];if(r<=0)return o[i].k;}
+  }
+  if(/가리킬 행동/.test(title)){ // 통찰·치료 자원을 만드는 행동칸을 더 자주 고름 (확률 가중)
+    const wt=o.map(x=>{const a=BOARD.actions[x.k];return a?actW(a.id):1;});
+    let r=Math.random()*wt.reduce((s,v)=>s+v,0);for(let i=0;i<o.length;i++){r-=wt[i];if(r<=0)return o[i].k;}
+  }
   return o[Math.random()*o.length|0].k;
 }
 function botKick(){
