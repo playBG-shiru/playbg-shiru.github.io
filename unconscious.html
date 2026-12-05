@@ -1168,8 +1168,6 @@ function pboardHTML(p){
   for(let r=0;r<3;r++)if(!rowFull(r))h+=at(PB.coinX,PB.coinY[r],'blk img',`<img src="${im('ins_'+p.color)}">`); // 행 끝 끌어올리기칸: 행을 다 채우면 해금
   for(let c=0;c<3;c++)if(!colFull(c))h+=at(PB.colG[c],PB.colY,'blk img',`<img src="${im('ins_'+p.color)}">`); // 열 끝 자원칸: 열을 다 채우면 해금
   for(let i=0;i<p.ideaSup;i++)h+=at([113,229][i%2]+(((i/2)|0)%2?8:0),[619,695,771][Math.min(2,(i/2)|0)]+(i>=6?(i-5)*12:0),'blk img ideatk',`<img src="${im('idea_'+p.color)}" alt="아이디어">`); // 내 아이디어: 보드 왼쪽 아래 빈 공간
-  p.rowU.forEach((u,r)=>{if(u)h+=at(PB.rowX,PB.rowG[r],'mk gm','✔');});
-  p.colU.forEach((u,c)=>{if(u)h+=at(PB.colG[c],PB.colY,'mk gm','✔');});
   if(p.bn){const op=UI.bnOpen!==false;h+=`<div class="bnp${p.bn.used?' used':''}"><button class="bnh" data-a="bntoggle">📓 장식용 수첩 <span>${op?'▴':'▾'}</span></button>${op?`<div class="bnb" data-tip="<b>장식용 수첩</b><br>${BNTXT[p.bn.i]}<br>첫째·둘째 열을 모두 채우면 즉시 발동">${bnImg(p.bn.i,'100%')}<small>${p.bn.used?'사용함 (뒤집힘)':'수첩 첫째·둘째 열 완성 시 발동'}</small></div>`:''}</div>`;}
   h+='</div>';
   return h;
