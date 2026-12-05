@@ -789,7 +789,7 @@ async function treat(p,ci){
     await pay(p,'M');for(const c of nd.need)await pay(p,c);if(nd.coffee)p.coffee-=nd.coffee;
     if(s.g&&s.g.meta){addHSB(p);log('변이 상심의 막 + 악몽 → 하트 모양 상자 +1');}
     s.dr.pop();p.madness+=nd.mad;log(`🌑 ${p.name} 악몽 치료 (광기 +${nd.mad})`);commit();
-    const need=s.g?Math.max(1,s.pos-3):1; // 카타르시스 칸(치료 트랙 3번)까지 이동await therapy(p,ci,need);await gainList(p,nd.gain);return;}
+    const need=s.g?Math.max(1,s.pos-3):1;await therapy(p,ci,need);await gainList(p,nd.gain);return;}
   if(!canPay(p,d.cost))throw Object.assign(new Error('통찰이 모자라요'),{});
   for(const c of d.cost)await pay(p,c);
   let gainsL=[...(d.gain||[])];
@@ -1542,6 +1542,7 @@ document.addEventListener('click',async e=>{
 let lastJ='',ver=0,chain=Promise.resolve(),FB=null;
 function commit(){
   if(!G)return;G.players.forEach(p=>(p.cl||[]).forEach(sl=>{if(sl)trackScore(p,sl);}));G.players.forEach(syncPC);
+  if(SIM)return; // AI 가상 실행 중에는 저장·화면 갱신을 하지 않음
   const j=JSON.stringify(G);
   if(LOCAL){try{localStorage.setItem('um_local',j);}catch(_){}}
   else if(CODE&&UI.uid&&j!==lastJ){lastJ=j;ver++;const d={state:j,ver,at:Date.now(),round:G.round,over:!!G.over},c=CODE;
@@ -1551,7 +1552,54 @@ function commit(){
 
 /* ------------------------------ AI 플레이어 ------------------------------ */
 let botT=null,botRun=false,botFail=0;
+/* --- AI 두뇌: 같은 턴을 여러 번 가상으로 해 보고(시뮬레이션) 점수가 가장 높은 결과의 선택을 그대로 실행 --- */
+let SIM=false,BREC=null,BPLAY=null;
+function aiEval(p){ // 지금 상태가 얼마나 좋은지 점수로 (점수·내담자 진행·자원·준비된 것들)
+  let v=p.vp*14+p.hsb*26+p.coffee*2+p.bright*3+p.pcOwned*10+p.res*1.5+(p.rep||0)*4;
+  (p.cl||[]).forEach(s=>{if(!s)return;v+=((s.tot||s.pos)-s.pos)*9;
+    try{const d=s.dr.length?dreamOf(s.dr[s.dr.length-1]):null; // 맨 위 꿈을 곧 치료할 수 있을수록 가산
+      if(d&&d.cost&&d.cost.length){const m=d.cost.filter(c=>canPay(p,[c])).length;v+=m*3+(m===d.cost.length?14:0);}}catch(e){}});
+  for(const q of 'GFP')for(let l=0;l<3;l++)v+=(p.dial[q][l]||0)*(2+1.5*l);
+  v+=G.table.filter(x=>x.o===p.id).reduce((a,x)=>a+x.n*3,0)+p.ideaSup;
+  v+=p.nb.reduce((a,row)=>a+row.filter(Boolean).length,0)*5+p.inplay.length*5+p.hand.length*2;
+  if(NM())v-=(p.madness||0)*9;
+  return v;
+}
+async function aiTrial(p,acts){ // 가상 실행: 행동을 차례로 시도하고 성공하면 멈춤. 선택 기록을 돌려줌
+  const dec=[],done=[];BREC=dec;
+  for(const a of acts){
+    const sn=JSON.stringify(G);done.push(a);
+    try{
+      if(a==='ideas'){await stateIdeas(p);}
+      else if(a==='treat'){await treatClients(p);p.acted=true;}
+      else{await recall(p);p.acted=true;}
+      break;
+    }catch(e){deepRestore(G,JSON.parse(sn));}
+  }
+  BREC=null;return{dec,done,score:aiEval(p)};
+}
+async function aiPlan(p){ // 여러 번 가상으로 해 보고 가장 좋은 계획을 고름
+  const s0=JSON.stringify(G),base=['treat','ideas','recall'];let best=null;
+  SIM=true;UI.bot=true;
+  try{
+    for(let t=0;t<36;t++){
+      const acts=base.slice().sort(()=>Math.random()-.5);
+      const r=await aiTrial(p,acts);
+      if(!best||r.score>best.score)best=r;
+      deepRestore(G,JSON.parse(s0));
+    }
+  }catch(e){console.error(e);}
+  finally{SIM=false;BREC=null;deepRestore(G,JSON.parse(s0));}
+  return best;
+}
 function botPick(title,opts,cfg){
+  let k;
+  if(BPLAY){const d=BPLAY.d[BPLAY.i];if(d&&d.t===title&&opts.some(x=>x.k===d.k&&!x.dis)){k=d.k;BPLAY.i++;}else BPLAY=null;}
+  if(k===undefined)k=botPickRaw(title,opts,cfg);
+  if(BREC)BREC.push({t:title,k});
+  return k;
+}
+function botPickRaw(title,opts,cfg){
   const o=opts.filter(x=>!x.dis);
   if(!o.length)return cfg.skip?null:opts[0].k;
   if(/몇 개/.test(title))return o[o.length-1].k;
@@ -1572,19 +1620,16 @@ async function botTurn(){
     if(G.phase==='draftC'||G.phase==='draftT'){await flow(draftStep);}
     else if(G.phase==='play'){
       let done=false;
-      const order=[];
-      const canIdea=p.ideaSup+p.bright>0&&G.table.length<16;
-      const mine=G.table.some(x=>x.o===p.id);
-      if(Math.random()<.5)order.push('treat');
-      if(canIdea)order.push('ideas');
-      if(mine||!canIdea)order.push('recall');
-      ['treat','ideas','recall'].forEach(x=>{if(!order.includes(x))order.push(x);});
+      const plan=await aiPlan(p);
+      const order=plan?plan.done.slice():['treat','ideas','recall'];
+      BPLAY=plan?{d:plan.dec,i:0}:null;
       for(const a of order){
         if(a==='ideas')done=await flow(()=>stateIdeas(p));
         else if(a==='treat')done=await flow(async()=>{await treatClients(p);p.acted=true;});
         else done=await flow(async()=>{await recall(p);p.acted=true;});
         if(done)break;
       }
+      BPLAY=null;
       botFail=0;
       const ok=await flow(()=>endTurn(P()));
       if(!ok){botFail++;if(botFail>=2){botFail=0;const q=P();q.acted=false;let nx=G.cur+1;if(nx>=G.np){nx=0;G.round++;}G.cur=nx;log('🤖 '+q.name+' 턴 건너뜀');commit();}}
