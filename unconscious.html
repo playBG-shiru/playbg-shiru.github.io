@@ -691,6 +691,8 @@ function useToken(p,d){const D=G.dist[d];D.tok--;if(D.tok===7&&D.repTop){D.repTo
 const tagsInDistrict=(p,d)=>BOARD.ring.filter(l=>DISTRICT[l]===d).reduce((s,l)=>s+tagCount(p,l),0);
 
 /* ------------------------------ 내담자 / 꿈 ------------------------------ */
+const griefVeil=g=>g&&g.gi!=null?`<span class="oimg" style="width:90px"><img src="um-img/veil_${g.gi}.png" style="width:90px;height:62px;object-fit:cover;object-position:top;display:block" alt="상심의 막"></span>`:''; // 내담자 고를 때 보여 줄 상심의 막 그림
+const griefLine=g=>g?`<br><small>🕸️ 상심의 막 💚${g.th} · ${g.fx.map(tkL).join(' ').replace(MADRE,madMerge)||'-'}${g.icon&&ICON[g.icon]?' · '+ICON[g.icon]:''}${g.vp?' · '+g.vp+'점':''}</small>`:''; // 상심의 막 설명 줄
 const tkL=t=>IC[t]&&t!=='coffee'?tk(t)+'('+IC[t][1]+')':tk(t); // 아이콘 옆에 간단한 설명 글자를 붙임 (예: 아이콘(프로이트 이동))
 const mirrorText=c=>{const e=MIRROR[c.i][c.side];return e.opt?e.opt.map(g=>g.map(tkL).join(' ').replace(MADRE,madMerge)).join(' 또는 '):e.gain.map(tkL).join(' ').replace(MADRE,madMerge);};
 const clientOf=s=>s.c.k==='M'?{th:2,vp:7,tag:[],fx:'거울 내담자('+MIRROR[s.c.i].name+'): 평판 트랙을 발동할 때 → '+mirrorText(s.c)}:s.c.k==='R'?ROUTINE[s.c.i]:CASESTUDY[s.c.i];
@@ -775,7 +777,7 @@ async function draftClients(p){
   for(let ci=0;ci<(p.room2?2:1);ci++){
     if(p.cl[ci])continue;
     if(G.end&&G.round>G.endRound-0&&false)continue;
-    const opts=[];['routine','case'].forEach(kind=>G.disp[kind].forEach((c,j)=>{const cc=kind==='routine'?ROUTINE[c.i]:CASESTUDY[c.i];opts.push({k:kind+j,t:`<span style="display:flex;gap:10px;align-items:center"><span class="oimg">${clientImg({k:kind==='routine'?'R':'C',i:c.i},'90px')}</span><span>${kind==='routine'?'일반':'사례연구'} · 치료 ${cc.th}칸 · 완치 ${cc.vp}점 ${cc.tag?cc.tag.map(t=>LI[t]).join(''):''}</span></span>`,sub:cc.fx||cc.cond});}));
+    const opts=[];['routine','case'].forEach(kind=>G.disp[kind].forEach((c,j)=>{const cc=kind==='routine'?ROUTINE[c.i]:CASESTUDY[c.i];opts.push({k:kind+j,t:`<span style="display:flex;gap:10px;align-items:center"><span class="oimg">${clientImg({k:kind==='routine'?'R':'C',i:c.i},'90px')}</span>${griefVeil(c.g)}<span>${kind==='routine'?'일반':'사례연구'} · 치료 ${cc.th}칸${c.g?`(+상심의 막 ${c.g.th})`:''} · 완치 ${cc.vp}점 ${cc.tag?cc.tag.map(t=>LI[t]).join(''):''}${griefLine(c.g)}</span></span>`,sub:cc.fx||cc.cond});}));
     if(!opts.length)break;
     const k=await ask(`방 ${ci+1}에 들일 내담자 선택`,opts,{noCancel:true});
     const kind=k.startsWith('routine')?'routine':'case';const j=+k.slice(kind.length);
@@ -965,7 +967,7 @@ function newGame(seats,opts){
   G.cur=np-1;log('게임 시작 — 역순으로 시작 내담자를 고릅니다');
   return G;
 }
-function poolOpt(c,j){const cc=clientOf({c:{...c,k:c.k||'R'}});return{k:j,tip:clientTip(c.k==='M'?c:{k:'R',i:c.i})+'<br><b>상심의 막</b> 💚'+c.g.th,t:`<span style="display:flex;gap:10px;align-items:center"><span class="oimg">${clientImg(c.k==='M'?c:{k:'R',i:c.i},'90px')}</span><span>치료 ${cc.th}칸(+상심의 막 ${c.g.th}) · 완치 ${cc.vp}점 ${(cc.tag||[]).map(t=>LI[t]).join('')}<br><small>${cc.fx||''}</small></span></span>`};}
+function poolOpt(c,j){const cc=clientOf({c:{...c,k:c.k||'R'}});return{k:j,tip:clientTip(c.k==='M'?c:{k:'R',i:c.i})+'<br><b>상심의 막</b> 💚'+c.g.th,t:`<span style="display:flex;gap:10px;align-items:center"><span class="oimg">${clientImg(c.k==='M'?c:{k:'R',i:c.i},'90px')}</span>${griefVeil(c.g)}<span>치료 ${cc.th}칸(+상심의 막 ${c.g.th}) · 완치 ${cc.vp}점 ${(cc.tag||[]).map(t=>LI[t]).join('')}<br><small>${cc.fx||''}</small>${griefLine(c.g)}</span></span>`};}
 async function draftStep(){ // 시작 내담자·꿈 고르기(역순) → 시작 타일(정순)
   const p=P();
   if(G.phase==='draftC'){
