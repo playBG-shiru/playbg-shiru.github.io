@@ -277,8 +277,10 @@ const BOARD = {
     {id:'nb4',t:'내 노트 타일 효과 4번 발동(같거나 다른 타일)'},
     {id:'cof6',t:'커피 6',gain:['coffee','coffee','coffee','coffee','coffee','coffee']},
   ],
-  petFx: ['t','nbfx','hsb','treat1'],
-  petName: ['통찰 이동(좌우 옮기기) 1회','노트 타일 효과 1개','하트 모양 상자 1개','내담자 치료 1회'],
+  petFx: ['e','nbfx','hsb','treat1'],
+  petName: ['통찰 끌어올리기 1회','노트 타일 효과 1개','하트 모양 상자 1개','내담자 치료 1회'],
+  petFxN: ['t','madm2','dark:A','treat1'],
+  petNameN: ['통찰 1개 이동','광기 2개를 일반 공급처로 반환','광기 통찰 1개 생성','치료 1번 수행(꿈 하나로 내담자 1명 치료)'],
   // ★ 논문 9개: vols=필요 볼륨(앞=첫 볼륨, 내 연구 카드 필수) G=초록 F=보라 P=빨강, tags=장소 태그 2개
   treatises: [
     {vols:['F','P'],vp:8,tags:['OPE','MUS']},{vols:['P','G'],vp:8,tags:['UNI','CAF']},{vols:['G','F'],vp:8,tags:['THE','LIB']},
