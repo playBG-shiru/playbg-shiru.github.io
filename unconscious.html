@@ -324,8 +324,9 @@ async function pay(p,s){
   const o2=cells(p,(cq,cl)=>(q==='A'||cq===q)&&cl>=lv).map(c=>({k:c.q+c.l,t:`${cellLabel(c)} ×${c.n}`}));
   if(NM())for(const cq of 'GFP')if((q==='A'||cq===q)&&crackTot(p,cq)>0)o2.push({k:cq+'3',t:`${MI(cq)} ${QN[cq]} 광기 통찰 ×${crackTot(p,cq)}`});
   if(!o2.length)throw Object.assign(new Error('해당하는 통찰이 없어요'),{});
-  const kk=o2.length===1?o2[0].k:await ask(`사용할 통찰: ${q==='A'?'아무색':QI[q]+QN[q]} ${LVN[lv]} 이상`,o2);
-  if(kk[1]==='3')await takeMad(p,kk[0]);else{p.dial[kk[0]][+kk[1]]--;p.res++;}
+  const ex=q!=='A'?o2.filter(x=>+x.k[1]===lv):[]; // 비용과 같은 단계(예: 저심도)의 통찰이 있으면 묻지 않고 그것부터 사용
+  const kk=ex.length===1?ex[0].k:o2.length===1?o2[0].k:await ask(`사용할 통찰: ${q==='A'?'아무색':QI[q]+QN[q]} ${LVN[lv]} 이상`,o2);
+  if(kk[1]==='3')await takeMad(p,kk[0]);else{const kd=defKind(p,kk[0],+kk[1]);takeKind(p,kk[0],+kk[1],kd);p.res++;if(kd==='bk')p.blkR=(p.blkR||0)+1;} // 같은 칸에서는 투명 통찰을 먼저 내림
 }
 function suppressAt(p,q,l,kind){syncPC(p);kind=kind||defKind(p,q,l);takeKind(p,q,l,kind);if(l>0)putKind(p,q,l-1,kind);else{p.res++;if(kind==='bk')p.blkR=(p.blkR||0)+1;}}
 
@@ -334,9 +335,21 @@ const costHTML=f=>fxHTML(f);
 async function runFx(p,fx,note){
   if(fx.cost&&!canPay(p,fx.cost)){toast('비용이 모자라요');return false;}
   for(const c of fx.cost||[])await pay(p,c);
-  for(const g of fx.gain||[])await gain(p,g);
+  await gainList(p,fx.gain||[]);
   if(fx.loc)await triggerLoc(p,null,{tag:fx.loc,extra:1});
   return true;
+}
+async function gainList(p,list){ // 보상 목록을 차례로 받되, 끌어올리기(e)와 이동(t)이 함께 있으면 순서를 고르게 함
+  const rest=[...list],NM2={e:'끌어올리기',t:'이동'};
+  while(rest.length){
+    const g=rest.shift();
+    if((g==='e'||g==='t')&&rest.includes(g==='e'?'t':'e')){
+      const o=g==='e'?'t':'e';
+      const k=await ask('먼저 할 행동 선택 (끌어올리기 / 이동)',[{k:g,t:NM2[g]+' 먼저'},{k:o,t:NM2[o]+' 먼저'}],{noCancel:true});
+      if(k===o){rest.splice(rest.indexOf(o),1);rest.unshift(g);await gain(p,o);continue;}
+    }
+    await gain(p,g);
+  }
 }
 const addCoffee=(p,n=1)=>{p.coffee=Math.min(6,p.coffee+n);};
 const hasR=(p,i)=>p.cl.some(x=>x&&x.c.k==='R'&&x.c.i===i&&!x.g)||p.cured.some(c=>c.k==='R'&&c.i===i);
@@ -449,7 +462,7 @@ async function mirrorTrig(p){
   for(const c of ms){const e=MIRROR[c.i][c.side];
     const go=await ask(`🪞 거울 내담자(${MIRROR[c.i].name}) 효과 발동?`,[{k:1,t:mirrorText(c)}],{skip:'발동 안 함'});if(!go)continue;
     if(e.opt){const k=await ask('택1',e.opt.map((g,i)=>({k:i,t:g.map(tk).join(' ').replace(MADRE,madMerge)})));for(const t of e.opt[k])await gain(p,t);}
-    else for(const t of e.gain)await gain(p,t);
+    else await gainList(p,e.gain);
   }
 }
 async function repActs(p,times){
@@ -478,7 +491,7 @@ async function playResearch(p,max){
     const k=await ask(`연구 카드 사용 (${n+1}/${max})`,p.hand.map((r,i)=>({k:i,t:resHTML(r)})),{skip:n?true:false});
     if(k==null)return;
     const [c]=p.hand.splice(k,1);p.inplay.push(c);log(`${p.name} 연구 카드 사용`);commit();
-    for(const g of RES[c].gain)await gain(p,g);
+    await gainList(p,RES[c].gain);
   }
 }
 async function publish(p){
@@ -744,7 +757,7 @@ async function treat(p,ci){
     await pay(p,'M');for(const c of nd.need)await pay(p,c);if(nd.coffee)p.coffee-=nd.coffee;
     if(s.g&&s.g.meta){addHSB(p);log('변이 상심의 막 + 악몽 → 하트 모양 상자 +1');}
     s.dr.pop();p.madness+=nd.mad;log(`🌑 ${p.name} 악몽 치료 (광기 +${nd.mad})`);commit();
-    const need=s.g?Math.max(1,s.pos-clientOf(s).th):1;await therapy(p,ci,need);for(const g of nd.gain)await gain(p,g);return;}
+    const need=s.g?Math.max(1,s.pos-clientOf(s).th):1;await therapy(p,ci,need);await gainList(p,nd.gain);return;}
   if(!canPay(p,d.cost))throw Object.assign(new Error('통찰이 모자라요'),{});
   for(const c of d.cost)await pay(p,c);
   let gainsL=[...(d.gain||[])];
@@ -754,7 +767,7 @@ async function treat(p,ci){
   if(top.k==='M'&&s.g&&d.icon&&s.g.icon&&d.icon.includes(s.g.icon)){addHSB(p);log('아이콘 일치 → 하트 모양 상자 +1');if(hasR(p,7))gainsL.push('gen:A3');}
   s.dr.pop();log(`🛋️ ${p.name} 치료 (치료 ${d.th})`);commit();
   await therapy(p,ci,d.th);
-  for(const g of gainsL)await gain(p,g);
+  await gainList(p,gainsL);
 }
 async function treatClients(p){
   const done=[];const per=1+gm(p);
@@ -913,7 +926,7 @@ function rdvOk(p,id){
 }
 async function rdvEffect(p,id){
   const e=BOARD.rdvEff.find(x=>x.id===id);
-  if(e.gain){for(const g of e.gain)await gain(p,g);return;}
+  if(e.gain){await gainList(p,e.gain);return;}
   if(id==='tbl'){const mine=G.table.filter(x=>x.o===p.id);if(!mine.length){toast('테이블에 내 아이디어가 없어요');return;}
     const k=await ask('발동할 행동칸(내 아이디어가 가리키는 곳)',mine.map((x,i)=>({k:i,t:BOARD.actions[x.act].name})));const x=mine[k];await doAction(p,x.act);await advanceInk(p,BOARD.inkRows[x.vy]);await inkEffect(p);}
   if(id==='rep2')await repActs(p,2);
