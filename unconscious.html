@@ -240,6 +240,7 @@ function insHTML(spec){ // 'G2' 같은 통찰 토큰 — 성장/자유/열정 �
   return `<img class="insi" src="um-img/ins_${q}${l+1}.png" title="${ti}" alt="${ti}">`;
 }
 const GI=(n,t)=>`<img class="ic" src="um-img/g_${n}.png" title="${t||''}" alt="${t||n}">`;
+const IC={coffee:['coffee','커피'],idea:['brilliant-idea','기발한 아이디어'],hsb:['heart-box','하트 모양 상자'],res:['research-card-gain','연구 카드 획득'],play:['research-card-use','연구 카드 사용'],pub:['publish-thesis','논문 발표'],nb:['notebook-tile-gain','노트북 타일 획득'],nbfx:['notebook-tile-trigger','노트북 타일 효과 발동'],prof:['professor-move','교수 이동'],freud:['freud-move','프로이트 이동'],locany:['location-effect','원하는 장소 효과'],ink:['ink-bottle-move','잉크병 이동'],rep:['reputation','평판'],profF:['professor-move-to-freud','교수 → 프로이트 위치'],e:['insight-raise','통찰 끌어올리기'],t:['insight-move','통찰 이동'],s:['insight-suppress','통찰 억제'],reptrig:['trigger-reputation-track','평판 트랙 발동']};
 function tk(t){
   if(/^[GFPA][123]$/.test(t))return insHTML(t);
   if(t.startsWith('gen:'))return insHTML(t.slice(4));
@@ -247,7 +248,6 @@ function tk(t){
   if(t.startsWith('optmad:'))return MI(t.slice(7))+'(선택)';
   if(t.startsWith('dark:'))return GI('black-insight','검은 통찰')+' 검은 통찰';
   if(t.startsWith('ink:'))return GI('ink-bottle-move','잉크병 이동')+'×'+t.slice(4)+'까지';
-  const IC={coffee:['coffee','커피'],idea:['brilliant-idea','기발한 아이디어'],hsb:['heart-box','하트 모양 상자'],res:['research-card-gain','연구 카드 획득'],play:['research-card-use','연구 카드 사용'],pub:['publish-thesis','논문 발표'],nb:['notebook-tile-gain','노트북 타일 획득'],nbfx:['notebook-tile-trigger','노트북 타일 효과 발동'],prof:['professor-move','교수 이동'],freud:['freud-move','프로이트 이동'],locany:['location-effect','원하는 장소 효과'],ink:['ink-bottle-move','잉크병 이동'],rep:['reputation','평판'],profF:['professor-move-to-freud','교수 → 프로이트 위치'],e:['insight-raise','통찰 끌어올리기'],t:['insight-move','통찰 이동'],s:['insight-suppress','통찰 억제'],reptrig:['trigger-reputation-track','평판 트랙 발동']};
   if(IC[t])return GI(IC[t][0],IC[t][1]);
   return t==='madness'?MADI+'광기 1':esc(t);
 }
@@ -684,7 +684,8 @@ function useToken(p,d){const D=G.dist[d];D.tok--;if(D.tok===7&&D.repTop){D.repTo
 const tagsInDistrict=(p,d)=>BOARD.ring.filter(l=>DISTRICT[l]===d).reduce((s,l)=>s+tagCount(p,l),0);
 
 /* ------------------------------ 내담자 / 꿈 ------------------------------ */
-const mirrorText=c=>{const e=MIRROR[c.i][c.side];return e.opt?e.opt.map(g=>g.map(tk).join(' ').replace(MADRE,madMerge)).join(' 또는 '):e.gain.map(tk).join(' ').replace(MADRE,madMerge);};
+const tkL=t=>IC[t]&&t!=='coffee'?tk(t)+'('+IC[t][1]+')':tk(t); // 아이콘 옆에 간단한 설명 글자를 붙임 (예: 아이콘(프로이트 이동))
+const mirrorText=c=>{const e=MIRROR[c.i][c.side];return e.opt?e.opt.map(g=>g.map(tkL).join(' ').replace(MADRE,madMerge)).join(' 또는 '):e.gain.map(tkL).join(' ').replace(MADRE,madMerge);};
 const clientOf=s=>s.c.k==='M'?{th:2,vp:7,tag:[],fx:'거울 내담자('+MIRROR[s.c.i].name+'): 평판 트랙을 발동할 때 → '+mirrorText(s.c)}:s.c.k==='R'?ROUTINE[s.c.i]:CASESTUDY[s.c.i];
 const clientDraw=(c,w)=>{
   if(c.k==='M'){const m=MIRROR[c.i];return `<div class="cc2 mir" style="width:${w}"><b>🪞 거울 내담자 · ${m.name}</b><span>치료 💚💚 · 완치 <b>7점</b></span><small>평판 트랙 발동 시: ${mirrorText(c)}</small></div>`;}
