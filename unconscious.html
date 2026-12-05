@@ -531,13 +531,13 @@ async function placeTile(p,ref){
   const vac=[];const col3=p.nb.filter(row=>row[2]).length;
   for(let r=0;r<3;r++){const c=p.nb[r].findIndex(x=>x==null);if(c<0)continue;if(BOARD.col3NeedsCured&&c===2&&col3>p.cured.length)continue;vac.push({r,c});}
   if(vac.length){
-    UI.view=p.id;
+    if(!UI.bot)UI.view=p.id;
     const k=await ask('타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',vac.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{skip:'버리기',scrollTo:'.pbw',slots:vac.map(v=>({r:v.r,c:v.c}))});
     if(k==null){log(`${p.name} 타일 버림`);return;}
     const {r,c}=vac[k];p.nb[r][c]=ref;checkComplete(p,r,c);await bnCheck(p);
   }else{
     const rep=[].concat(...p.nb.map((row,r)=>row.map((t,c)=>t?{k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,r,c}:null))).filter(Boolean);
-    UI.view=p.id;
+    if(!UI.bot)UI.view=p.id;
     const k=await ask('놓을 수 있는 빈 칸이 없어요 — 교체할 타일 (버튼 또는 내 보드의 타일을 직접 누르세요)',rep,{skip:'새 타일 버리기',scrollTo:'.pbw',slots:rep.map(x=>({r:x.r,c:x.c}))});
     if(k!=null)p.nb[(k/3)|0][k%3]=ref;
   }
@@ -979,7 +979,7 @@ async function draftStep(){ // 시작 내담자·꿈 고르기(역순) → 시�
     const topts=tiles.map(x=>({k:x.i,t:tileHTML({l:0,i:x.i},'230px')}));
     if(NM()&&p.madTile!=null)topts.push({k:'m'+p.madTile,t:"<span style='display:inline-flex;flex-direction:column;align-items:center;gap:3px'>"+tileHTML({l:4,i:p.madTile},'230px')+"<span style='font-size:12px'>🌑 광기 시작 타일</span></span>"});
     const k=await ask(`${p.name}: 시작 노트 타일 (상담실 카드 ${({A:'Α',B:'Β',G:'Γ',D:'Δ'})[p.glyph]})`,topts,{noCancel:true});
-    UI.view=p.id; // 시작 타일도 원하는 칸에 배치 (3×3 중 아무 칸)
+    if(!UI.bot)UI.view=p.id; // 시작 타일도 원하는 칸에 배치 (3×3 중 아무 칸)
     const cells9=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)cells9.push({r,c});
     const sk=await ask('시작 타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',cells9.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{noCancel:true,scrollTo:'.pbw',slots:cells9.map(v=>({r:v.r,c:v.c}))});
     const SR=cells9[sk].r,SC=cells9[sk].c;
@@ -1529,7 +1529,8 @@ async function botTurn(){
       if(!ok){botFail++;if(botFail>=2){botFail=0;const q=P();q.acted=false;let nx=G.cur+1;if(nx>=G.np){nx=0;G.round++;}G.cur=nx;log('🤖 '+q.name+' 턴 건너뜀');commit();}}
     }
   }catch(e){console.error(e);}
-  finally{UI.bot=false;botRun=false;setTimeout(botKick,50);}
+  finally{UI.bot=false;botRun=false;if(G&&G.ai){const nx=G.players[G.cur],h=G.players.findIndex(x=>!x.bot);if(nx&&!nx.bot&&h>=0)UI.view=h;} // AI 턴이 끝나 내 차례가 되면 내 보드로 복귀
+    setTimeout(botKick,50);}
 }
 function startAI(n){
   LOCAL=true;CODE=null;const seats=sh([{name:UI.nick||'나'}].concat(rng(n).map(i=>({name:'🤖 AI '+(i+1),bot:true})))); // 선(시작 순서)은 무작위
