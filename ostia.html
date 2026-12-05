@@ -1993,7 +1993,7 @@ function resultHTML(){
 }
 
 /* ---------- 설정 화면 ---------- */
-const GSEL='<select class="gsel" aria-label="게임 바꾸기" onchange="if(this.value)location.href=this.value"><option value="sweetland.html">🍰 스위트랜드</option><option value="ostia.html" selected>⚓ OSTIA</option></select>';
+const GSEL='<select class="gsel" aria-label="게임 바꾸기" onchange="if(this.value)location.href=this.value"><option value="sweetland.html">🍰 스위트랜드</option><option value="ostia.html" selected>⚓ OSTIA</option><option value="unconscious.html">🛋️ 무의식</option></select>';
 const ACCB=()=>OC.online()?(OC.user?`<span class="acb"><b>${esc(OC.user.nick)}</b><small>@${esc(OC.user.id||'')}</small><button class="b" data-a="ocRec">내 기록</button><button class="b" data-a="ocOut">로그아웃</button></span>`:`<span class="acb"><button class="b" data-a="ocOpen">🔑 로그인</button></span>`):'';
 const HOMEB=()=>{ const h=/github\.io|localhost/.test(location.host)?'<a class="b homeb" href="./" title="메인 화면으로">🏠 메인 화면</a>'+GSEL:''; return (h||OC.online())?'<div class="homebar">'+h+ACCB()+'</div>':''; };
 function renderSetup(){

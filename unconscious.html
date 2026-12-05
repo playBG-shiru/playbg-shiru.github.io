@@ -74,6 +74,7 @@ h1,h2,h3{margin:0}
 @media(max-width:520px){.mt{zoom:.78}.nbg{grid-template-columns:repeat(3,110px)}.tile{width:106px}}
 .gnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1500px;margin:0 auto;padding:12px 10px 10px}
 .gnav .sp{flex:1}.gnav b{font-size:14px}.wrap>.gnav{padding-bottom:14px;margin-bottom:10px}
+.gnav.lob{max-width:560px;padding-left:0;padding-right:0}@media(max-width:600px){.gnav.lob{padding-left:10px;padding-right:10px}}
 .gbtn{font:inherit;display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.09);color:var(--ink);text-decoration:none;cursor:pointer}
 .gbtn:hover{background:rgba(255,255,255,.18)}select.gbtn{padding:0 10px}select.gbtn option{color:#222}
 .ltabs{display:flex;gap:8px;margin:10px 0}.ltabs button{flex:1;padding:10px}
@@ -82,7 +83,7 @@ h1,h2,h3{margin:0}
 .sp{display:inline-block;vertical-align:top;background-repeat:no-repeat;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sw{display:block;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .si{position:absolute;left:0;width:100%;background-repeat:no-repeat}
-.mtw,.pbw,.ctw{position:relative;width:100%;max-width:880px;margin:0 auto;user-select:none}.mtc{overflow:hidden;border-radius:12px;max-width:880px;margin:0 auto}.mtc .mtw{width:auto;max-width:none;margin:-2.2% -1% -1.6%}.ctw{cursor:zoom-in}#modal .mb.big{max-width:96vw;padding:6px}.bigmap .ctw{max-width:none;cursor:zoom-out}.mvh{position:absolute;transform:translate(-50%,-50%);min-width:5.4%;padding:2px 4px;text-align:center;border-radius:20px;border:3px dashed #f3d77a;background:rgba(0,0,0,.55);color:#f3d77a;font-size:12px;font-weight:700;cursor:pointer;z-index:6;white-space:nowrap}.mvh:hover{background:rgba(243,215,122,.35)}
+.mtw,.pbw,.ctw{position:relative;width:100%;max-width:880px;margin:0 auto;user-select:none}.mtc{overflow:hidden;border-radius:12px;max-width:880px;margin:0 auto}.mtc .mtw{width:116.9%;max-width:none;margin:-7.17% 0 -2.55% -7.17%}.ctw{cursor:zoom-in}#modal .mb.big{max-width:96vw;padding:6px}.bigmap .ctw{max-width:none;cursor:zoom-out}.mvh{position:absolute;transform:translate(-50%,-50%);min-width:5.4%;padding:2px 4px;text-align:center;border-radius:20px;border:3px dashed #f3d77a;background:rgba(0,0,0,.55);color:#f3d77a;font-size:12px;font-weight:700;cursor:pointer;z-index:6;white-space:nowrap}.mvh:hover{background:rgba(243,215,122,.35)}
 .mtw img,.pbw img,.ctw img{width:100%;display:block;border-radius:12px;border:1px solid #000}
 .mtw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mah{position:absolute;width:21%;height:14%;transform:translate(-50%,-50%)}
@@ -106,7 +107,7 @@ img.li{height:1.35em;width:1.35em;vertical-align:-.3em;border-radius:3px}.ovi{po
 .ts{position:absolute}.ts .sp{width:100%}
 .nbrow{display:flex;gap:10px;align-items:center;margin-bottom:8px}.nbrow .stk{width:70px;text-align:center;font-size:12px;color:var(--mut)}
 .cell small{display:block;text-align:center;color:var(--mut);font-size:11px}.cell.none{width:150px;text-align:center;color:var(--mut)}
-.cdw.lock{min-width:110px}.trk{position:relative;width:130px;margin-bottom:2px}.trk img{width:100%;display:block}.trt{position:absolute;width:8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 4px #000a}
+.cdw.lock{min-width:110px}.trk{position:relative;width:130px;margin-bottom:2px}.trk img{width:100%;display:block}.trt{display:flex;align-items:center;justify-content:center;font:700 9px/1 sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000;position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 4px #000a}
 .cdw{display:inline-block;vertical-align:top;margin:3px;padding:4px;border-radius:10px;background:rgba(0,0,0,.22);font-size:12px}
 .cdw.lock{width:150px;min-height:150px;text-align:center;color:var(--mut);padding-top:50px;border:1px dashed var(--line)}
 .cdw .cc{position:relative;display:block;width:max-content;max-width:100%}.dstack{display:flex;flex-direction:column;gap:3px;margin-top:3px}[data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#tip{position:fixed;z-index:9999;max-width:260px;background:rgba(20,14,9,.96);color:#f1e6cf;border:1px solid #e3c46a;border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.45;pointer-events:none;display:none;box-shadow:0 4px 14px #000}
@@ -125,6 +126,8 @@ img.goal{width:100%;border-radius:8px;box-shadow:0 2px 6px #000}
 .dc.P{border-color:#cf4a35;background:linear-gradient(180deg,rgba(207,74,53,.28),rgba(0,0,0,.3))}
 .dc .n{display:block;font-size:22px;font-weight:700;line-height:1.1}.dc.has{box-shadow:0 0 12px rgba(255,255,255,.35)}.dc .bt{display:block;margin-top:2px}
 
+.curs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.curc{width:74px;height:34px;position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--line);cursor:help;background:#000}.curi{position:absolute;left:0;bottom:0;width:100%}.curall{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.curf{cursor:help}
+.rdvl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.rdvc{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center}.rdvh{font-size:12px;color:var(--gold);margin-bottom:3px}.rdvp{display:flex;gap:4px}.rdvp img{width:92px;display:block;border-radius:6px;cursor:help}.rdvd{margin-top:4px;min-height:14px}
 .rdv{padding:6px 8px;margin:4px 0;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:12.5px}
 /* ---- 그려서 만든 보드·카드 (사진 대체) ---- */
 .mtw svg.mtb,.pbw svg.pbb,.ctw svg.ctb{position:static;display:block;width:100%;height:auto;border-radius:12px;pointer-events:none}
@@ -189,6 +192,7 @@ img.goal{width:100%;border-radius:8px;box-shadow:0 2px 6px #000}
 .abar .sp{flex:1;box-shadow:none;display:block}
 .abar .done{color:#7fd48f;font-size:12.5px}
 .abar .pickmsg{background:var(--gold);color:#2a1c0a;font-weight:700;font-size:13px;line-height:1.2;padding:2px 8px;border-radius:8px;display:flex;gap:8px;align-items:center}.pickmsg button{background:#b3261e;color:#fff;border:1px solid #fff;font-weight:700;font-size:12px;padding:1px 10px;border-radius:6px}.pickmsg button:hover{background:#d8352b}
+@keyframes trkmv{from{left:var(--l0);top:var(--t0)}}.trt.mv{animation:trkmv .6s ease-out}
 </style>
 </head>
 <body>
@@ -230,7 +234,7 @@ function insHTML(spec){ // 'G2' 같은 통찰 토큰 — 성장/자유/열정 �
 const GI=(n,t)=>`<img class="ic" src="um-img/g_${n}.png" title="${t||''}" alt="${t||n}">`;
 function tk(t){
   if(/^[GFPA][123]$/.test(t))return insHTML(t);
-  if(t.startsWith('gen:'))return '<span style="font-weight:700;margin-right:-1px">+</span>'+insHTML(t.slice(4));
+  if(t.startsWith('gen:'))return insHTML(t.slice(4));
   if(t.startsWith('vp:'))return `<b>${t.slice(3)}점</b>`;
   if(t.startsWith('optmad:'))return ICMAD+'광기통찰(선택)';
   if(t.startsWith('dark:'))return GI('black-insight','검은 통찰')+' 검은 통찰';
@@ -448,11 +452,12 @@ async function repActs(p,times){
 function drawRes(){if(!G.decks.research.length)return null;return G.decks.research.pop();}
 async function gainResearch(p){
   const c=drawRes();if(c==null){toast('연구 덱이 비었어요');return;}
-  p.hand.push(c);if(hasR(p,11))addCoffee(p);
-  if(G.disp.research.length){
-    const k=await ask('전시 카드와 교환할 전시 카드 선택 (손의 카드 중 아무거나 교환 가능)',[...G.disp.research.map((r,i)=>({k:i,t:resHTML(r)})),],{skip:'교환 안 함'});
-    if(k!=null){const hk=await ask('전시 카드와 맞바꿀 손의 카드',p.hand.map((r,i)=>({k:i,t:resHTML(r)})));const idx=hk==null?p.hand.length-1:hk;const t=p.hand[idx];p.hand[idx]=G.disp.research[k];G.disp.research[k]=t;}
+  let got=c;
+  if(G.disp.research.length){ // 덱에서 1장 뽑고: 그 카드를 가져가거나, 전시 카드와 바꿔 가져감(뽑은 카드는 전시로)
+    const k=await ask('덱에서 뽑은 카드: '+resHTML(c)+' — 그대로 가져갈까요, 전시 카드와 바꿀까요?',[{k:'keep',t:'뽑은 카드 가져가기'},...G.disp.research.map((r,i)=>({k:i,t:'바꿔 가져가기: '+resHTML(r)}))]);
+    if(k!=null&&k!=='keep'){got=G.disp.research[k];G.disp.research[k]=c;log(`${p.name} 뽑은 연구 카드를 전시 카드와 교환`);}
   }
+  p.hand.push(got);if(hasR(p,11))addCoffee(p);
 }
 const resHTML=i=>{const r=RES[i];return `<span style="color:${volColor(r.vol)}">■${QN[r.vol]||'야생'}${r.dbl?'×2':''}</span> ${r.tags.map(t=>LI[t]).join('')} ${(r.gain||[]).map(tk).join(' ')}`;};
 async function playResearch(p,max){
@@ -517,13 +522,22 @@ async function placeTile(p,ref){
     UI.view=p.id;
     const k=await ask('타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',vac.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{skip:'버리기',scrollTo:'.pbw',slots:vac.map(v=>({r:v.r,c:v.c}))});
     if(k==null){log(`${p.name} 타일 버림`);return;}
-    const {r,c}=vac[k];p.nb[r][c]=ref;checkComplete(p,r,c);
+    const {r,c}=vac[k];p.nb[r][c]=ref;checkComplete(p,r,c);await bnCheck(p);
   }else{
     const rep=[].concat(...p.nb.map((row,r)=>row.map((t,c)=>t?{k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,r,c}:null))).filter(Boolean);
     UI.view=p.id;
     const k=await ask('놓을 수 있는 빈 칸이 없어요 — 교체할 타일 (버튼 또는 내 보드의 타일을 직접 누르세요)',rep,{skip:'새 타일 버리기',scrollTo:'.pbw',slots:rep.map(x=>({r:x.r,c:x.c}))});
     if(k!=null)p.nb[(k/3)|0][k%3]=ref;
   }
+}
+const BNTXT=['커피 6','저심도·중심도·고심도 통찰 각 1개','기발한 아이디어 1 + 평판 트랙 발동','내 노트 타일 효과 3번 발동','연구카드 2장 획득 + 2장 사용','하트 모양 상자 2개'];
+const BNFX=[Array(6).fill('coffee'),['gen:A1','gen:A2','gen:A3'],['idea','reptrig'],['nbfx','nbfx','nbfx'],['res','res','play','play'],['hsb','hsb']];
+const bnImg=(i,w)=>`<img src="${IMG}bn_${i+1}.webp" alt="장식용 수첩" style="width:${w||'150px'};border-radius:8px;vertical-align:middle">`;
+async function bnCheck(p){ // 수첩 첫째·둘째 열(세로줄) 완성 → 장식용 수첩 효과 즉시 (타일은 뒤집힘)
+  if(!p.bn||p.bn.used)return;
+  if(![0,1].every(c=>p.nb.every(row=>row[c])))return;
+  p.bn.used=true;log(`🗒️ ${p.name} 장식용 수첩 효과: ${BNTXT[p.bn.i]}`);commit();
+  for(const g of BNFX[p.bn.i])await gain(p,g);
 }
 function checkComplete(p,r,c){
   if(p.nb[r].every(x=>x)&&!p.rowU[r]){p.rowU[r]=true;p.pcOwned++;p.res++;log(`${p.name} ${r+1}행 완성 → 플레이어 색상 통찰 해금`);}
@@ -615,8 +629,14 @@ async function doAction(p,a){
   else if(id==='res')await gainResearch(p);
   else if(id==='freud')await moveFreud(p);
 }
+const OVT={1:['R',1],2:['R',0],3:['G',1],4:['G',0],5:['P',0],6:['P',1]},OVLEG={G0:4,G1:3,P0:5,P1:6,R0:2,R1:1};
+function ovOf(l){ // 장소 덮개: {t:타일번호 1~6, g:true=회색면} (이전 저장 형식도 지원)
+  const v=G&&G.ov?G.ov[l]:null;if(v==null)return null;
+  return typeof v==='number'?{t:OVLEG[DISTRICT[l]+v],g:false}:v;}
+function ovFx(l){const o=ovOf(l);if(!o)return null;const [d,k]=OVT[o.t],fx=BOARD.overlays[d][k];
+  return o.g?[fx[0],{gain:['treat1']},fx[2]]:fx;}
 async function claimLocBonus(p,l){
-  const FX=(G.ov&&G.ov[l]!=null)?BOARD.overlays[DISTRICT[l]][G.ov[l]]:BOARD.locBonus[l];
+  const FX=ovFx(l)||BOARD.locBonus[l];
   const slot=await ask('빈 장소 보너스 칸'+(G.ov?' (장소 덮개)':''),G.locB[l].map((x,j)=>({k:j,t:`${j+1}번 칸: ${fxHTML(FX[j])}`,dis:x!=null})));
   G.locB[l][slot]=p.id;useToken(p,DISTRICT[l]);await runFx(p,FX[slot]);
 }
@@ -670,7 +690,7 @@ async function therapy(p,ci,n){
     const s=p.cl[ci];
     if(!s){addHSB(p);continue;}
     s.pos--;
-    if(s.g&&s.pos<=clientOf(s).th){
+    if(s.g&&s.pos<=3){ // 치료 트랙 3번 칸(금색 하트)에 도달하면 상심의 막이 벗겨짐 = 카타르시스
       const g=s.g;s.g=null;p.vp+=g.vp||0;log(`✨ ${p.name} 카타르시스`);
       if(g.start){p.room2=true;p.office=null;log('보조 상담실 열림');}
       for(const t of g.fx||[])await gain(p,t);
@@ -742,8 +762,8 @@ async function draftClients(p){
     const g=card.g;let lat=null;
     if(G.opts.illusion&&G.decks.ill&&G.decks.ill.length){const kk=await ask('아래에 깔 꿈 카드',[{k:'L',t:'잠재몽 한 장 (덱 맨 위)'},{k:'I',t:'🌀 환상 꿈 한 장 — 남은 치료 칸을 한 번에 채우고 평판 트랙 발동'}],{noCancel:true});if(kk==='I')lat={k:'I',i:G.decks.ill.pop()};}
     if(!lat)lat=G.decks.latent.length?{k:'L',i:G.decks.latent.pop()}:null;
-    let man=null;const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,t:`발현몽: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
-    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',t:'🌑 악몽 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 덱 맨 위 한 장'});}
+    let man=null;const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,tip:dreamTxt(dreamOf({k:'M',i:m})),t:`발현몽: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
+    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',tip:dreamTxt({nm:NM_DREAMS[G.disp.nm]}),t:'🌑 악몽 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 덱 맨 위 한 장'});}
     const mk=await ask('발현몽 카드 선택(잠재몽 위에 겹침)',mo,{noCancel:true});
     if(mk==='nm'||mk==='nmdeck'){if(mk==='nm'){man={k:'N',i:G.disp.nm};G.disp.nm=G.decks.nm.length?G.decks.nm.pop():null;}else if(G.decks.nm.length)man={k:'N',i:G.decks.nm.pop()};}
     else if(mk==='deck'){if(G.decks.manifest.length)man={k:'M',i:G.decks.manifest.pop()};}else{const j2=+mk.slice(1);man={k:'M',i:G.disp.manifest.splice(j2,1)[0]};if(G.decks.manifest.length)G.disp.manifest.push(G.decks.manifest.pop());}
@@ -910,23 +930,26 @@ function newGame(seats,opts){
   // 드래프트용 일반 내담자 np+1명 (시작 상심의 막)
   G.disp.pool=G.opts.mirror?sh(rng(5)).slice(0,np+1).map(i=>({k:'M',i,side:Math.random()<.5?'A':'B',g:startG()})):rng(np+1).map(()=>({i:G.decks.routine.pop(),g:startG()}));
   const gl=sh(['A','B','G','D']);G.players.forEach((p,i)=>p.glyph=gl[i]);
-  if(G.opts.overlay){G.ov={};['G','R','P'].forEach(d=>{const ls=sh(BOARD.ring.filter(l=>DISTRICT[l]===d)),ov=sh([0,1]);ls.forEach((l,i)=>G.ov[l]=ov[i]);});}
+  if(G.opts.overlay){G.ov={};const m=G.opts.ovMode||'dist';
+    if(m==='dist'){['G','R','P'].forEach(d=>{const ls=sh(BOARD.ring.filter(l=>DISTRICT[l]===d)),ts=sh(Object.keys(OVT).filter(t=>OVT[t][0]===d).map(Number));ls.forEach((l,i)=>G.ov[l]={t:ts[i],g:false});});}
+    else{const ls=sh(BOARD.ring.slice()),ts=sh([1,2,3,4,5,6]),cg=sh([0,0,0,1,1,1]);ls.forEach((l,i)=>G.ov[l]={t:ts[i],g:m==='gray'?true:!!cg[i]});}}
   if(G.opts.nightmare){G.decks.nm=sh(rng(21));G.disp.nm=G.decks.nm.pop();G.mcTok=true;G.mcPending=0;G.haunted=true;const mt=sh(rng(6));G.players.forEach((p,i)=>p.madTile=mt[i]);}
   if(G.opts.illusion)G.decks.ill=sh(rng(6));
   if(G.opts.fireworks)G.fw=DISTRICT[G.freud];
   if(G.opts.journalist){const cand=BOARD.goals.filter(g=>g.tag&&g.tag!==G.freud);G.jr=cand[Math.random()*cand.length|0].tag;}
   if(G.opts.rdv){const rq=sh(BOARD.rdvReq.map(x=>x.id)).slice(0,3),ef=sh(BOARD.rdvEff.map(x=>x.id)).slice(0,3);G.rdv=rq.map((r,i)=>({req:r,eff:ef[i],pl:[]}));}
+  if(G.opts.bonus)G.bnPool=sh(rng(6)).slice(0,np+1);
   G.cur=np-1;log('게임 시작 — 역순으로 시작 내담자를 고릅니다');
   return G;
 }
-function poolOpt(c,j){const cc=clientOf({c});return{k:j,t:`<span style="display:flex;gap:10px;align-items:center">${c.k==='M'?clientImg(c,'100px'):''}<span>치료 ${cc.th}칸(+상심의 막 ${c.g.th}) · 완치 ${cc.vp}점 ${(cc.tag||[]).map(t=>LI[t]).join('')}<br><small>${cc.fx||''}</small></span></span>`};}
+function poolOpt(c,j){const cc=clientOf({c});return{k:j,tip:clientTip(c.k==='M'?c:{k:'R',i:c.i})+'<br><b>상심의 막</b> 💚'+c.g.th,t:`<span style="display:flex;gap:10px;align-items:center">${c.k==='M'?clientImg(c,'100px'):''}<span>치료 ${cc.th}칸(+상심의 막 ${c.g.th}) · 완치 ${cc.vp}점 ${(cc.tag||[]).map(t=>LI[t]).join('')}<br><small>${cc.fx||''}</small></span></span>`};}
 async function draftStep(){ // 시작 내담자·꿈 고르기(역순) → 시작 타일(정순)
   const p=P();
   if(G.phase==='draftC'){
     const k=await ask(`${p.name}: 시작 일반 내담자 선택`,G.disp.pool.map((c,j)=>poolOpt(c,j)),{noCancel:true});
     const c=G.disp.pool.splice(k,1)[0];const lat={k:'L',i:G.decks.latent.pop()};
-    const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,t:`발현몽: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
-    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',t:'🌑 악몽 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 덱 맨 위 한 장'});}
+    const mo=[...G.disp.manifest.map((m,j)=>({k:'d'+j,tip:dreamTxt(dreamOf({k:'M',i:m})),t:`발현몽: ${dreamOf({k:'M',i:m}).cost.map(insHTML).join('')} ▶ 💚×${dreamOf({k:'M',i:m}).th}`})),{k:'deck',t:'덱 맨 위 한 장'}];
+    if(NM()){if(G.disp.nm!=null)mo.push({k:'nm',tip:dreamTxt({nm:NM_DREAMS[G.disp.nm]}),t:'🌑 악몽 (전시) — '+dreamTxt({nm:NM_DREAMS[G.disp.nm]})});mo.push({k:'nmdeck',t:'🌑 악몽 덱 맨 위 한 장'});}
     const mk=await ask('발현몽 카드 선택',mo,{noCancel:true});let man;
     if(mk==='nm'||mk==='nmdeck'){if(mk==='nm'){man={k:'N',i:G.disp.nm};G.disp.nm=G.decks.nm.length?G.decks.nm.pop():null;}else man={k:'N',i:G.decks.nm.pop()};}
     else if(mk==='deck')man={k:'M',i:G.decks.manifest.pop()};else{const j=+mk.slice(1);man={k:'M',i:G.disp.manifest.splice(j,1)[0]};G.disp.manifest.push(G.decks.manifest.pop());}
@@ -940,6 +963,10 @@ async function draftStep(){ // 시작 내담자·꿈 고르기(역순) → 시�
     const k=await ask(`${p.name}: 시작 노트 타일 (상담실 카드 ${({A:'Α',B:'Β',G:'Γ',D:'Δ'})[p.glyph]})`,topts,{noCancel:true});
     if(typeof k==='string'){const mi=+k.slice(1);p.nb[0][0]={l:4,i:mi};p.prof=BOARD.madStarts[mi].ban.loc;await putMad(p,BOARD.madStarts[mi].ban.crack);}
     else{p.nb[0][0]={l:0,i:k};const b=BOARD.startTiles[k].ban;p.prof=b.loc;b.ins.forEach(q=>{p.dial[q][0]++;p.res--;});}
+    if(G.opts.bonus&&G.bnPool&&G.bnPool.length){
+      const bk=await ask(`${p.name}: 장식용 수첩 타일 선택 (시작 타일의 오른쪽 칸에 놓여요)`,G.bnPool.map(i=>({k:i,t:bnImg(i,'200px')+`<br><small>${BNTXT[i]}</small>`})),{noCancel:true});
+      G.bnPool=G.bnPool.filter(i=>i!==bk);p.bn={i:bk,used:false};log(`${p.name} 장식용 수첩 선택`);
+    }
     log(`${p.name} 시작: 교수 ${LN[p.prof]}`);
     if(G.cur<G.np-1)G.cur++;else{G.phase='play';G.cur=G.first;G.round=1;log('=== 본 게임 시작 ===');}
   }
@@ -977,7 +1004,7 @@ const tileHTML0=(r,w)=>{const t=TILE(r);if(!t)return'';if(r.l===0||r.l===4)retur
 const UNC_R=[17,16,13,14,18,15],UNC_C=[15,13,14,16];
 const clientImg0=(c,w)=>((c.k==='R'||c.k==='C')&&c.i>=12)?spr(c.k==='R'?'casestudy':'routine',(c.k==='R'?UNC_R:UNC_C)[c.i-12]-1,w):c.k==='M'?`<span class="sp" style="width:${w};aspect-ratio:300/462;background:url(${im(`mirror_${c.side}${c.i}`)}) center/100% 100%"></span>`:spr(c.k==='R'?'routine':'casestudy',c.i,w);
 const resImg0=(i,w)=>i>=48?(()=>{const dbl=RES[i].dbl,n=parseFloat(w)*(dbl?1.5:1);return `<span class="sp" style="width:${n}px;aspect-ratio:${dbl?'1':'220/330'};background:url(${im(`sch_${i-48}`)}) center/100% 100%"></span>`;})():i>=36?`<span class="sp" style="width:${w};aspect-ratio:220/330;background:url(${im(`wild_${i-36}`)}) center/100% 100%"></span>`:spr('research',i,w);
-const dreamBar0=(d,w)=>d.k==='N'?`<span class="sw" style="width:${w||'210px'};aspect-ratio:${(300/462/.255).toFixed(3)}"><span class="si" style="background:url(${im('nm_'+d.i)}) 0 0/100% 100%;aspect-ratio:${(188/346).toFixed(4)};top:-292.2%"></span></span>`:d.k==='I'?`<span class="sp" style="width:${w||'210px'};aspect-ratio:300/430;background:url(${im(`ill_${d.i}`)}) center/100% 100%"></span>`:spr(d.k==='L'?'latent':'manifest',d.i,w||'210px',{from:.745,crop:.255});
+const dreamBar0=(d,w)=>d.k==='N'?`<span class="sw" style="width:${w||'210px'};aspect-ratio:${(300/462/.255).toFixed(3)}"><span class="si" style="background:url(${im('nm_'+d.i)}) 0 0/100% 100%;aspect-ratio:${(188/346).toFixed(4)};top:-368.5%"></span></span>`:d.k==='I'?`<span class="sp" style="width:${w||'210px'};aspect-ratio:300/430;background:url(${im(`ill_${d.i}`)}) center/100% 100%"></span>`:spr(d.k==='L'?'latent':'manifest',d.i,w||'210px',{from:.745,crop:.255});
 
 /* 툴팁: 마우스를 올리거나(PC) 길게 누르면(폰) 설명이 나옴 */
 const tq=s=>String(s).replace(/"/g,'&quot;');
@@ -1030,7 +1057,7 @@ function cityHTML(){
     const figs=G.players.filter(p=>p.prof===l).map(p=>({c:PC[p.color],t:p.name.slice(0,1)})).concat(G.freud===l?[{c:'transparent',t:'<img src="um-img/g_freud-marker.png" alt="프로이트">',f:1}]:[]).concat(G.jr===l?[{c:'#8a8f99',t:'기',f:0}]:[]);
     figs.forEach((f,i)=>{h+=put(CT.loc[l][0]-(figs.length-1)*37+i*74,CT.loc[l][1],'fg'+(f.f?' fr':''),f.t,`background:${f.c}`);});
     const [lx,ys]=CT.lb[l];
-    if(G.opts&&G.opts.overlay&&G.ov&&G.ov[l]!=null){const fx=BOARD.overlays[DISTRICT[l]][G.ov[l]];h+=put(lx,ys[1],'ovi',`<img src="um-img/ov_${DISTRICT[l]}${G.ov[l]}.png" alt="장소 덮개" title="장소 덮개: ${esc(fx.map(f=>(f.gain||[]).join('+')).join(' / '))}">`);}
+    if(G.opts&&G.opts.overlay&&ovOf(l)){const o=ovOf(l),fx=ovFx(l);h+=put(lx,ys[1],'ovi',`<img src="um-img/${o.g?'ovf':'ovb'}_${o.t}.webp" alt="장소 덮개" title="장소 덮개${o.g?'(회색)':''}: ${esc(fx.map(f=>(f.gain||[]).join('+')).join(' / '))}">`);}
     G.locB[l].forEach((o,j)=>{if(o!=null)h+=put(lx,ys[j],'sl','●',`background:${PC[G.players[o].color]}`);});
   });
   Object.keys(CT.ds).forEach(d=>{const [xs,y]=CT.ds[d];G.dist[d].slots.forEach((o,j)=>{if(o!=null)h+=put(xs[j],y,'sl','●',`background:${PC[G.players[o].color]}`);});});
@@ -1062,13 +1089,19 @@ function griefChip(g,c){
   const tip=(c?clientTip(c)+'<br>':'')+'<b>상심의 막</b> 💚'+g.th+' · '+(g.fx.map(tk).join(' ')||'-')+(g.icon&&ICON[g.icon]?' · '+ICON[g.icon]:'')+(g.vp?' · '+g.vp+'점':'');
   return g.gi!=null?`<img class="veil" src="um-img/veil_${g.gi}.png" data-tip="${tq(tip)}" alt="상심의 막">`:`<div class="gf" data-tip="${tq(tip)}">🔒💚${g.th}</div>`;
 }
+const curedStrip=p=>!p.cured.length?'':'<div class="curs">'+p.cured.map(c=>`<span class="curc" data-tip="${tq(clientTip(c))}"><span class="curi">${clientImg(c,'100%')}</span></span>`).join('')+'</div>';
+function showCured(pid){
+  const p=G.players[pid];if(!p)return;const mb=$('#mb');mb.classList.remove('big');
+  mb.innerHTML=`<h3>🗂️ ${esc(p.name)}의 완치한 내담자 (${p.cured.length}명)</h3><div class="curall">${p.cured.map(c=>`<div class="curf" data-tip="${tq(clientTip(c))}">${clientImg(c,'100%')}</div>`).join('')||'<span class="hint">아직 없어요</span>'}</div><div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>`;
+  $('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
+}
 function clientsDispHTML(){
   const c=kind=>`<div class="cgrp">`+G.disp[kind].map(x=>{const cc={k:kind==='routine'?'R':'C',i:x.i};return `<div class="cdw"><span class="cc">${clientImg(cc,'100%')}${griefChip(x.g,cc)}</span></div>`;}).join('')+`</div>`;
   const mc=G.disp.manifest.map(m=>`<div class="mcw">${dreamBar({k:'M',i:m},'112px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('');
   const nm=NM()?`<div class="mcw"><div class="hint">악몽 전시 (덱 ${G.decks.nm?G.decks.nm.length:0})</div>${G.disp.nm!=null?dreamBar({k:'N',i:G.disp.nm},'112px')+'<div class="hint">&nbsp;</div>':'<div class="hint">없음</div>'}</div>`:'';
   return `<div class="cdisp"><div class="cdmain"><div class="cdl">${c('routine')}<div class="vdiv"></div>${c('case')}</div>
   <div class="mrow"><div class="mcw"><div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div><div class="mrw">${G.disp.manifest.map(m=>`<div class="mcw2">${dreamBar({k:'M',i:m},'112px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div></div>${nm}</div></div>
-  <div class="mcol rcol"><div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'64px')).join('')}</div></div></div>`;
+  <div class="mcol rcol"><div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'108px')).join('')}</div></div></div>`;
 }
 const deckLineHTML=()=>`<span class="hint deckl">덱 — 일반 ${G.decks.routine.length} · 사례 ${G.decks.case.length} · 상심의 막 ${G.decks.grief.length}</span>`;
 const goalsDraw=()=>`<div class="row">${G.haunted&&NM()?`<div class="goalc"><b>👻 유령의 목표</b><span>광기 13 이상이 되면 획득 — 와일드 태그, 광기 확인</span></div>`:''}${G.goals.map(i=>{const g=BOARD.goals[i];return `<div class="goalc"><b>${esc(g.text)}</b><span>${g.tag?`${LI[g.tag]} ${LN[g.tag]} 태그 +2`:'◻️ 와일드 태그 +1'} · ⭐평판 +1</span></div>`;}).join('')||'<span class="hint">모두 달성됨</span>'}</div>`;
@@ -1102,12 +1135,22 @@ function pboardHTML(p){
   h+='</div>';
   return h;
 }
-const man=()=>!!UI.manual; // 수동 보정 모드일 때만 +/- 노출 (평소엔 행동 선택 시 자동 반영)
+const man=()=>false; // 수동 보정 모드는 없앰 — 모든 처리는 자동
 function adjBtns(p,key,lab){return `<span class="chip">${lab}${man()?`<button class="sm" data-a="adj" data-v='["${key}",-1]'>−</button>`:''}<b>${p[key]}</b>${man()?`<button class="sm" data-a="adj" data-v='["${key}",1]'>＋</button>`:''}</span>`;}
 const adjBtnsInline=(p,k)=>man()?`<button class="sm" data-a="adj" data-v='["${k}",-1]'>−</button><button class="sm" data-a="adj" data-v='["${k}",1]'>＋</button>`:'';
 const TRK=[[188,245],[330,403],[487,228],[632,403],[772,228],[920,403],[1075,228],[1220,410],[1375,230]];
-function trackHTML(p,s){const pr=Math.max(0,Math.min(8,(s.tot||s.pos)-s.pos)),[x,y]=TRK[pr];
-  return `<div class="trk" title="치료 ${pr}/${s.tot||s.pos}"><img src="um-img/track.png" alt="치료 트랙"><i class="trt" style="left:${(x/1540*100).toFixed(2)}%;top:${(y/630*100).toFixed(2)}%;background:${PC[p.color]}"></i></div>`;}
+const TRKPT={8:3,7:2,6:1}; // 치료 보드 끝 칸 점수: 남은 치료 8칸=3점, 7칸=2점, 6칸=1점
+function trackScore(p,s){ // 토큰이 해당 칸에 놓이거나 지나갈 때 한 번씩 점수
+  const lp=s.lp==null?(s.tot||s.pos)+1:s.lp;s.aw=s.aw||{};
+  for(const c of [8,7,6])if(c<lp&&c>=s.pos&&!s.aw[c]){s.aw[c]=1;p.vp+=TRKPT[c];log(`📈 ${p.name} 치료 보드 ${TRKPT[c]}점 칸 (+${TRKPT[c]}점)`);}
+  s.lp=Math.min(lp,s.pos);if(s.pos>s.lp)s.lp=s.pos;
+}
+const TRKPREV={};
+function trackHTML(p,s){const tot=s.tot||s.pos,pr=Math.max(0,Math.min(8,s.pos)),[x,y]=TRK[pr],L=+(x/1540*100).toFixed(2),T=+(y/630*100).toFixed(2),key=p.id+'-'+s.c.k+s.c.i,pv=TRKPREV[key],now=Date.now();
+  let st=`left:${L}%;top:${T}%;background:${PC[p.color]}`,cls='trt';
+  if(pv&&pv.pr!==pr){TRKPREV[key]={pr,L,T,l0:pv.L,t0:pv.T,at:now};}else if(!pv)TRKPREV[key]={pr,L,T,at:0};
+  const q=TRKPREV[key];if(q.l0!=null&&now-q.at<900){cls+=' mv';st+=`;--l0:${q.l0}%;--t0:${q.t0}%`;}
+  return `<div class="trk" title="남은 치료 ${Math.max(0,s.pos)} (전체 ${tot})"><img src="um-img/track.png" alt="치료 트랙"><i class="${cls}" style="${st}">${Math.max(0,s.pos)}</i></div>`;}
 function clientRoom(p,i){
   if(i===1&&!p.room2)return `<div class="cdw lock">방 2<br>잠김<br><small>시작 내담자 카타르시스 후 열림</small></div>`;
   const s=p.cl[i];if(!s)return `<div class="cdw lock">방 ${i+1}<br>비어있음</div>`;
@@ -1176,21 +1219,21 @@ function dialHTML(p){
 }
 let MYP={};
 function petBoardHTML(p){
-  const k=(NM()?'n':'b')+((p.id%4)+1),Y=[49.7,36.5,24,12.4];
-  return `<div class="petb"><div class="petw"><img src="um-img/pet_${k}.png" alt="펫 보드"><img class="pmk" src="um-img/fig_${p.color}.png" style="top:${p.pet>0?Y[p.pet-1]:62}%" title="${p.pet>0?`Lv${p.pet}: ${BOARD.petName[p.pet-1]}`:'펫 트랙 시작'}" alt="펫 피규어"></div><small>🐾 Lv${p.pet}/4</small></div>`;
+  const k=(NM()?'n':'b')+(({yellow:1,teal:3,pink:2,brown:4})[p.color]||((p.id%4)+1)),Y=[49.7,36.5,24,12.4];
+  return `<div class="petb"><div class="petw"><img src="um-img/pet_${k}.png" alt="펫 보드"><img class="pmk" src="um-img/fig_${({yellow:"brown",brown:"yellow"})[p.color]||p.color}.png" style="top:${p.pet>0?Y[p.pet-1]:62}%" title="${p.pet>0?`Lv${p.pet}: ${BOARD.petName[p.pet-1]}`:'펫 트랙 시작'}" alt="펫 피규어"></div><small>🐾 Lv${p.pet}/4</small></div>`;
 }
 function myHTML(p){MYP={};
   const mine=LOCAL||p.token===UI.uid;
   const pets=!!(G.opts&&G.opts.pets);
   const gem=(s,t)=>`<img class="gi" src="um-img/${s}.png" alt="${t}" title="${t}">`,bk=NM()?Math.max(0,sum3(p.crack)-sum3(p.ckc)-sum3(p.ckp))+(p.blkR||0)+sum3(p.bk):0,
-    dsum=q=>p.dial[q][0]+p.dial[q][1]+p.dial[q][2];
-  const sumR=`<span class="mysum"><span class="chip"><i class="dot c-${p.color}"></i><b>${esc(p.name)}</b></span>`+'GFP'.split('').map(q=>`<span class="chip" title="${QN[q]} 구역 다이얼 통찰">${QI[q]}<b>${dsum(q)}</b></span>`).join('')+
+    dsum=l=>p.dial.G[l]+p.dial.F[l]+p.dial.P[l];
+  const sumR=`<span class="mysum"><span class="chip"><i class="dot c-${p.color}"></i><b>${esc(p.name)}</b></span>`+[0,1,2].map(l=>`<span class="chip" title="${LVN[l]} 통찰 (다이얼 전체)">${LV[l]} ${LVN[l]} <b>${dsum(l)}</b></span>`).join('')+
     `<span class="chip" title="중앙(남은) 통찰">⚪ 중앙 <b>${p.res}</b></span><span class="chip" title="개인색 통찰 보유">${gem('ins_'+p.color,'개인색 통찰')}<b>${p.pcOwned}</b></span>${NM()?`<span class="chip" title="검정 통찰 (균열 + 중앙)">${gem('tok_dark','검정 통찰')}<b>${bk}</b></span>`:''}</span>`;
   const chips=sumR+(man()?`${adjBtns(p,'vp','🏆점수')}${adjBtns(p,'coffee','☕커피')}${adjBtns(p,'hsb','💚하트 모양 상자')}${adjBtns(p,'bright','💡기발한 아이디어')}${adjBtns(p,'ideaSup','💬아이디어')}<span class="chip">🔒 잠긴 아이디어 ${p.ideaLock}</span>${NM()?adjBtns(p,'madness',ICMAD+'광기')+(p.haunted?'<span class="chip">👻 와일드 태그</span>':''):''}<span class="chip">⭐평판 ${p.rep}</span><span class="chip">플레이어 색상 통찰 ${p.pcOwned}</span>${G.gramo===p.id?'<span class="chip">🎵 축음기</span>':''}`:'');
   let h=`<h3 class="myh" data-k="내 보드"><span>🧍 내 보드</span>${chips}</h3><div class="myb${pets?' pets':''}">${pets?petBoardHTML(p):''}<div class="myc">${pboardHTML(p)}</div></div>`;
   MYP.dial=`<div class="box"><h3>🧠 통찰 다이얼 <span class="hint">중앙 ${p.res}개 ${adjBtnsInline(p,'res')}</span></h3>${dialHTML(p)}<div class="resrow"><span class="hint">중앙 통찰</span>${resIcons(p)}</div></div>`;
-  MYP.client=`<div class="box"><h3>🛋️ 내담자 방</h3><div class="row top" style="flex-wrap:nowrap;align-items:stretch">${clientRoom(p,0)}<span class="vdiv"></span>${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})</div></div>`;
-  MYP.res=`<div class="box"><h3>🗞️ 연구 카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
+  MYP.client=`<div class="box"><h3>🛋️ 내담자 방</h3><div class="row top" style="flex-wrap:nowrap;align-items:stretch">${clientRoom(p,0)}<span class="vdiv"></span>${clientRoom(p,1)}</div><div class="hint">완치 ${p.cured.length}명 (일반 ${p.cured.filter(c=>c.k==='R').length} · 사례 ${p.cured.filter(c=>c.k==='C').length})${p.cured.length?` <button class="sm" data-a="cured" data-v="${p.id}">🗂️ 전체 보기</button>`:''}</div>${curedStrip(p)}</div>`;
+  MYP.res=(p.bn?`<div class="box"><h3>🗒️ 장식용 수첩</h3><div data-tip="<b>장식용 수첩</b><br>${BNTXT[p.bn.i]}<br>첫째·둘째 열을 모두 채우면 즉시 발동" style="${p.bn.used?'opacity:.4;filter:grayscale(1)':''}">${bnImg(p.bn.i,'180px')}</div><div class="hint">${p.bn.used?'사용함 (뒤집힘)':'수첩 첫째·둘째 열 완성 시 발동'}</div></div>`:'')+`<div class="box"><h3>🗞️ 연구 카드</h3><div class="hint">손패${mine?'':'(비공개)'}</div><div class="row">${mine?p.hand.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>':p.hand.length+'장'}</div><div class="hint">사용 중</div><div class="row">${p.inplay.map(i=>resImg(i,'72px')).join('')||'<span class="hint">없음</span>'}</div></div>`;
   return h;
 }
 function playersStrip(){
@@ -1200,11 +1243,11 @@ function playersHTML(){
   return G.players.map((p,i)=>`<div class="pl ${i===G.cur?'cur':''} ${i===viewIdx()?'me':''}" data-a="view" data-v="${i}"><i class="dot c-${p.color}"></i><b>${esc(p.name)}</b>${i===G.first?'<span class="tag">선</span>':''}
     <span class="sp" style="flex:1"></span><span class="chip">⭐${p.rep}</span><span class="chip">🏆<b>${p.vp}</b></span><span class="chip">☕${p.coffee}</span><span class="chip">💚${p.hsb}</span></div>`).join('');
 }
-const MODS=[['pets','🐾 펫'],['gramo','🎵 축음기'],['overlay','🗺️ 장소 덮개'],['rdv','🤝 랑데부 목표'],['mirror','🪞 거울 내담자'],['illusion','🌀 환상 꿈'],['fireworks','🎆 불꽃놀이'],['journalist','📰 기자'],['scholar','📚 학술 연구 카드']];
+const MODS=[['pets','🐾 펫'],['gramo','🎵 축음기'],['overlay','🗺️ 장소 덮개'],['rdv','🤝 랑데부 목표'],['bonus','🗒️ 장식용 수첩'],['mirror','🪞 거울 내담자'],['illusion','🌀 환상 꿈'],['fireworks','🎆 불꽃놀이'],['journalist','📰 기자'],['scholar','📚 학술 연구 카드']];
 const EXPS=[['nightmare','🌑 악몽 확장']];
 const MODBTN=p=>{const o=G.opts||{};return (o.nightmare&&p.madness>=8?`<button data-a="any" data-v="mt">🌑 중심도 통찰 이동(광기 8+)</button>`:'')+(o.pets?`<button data-a="any" data-v="pet">🐾 펫 효과 (Lv${p.pet})</button>`:'')+(o.gramo&&G.gramo!==p.id?`<button data-a="any" data-v="gr">🎵 축음기 (💚1)</button>`:'')+(o.rdv?`<button data-a="rdv">🤝 랑데부</button>`:'');};
 const SOON=[['bric','🧳 브릭아브락 타일'],['solo','🤖 솔로 (Id)']];
-const modsPick=()=>`<p class="hint" style="margin:4px 0">기본 게임 모듈 — 켜고 싶은 것만 눌러서 선택하세요 (여러 개 가능)</p><div class="row">${MODS.map(([k,t])=>`<button class="${(UI.opts||{})[k]?'pri':''}" data-a="opt" data-v="${k}">${t}</button>`).join('')}</div><p class="hint" style="margin:8px 0 4px">확장 — 선택해야 적용돼요</p><div class="row">${EXPS.map(([k,t])=>`<button class="${(UI.opts||{})[k]?'pri':''}" data-a="opt" data-v="${k}">${t}</button>`).join('')}</div><p class="hint" style="margin:8px 0 4px">준비 중 (선택 불가)</p><div class="row">${SOON.map(([k,t])=>`<button disabled title="아직 만들지 못했어요">${t}</button>`).join('')}</div><p class="hint">선택한 모듈은 새 게임을 시작할 때 적용돼요. 온라인은 방을 만들 때 고른 모듈로 고정돼요.</p>`;
+const modsPick=()=>`<p class="hint" style="margin:4px 0">기본 게임 모듈 — 켜고 싶은 것만 눌러서 선택하세요 (여러 개 가능)</p><div class="row">${MODS.map(([k,t])=>`<button class="${(UI.opts||{})[k]?'pri':''}" data-a="opt" data-v="${k}">${t}</button>`).join('')}</div>${(UI.opts||{}).overlay?`<p class="hint" style="margin:6px 0 4px">🗺️ 장소 덮개 배치 방식</p><div class="row">${[['dist','구역 색에 맞게'],['mix','색 3 + 회색 3 섞어서'],['gray','모두 회색']].map(([k,t])=>`<button class="${((UI.opts||{}).ovMode||'dist')===k?'pri':''}" data-a="ovmode" data-v="${k}">${t}</button>`).join('')}</div>`:''}<p class="hint" style="margin:8px 0 4px">확장 — 선택해야 적용돼요</p><div class="row">${EXPS.map(([k,t])=>`<button class="${(UI.opts||{})[k]?'pri':''}" data-a="opt" data-v="${k}">${t}</button>`).join('')}</div><p class="hint" style="margin:8px 0 4px">준비 중 (선택 불가)</p><div class="row">${SOON.map(([k,t])=>`<button disabled title="아직 만들지 못했어요">${t}</button>`).join('')}</div><p class="hint">선택한 모듈은 새 게임을 시작할 때 적용돼요. 온라인은 방을 만들 때 고른 모듈로 고정돼요.</p>`;
 const modNames=o=>MODS.concat(EXPS).filter(([k])=>(o||{})[k]).map(([k,t])=>t).join(' · ')||'없음';
 function modsBoxHTML(){
   const o=G.opts||{};if(!Object.values(o).some(Boolean))return '';
@@ -1216,10 +1259,19 @@ function modsBoxHTML(){
   if(o.illusion)h+=`<div class="hint">🌀 환상 꿈 덱 ${G.decks.ill.length}장 — 새 내담자를 들일 때 잠재몽 대신 고를 수 있어요</div>`;
   if(o.gramo)h+=`<div class="hint">🎵 축음기: ${G.gramo==null?'중앙(아직 아무도 안 가짐)':esc(G.players[G.gramo].name)} — 가진 사람은 제한 +1</div>`;
   if(o.pets)h+=`<div class="hint">🐾 펫: ${G.players.map(p=>`${esc(p.name)} Lv${p.pet}`).join(' · ')}<br>레벨(아래→위): ${BOARD.petName.join(' → ')}</div>`;
-  if(o.overlay)h+=`<div class="hint">🗺️ 장소 덮개<br>${BOARD.ring.map(l=>`${LI[l]}${LN[l]}: ${(G.ov&&G.ov[l]!=null)?BOARD.overlays[DISTRICT[l]][G.ov[l]].map(fxHTML).join(' / '):''}`).join('<br>')}</div>`;
-  if(o.rdv)h+=G.rdv.map(r=>`<div class="rdv"><b>${BOARD.rdvReq.find(x=>x.id===r.req).t}</b><br>▶ ${BOARD.rdvEff.find(x=>x.id===r.eff).t}<br>${r.pl.map(i=>`<i class="dot c-${G.players[i].color}"></i>`).join('')}</div>`).join('');
+  if(o.overlay)h+=`<div class="hint">🗺️ 장소 덮개<br>${BOARD.ring.map(l=>`${LI[l]}${LN[l]}: ${ovFx(l)?ovFx(l).map(fxHTML).join(' / ')+(ovOf(l).g?' (회색면)':''):''}`).join('<br>')}</div>`;
+  if(o.bonus)h+=`<div class="hint">🗒️ 장식용 수첩: 시작 때 하나씩 골라 시작 타일 오른쪽에 놓고, 노트 첫째·둘째 열을 모두 채우면 일회성 보상을 받아요</div>`;
+  if(o.rdv)h+=`<div class="hint">🤝 랑데부 목표 (카드에 마우스를 올리면 설명)</div>`+rdvHTML();
   return h+'</div>';
 }
+const RDVN={tag9:1,res5:2,idea3:3,maj3:4,bulb4:5,pc2:6},RDVE={loc3:1,res2:2,rep2:3,nb4:4,cof6:5,tbl:6};
+function rdvHTML(sel){ // sel: 보여줄 목표 번호(0~2) 또는 null=전체
+  if(!G||!G.rdv||!G.rdv.length)return '';
+  return '<div class="rdvl">'+G.rdv.map((r,i)=>{if(sel!=null&&sel!==i)return '';
+    const rq=BOARD.rdvReq.find(x=>x.id===r.req),ef=BOARD.rdvEff.find(x=>x.id===r.eff);
+    return `<div class="rdvc"><div class="rdvh">목표 ${i+1}</div><div class="rdvp"><div data-tip="<b>요건</b><br>${rq.t}"><img src="${IMG}rdvq_${RDVN[r.req]}.webp" alt="요건"></div><div data-tip="<b>효과</b><br>${ef.t}"><img src="${IMG}rdve_${RDVE[r.eff]}.webp" alt="효과"></div></div><div class="rdvd">${r.pl.map(j=>`<i class="dot c-${G.players[j].color}" title="${esc(G.players[j].name)}"></i>`).join('')||'<span class="hint">달성자 없음</span>'}</div></div>`;}).join('')+'</div>';
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rdvsel'){const v=e.target.value;UI.rdvSel=v===''?null:v==='all'?'all':+v;render();}});
 const ROUTINE_ANY=(p)=>[hasR(p,4)?`<button data-a="any" data-v="f">억제 → ☕ (플로게)</button>`:'',hasR(p,10)?`<button data-a="any" data-v="k">저심도 이동 (카프카)</button>`:''].join('');
 const hasLv=(p,l)=>'GFP'.split('').some(q=>p.dial[q][l]>0);
 function resChips(p){
@@ -1232,7 +1284,7 @@ function actionsHTML(){ // 상단 고정 행동바
     const pr=UI.prompt,c=pr.cfg||{};
     return `<div class="abar prompt" style="--pc:${PC[p.color]}"><div class="r">${resChips(p)}</div>
       <div class="r"><div class="abar-text"><b>${esc(p.name)}</b> ${pr.title}${c.body?`<div class="hint">${c.body}</div>`:''}</div></div>
-      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div></div>`;
+      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}${(o.tip||o.sub)?` data-tip="${tq(o.tip||o.sub)}"`:''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div></div>`;
   }
   const pick=pk?`<div class="r"><div class="pickmsg">📍 회의 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
   const head=`<div class="r"><span class="who"><i class="dot c-${p.color}"></i>${esc(p.name)}</span><span class="tag on">라운드 ${G.round}${G.end?' · 마지막':''}</span>${resChips(p)}</div>`;
@@ -1252,9 +1304,9 @@ function finalHTML(){
   const rs=G.players.map(p=>({p,s:finalScore(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.rep-a.p.rep);
   return `<div class="box"><h3>🏁 최종 점수</h3>`+rs.map((r,i)=>`<div class="box"><b>${i+1}위 ${esc(r.p.name)} — ${r.s.total}점</b>${r.s.lines.map(l=>`<div class="hint">${esc(l.n)}: <b>${l.v}</b> ${esc(l.note||'')}</div>`).join('')}</div>`).join('')+`</div>`;
 }
-function navHTML(){
+function navHTML(){ const lob=!G;
   const u=UI.user;
-  return `<div class="gnav"><a class="gbtn" href="index.html">🏠 메인 화면</a><select class="gbtn" aria-label="게임 바꾸기" onchange="if(this.value)location.href=this.value"><option value="sweetland.html">🍰 스위트랜드</option><option value="ostia.html">⚓ OSTIA</option><option value="unconscious.html" selected>🛋️ 무의식</option></select><span class="sp"></span>${u?`<b>${esc(UI.nick)}</b><span class="hint">@${esc((u.email||'').split('@')[0])}</span><button class="gbtn" data-a="logout">로그아웃</button>`:(UI.authChk?'<span class="hint">로그인 확인 중…</span>':'<button class="gbtn" data-a="gologin">🔑 로그인</button>')}</div>`;
+  return `<div class="gnav${lob?' lob':''}"><a class="gbtn" href="index.html">🏠 메인 화면</a><select class="gbtn" aria-label="게임 바꾸기" onchange="if(this.value)location.href=this.value"><option value="sweetland.html">🍰 스위트랜드</option><option value="ostia.html">⚓ OSTIA</option><option value="unconscious.html" selected>🛋️ 무의식</option></select><span class="sp"></span>${u?`<b>${esc(UI.nick)}</b><span class="hint">@${esc((u.email||'').split('@')[0])}</span><button class="gbtn" data-a="logout">로그아웃</button>`:(UI.authChk?'<span class="hint">로그인 확인 중…</span>':'<button class="gbtn" data-a="gologin">🔑 로그인</button>')}</div>`;
 }
 function render(){
   if(LOCAL&&G){try{localStorage.setItem('um_localv',String(UI.view));}catch(_){}}
@@ -1264,7 +1316,7 @@ function render(){
   ${actionsHTML().replace(/^(<div class="abar[^>]*>)/,'$1'+playersStrip())}
   <div class="grid"><div>
     <div class="box"><h3>🗣️ 회의 테이블 · 📓 노트 타일</h3>${mtHTML()}</div>
-    <div class="box"><h3>🏙️ 빈(Wien) 지도 · 평판 트랙</h3>${cityHTML()}</div>
+    <div class="box"><h3 style="display:flex;align-items:center;gap:8px">🏙️ 빈(Wien) 지도 · 평판 트랙${G.opts&&G.opts.rdv?`<select id="rdvsel" style="margin-left:auto;padding:3px 8px;font-size:12.5px"><option value="">🤝 랑데부 목표 보기…</option><option value="all"${UI.rdvSel==='all'?' selected':''}>전체 보기</option>${G.rdv.map((r,i)=>`<option value="${i}"${UI.rdvSel===i?' selected':''}>목표 ${i+1}</option>`).join('')}</select>`:''}</h3>${G.opts&&G.opts.rdv&&UI.rdvSel!=null&&UI.rdvSel!==''?rdvHTML(UI.rdvSel==='all'?null:UI.rdvSel):''}${cityHTML()}</div>
     <div class="box"><h3>🎯 장소 목표</h3>${goalsHTML()}</div>
       <div class="box"><h3>📘 논문</h3>${treatHTML()}</div>
   </div><div>
@@ -1313,7 +1365,7 @@ function showMods(){
 }
 function showHelp(){
   const T=[['G2',`통찰 토큰: ${insHTML('G2')}성장 ${insHTML('F2')}자유 ${insHTML('P2')}열정 / ${insHTML('A1')}저심도 ${insHTML('A2')}중심도 ${insHTML('A3')}고심도 (색 없는 모양은 아무색)`],['gen:A1','통찰 생성'],['e','끌어올리기 — 통찰을 한 단계 바깥 고리로'],['t','이동 — 같은 고리의 다른 색으로'],['s','억제 — 한 단계 안쪽으로 (저심도는 중앙으로)'],['coffee','커피'],['idea','기발한 아이디어'],['hsb','하트 모양 상자 (치료 1점)'],['res','연구 카드 획득'],['play','연구 카드 사용'],['pub','논문 발표'],['nb','노트 타일 획득'],['nbfx','내 타일 효과 1개 발동'],['prof','교수 이동'],['freud','프로이트 이동'],['locany','원하는 장소 효과'],['ink:1','잉크병 이동'],['rep','평판 +1'],['madness','광기 +1 (악몽 확장)']];
-  const mb=$('#mb');mb.classList.remove('big');mb.innerHTML=`<h3>📖 공식 참조표 (한글)</h3><div class="row" id="aidtabs">${[1,2,3,4].map(i=>`<button data-aid="${i}">${i}쪽</button>`).join('')}</div><div id="aidv" style="max-height:60vh;overflow:auto;margin:6px 0"><img src="um-img/aid_1.jpg" style="width:100%;max-width:700px"></div><h3>📖 아이콘 참조표 (한글)</h3><img src="um-img/refK.jpg" style="width:100%;max-width:620px">${NM()?'<h3>🌑 광기 단계별 효과</h3><img src="um-img/refM.jpg" style="width:100%;max-width:340px">':''}<h3>📖 아이콘 · 효과 참고</h3><div class="helpg">${T.map(([k,d])=>`<div class="hr"><span class="hk">${tk(k)}</span><span>${d}</span></div>`).join('')}</div>
+  const mb=$('#mb');mb.classList.remove('big');mb.innerHTML=`<div style="position:sticky;top:-16px;z-index:5;background:#2a2017;margin:-16px -16px 6px;padding:14px 16px 8px;border-bottom:1px solid var(--line);border-radius:16px 16px 0 0"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0">📖 공식 참조표 (한글)</h3><button data-c="1" style="margin-left:auto">✕ 닫기</button></div><div class="row" id="aidtabs" style="margin-top:6px">${[1,2,3,4].map(i=>`<button data-aid="${i}">${i}쪽</button>`).join('')}</div></div><div id="aidv" style="max-height:60vh;overflow:auto;margin:6px 0"><img src="um-img/aid_1.jpg" style="width:100%;max-width:700px"></div><h3>📖 아이콘 참조표 (한글)</h3><img src="um-img/refK.jpg" style="width:100%;max-width:620px">${NM()?'<h3>🌑 광기 단계별 효과</h3><img src="um-img/refM.jpg" style="width:100%;max-width:340px">':''}<h3>📖 아이콘 · 효과 참고</h3><div class="helpg">${T.map(([k,d])=>`<div class="hr"><span class="hk">${tk(k)}</span><span>${d}</span></div>`).join('')}</div>
   <h3 style="margin-top:12px">장소 · 구역 (시계방향)</h3><div class="row">${BOARD.ring.map(l=>`<span class="chip" style="border-color:${DCOL[DISTRICT[l]]}">${LI[l]} ${LN[l]} · ${DN[DISTRICT[l]]}</span>`).join('→')}</div>
   <div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>`;
   $('#modal').classList.add('on');mb.onclick=e=>{const ab=e.target.closest('[data-aid]');if(ab){$('#aidv').innerHTML='<img src="um-img/aid_'+ab.dataset.aid+'.jpg" style="width:100%;max-width:700px">';return;}if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
@@ -1348,8 +1400,9 @@ document.addEventListener('click',async e=>{
   if(a==='ltab'){UI.tab=v;render();return;}
   if(a==='gologin'){UI.tab='online';render();return;}
   if(a==='logout'){fb().then(f=>f.au.signOut(f.auth));return;}
+  if(a==='cured'){showCured(+v);return;}
+  if(a==='ovmode'){UI.opts=UI.opts||{};UI.opts.ovMode=v;render();return;}
   if(a==='opt'){UI.opts=UI.opts||{};UI.opts[v]=!UI.opts[v];render();return;}
-  if(a==='manual'){UI.manual=!UI.manual;render();return;}
   if(!G)return;
   const p=P(),vp=G.players[viewIdx()];
   if(a==='adj'){const t=LOCAL||vp.token===UI.uid?vp:null;if(!t)return;t[v[0]]=Math.max(0,t[v[0]]+v[1]);if(v[0]==='coffee')t.coffee=Math.min(6,t.coffee);if(v[0]==='hsb')t.hsb=Math.min(BOARD.hsbMax,t.hsb);commit();return;}
@@ -1381,7 +1434,7 @@ document.addEventListener('click',async e=>{
 /* ------------------------------ 저장 / 동기화 ------------------------------ */
 let lastJ='',ver=0,chain=Promise.resolve(),FB=null;
 function commit(){
-  if(!G)return;G.players.forEach(syncPC);
+  if(!G)return;G.players.forEach(p=>(p.cl||[]).forEach(sl=>{if(sl)trackScore(p,sl);}));G.players.forEach(syncPC);
   const j=JSON.stringify(G);
   if(LOCAL){try{localStorage.setItem('um_local',j);}catch(_){}}
   else if(CODE&&UI.uid&&j!==lastJ){lastJ=j;ver++;const d={state:j,ver,at:Date.now(),round:G.round,over:!!G.over},c=CODE;
