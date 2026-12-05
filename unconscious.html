@@ -21,7 +21,7 @@ h1,h2,h3{margin:0}
 .top .sp{flex:1}.tag{padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.35);font-size:12.5px}
 .tag.on{background:var(--gold);color:#222;font-weight:700}
 .plst{float:right;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:58%;margin-left:6px}.plc{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.28);font-size:12.5px;cursor:pointer}.plc.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.plc.me{background:rgba(227,196,106,.16)}.plc small{color:var(--mut)}.sub2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px;margin-bottom:6px}.sub2>.box,.sub2 .stk2>.box{margin-bottom:0}.stk2{display:flex;flex-direction:column;gap:6px;min-width:0}@media(max-width:900px){.sub2{grid-template-columns:minmax(0,1fr)}.plst{float:none;max-width:100%;justify-content:flex-start;margin:0 0 6px}}.grid>div{min-width:0}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)!important}}.grid{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(480px,1.3fr);gap:6px}
-@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.grid>div{display:contents}.grid .gbox{order:8}.grid .logbox{order:9}} /* 좁은 창(한 줄 배치): 장소 목표·논문은 기록 바로 위로 */
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;margin-bottom:6px}
 .box h3{font-size:15px;margin-bottom:6px;color:var(--gold)}.box h3.fh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}.box h3.fh::after{content:"▾";margin-left:auto;opacity:.7;transition:transform .15s}.box.folded h3.fh::after{transform:rotate(90deg)}.box.folded>.fb{display:none}.box.folded h3.fh{margin-bottom:0}
 .hint{color:var(--mut);font-size:12.5px}.tmp{font-size:10.5px;background:#7a2f2f;color:#fff;border-radius:6px;padding:0 5px;margin-left:4px}
@@ -1362,13 +1362,13 @@ function render(){
   <div class="grid"><div>
     <div class="box"><h3>🗣️ 회의 테이블 · 📓 노트 타일</h3>${mtHTML()}</div>
     <div class="box"><h3 style="display:flex;align-items:center;gap:8px">🏙️ 빈(Wien) 지도 · 평판 트랙${G.opts&&G.opts.rdv?`<button class="sm" style="margin-left:auto" data-a="rdvview">🤝 랑데부 목표 보기</button>`:''}</h3>${cityHTML()}</div>
-    <div class="box"><h3>🎯 장소 목표</h3>${goalsHTML()}</div>
-      <div class="box"><h3>📘 논문</h3>${treatHTML()}</div>
+    <div class="box gbox"><h3>🎯 장소 목표</h3>${goalsHTML()}</div>
+      <div class="box gbox"><h3>📘 논문</h3>${treatHTML()}</div>
   </div><div>
     <div class="box">${mh}</div>
     <div class="sub2"><div class="stk2">${MYP.dial}${MYP.res}</div><div class="stk2">${MYP.client}</div></div>
         <div class="box"><h3>🧑‍⚕️ 내담자 · 꿈 · 연구 전시 ${deckLineHTML()}</h3>${clientsDispHTML()}</div>
-    <div class="box"><h3>📜 기록</h3><div class="log">${G.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
+    <div class="box logbox"><h3>📜 기록</h3><div class="log">${G.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
   </div></div></div>`;
   initFold();conv(app);botKick();
 }
