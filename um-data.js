@@ -373,3 +373,6 @@ const SCHOLAR_RES=[
  {vol:'G',tags:['LIB'],gain:['play','play']},{vol:'G',tags:['THE'],gain:['play','play']},{vol:'G',tags:[],gain:['play','pub']},{vol:'G',tags:[],gain:['pub'],dbl:true},
  {vol:'P',tags:['UNI'],gain:['play','play']},{vol:'P',tags:['CAF'],gain:['play','play']},{vol:'P',tags:[],gain:['play','pub']},{vol:'P',tags:[],gain:['pub'],dbl:true},
 ];
+
+// AI 자기대결 학습 결과(가중치)
+const AIW_SAVED={"vp":15.3,"hsb":34.31,"coffee":25.92,"bright":4.77,"pc":15.64,"res":0.91,"rep":20.84,"prog":27.3,"rdy":10.35,"rdyAll":8.37,"d0":0.67,"d1":3.9,"d2":9.97,"tbl":4.62,"sup":0.26,"nb":7.94,"play":3.71,"hand":0.98,"mad":14.16};
