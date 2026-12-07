@@ -1522,6 +1522,7 @@ document.addEventListener('click',async e=>{
   if(a==='lg'){loginStart(v);return;}
   if(a==='local'){startLocal(+v);return;}
   if(a==='ai'){startAI(+v);return;}
+  if(a==='tutorial'){startUMTutorial();return;}
   if(a==='fillbot'){fillBots();return;}
   if(a==='create'){createRoom(+v);return;}
   if(a==='join'){joinRoom($('#jc').value.trim().toUpperCase());return;}
@@ -1758,7 +1759,7 @@ function startLocal(n){
   LOCAL=true;CODE=null;newGame(sh(rng(n).map(i=>({name:'플레이어 '+(i+1)}))),UI.opts||{});UI.view=-1;commit();
 }
 function restoreLocal(){try{const j=localStorage.getItem('um_local');if(!j)return;const g=JSON.parse(j);if(!g||!g.players||!g.players.length)return;G=g;LOCAL=true;CODE=null;const v=parseInt(localStorage.getItem('um_localv'),10);UI.view=isNaN(v)?-1:v;}catch(_){G=null;LOCAL=false;}}
-function leave(){try{localStorage.removeItem('um_local');localStorage.removeItem('um_localv');localStorage.removeItem('um_room');}catch(_){}UI.prompt=null;if(UI.un)UI.un.forEach(u=>{try{u();}catch(_){}});UI.un=[];G=null;CODE=null;LOCAL=false;UI.meta=null;UI.view=-1;location.hash='';render();}
+function leave(){if(window.Tut)Tut.stop(false);try{localStorage.removeItem('um_local');localStorage.removeItem('um_localv');localStorage.removeItem('um_room');}catch(_){}UI.prompt=null;if(UI.un)UI.un.forEach(u=>{try{u();}catch(_){}});UI.un=[];G=null;CODE=null;LOCAL=false;UI.meta=null;UI.view=-1;location.hash='';render();}
 
 /* ------------------------------ Firebase 로그인 / 방 ------------------------------ */
 const CFG={apiKey:'AIzaSyALdTRq9QPBgF0vfINe51HWScY8uohk_iw',authDomain:'sweet-1869f.firebaseapp.com',projectId:'sweet-1869f',storageBucket:'sweet-1869f.firebasestorage.app',messagingSenderId:'13752270383',appId:'1:13752270383:web:34d9c2e78e6b2f28b8d0da'};
@@ -1829,7 +1830,7 @@ function lobbyHTML(){
   }
   const tab=UI.tab==='online'?'online':'dev';
   const tabs=`<div class="ltabs"><button class="${tab==='dev'?'pri':''}" data-a="ltab" data-v="dev">이 기기에서 (AI·핫시트)</button><button class="${tab==='online'?'pri':''}" data-a="ltab" data-v="online">온라인</button></div>`;
-  const dev=`<h3>🤖 AI와 대전</h3><p class="hint">나 + AI 1~3명. 로그인 없이 바로 시작해요.</p><div class="row">${[1,2,3].map(n=>`<button class="pri" data-a="ai" data-v="${n}">AI ${n}명과 대전</button>`).join('')}</div>
+  const dev=`<h3>🤖 AI와 대전</h3><p class="hint">나 + AI 1~3명. 로그인 없이 바로 시작해요.</p><div class="row"><button class="pri" data-a="tutorial">📘 튜토리얼 (AI와 한 판 하며 배우기)</button></div><div class="row">${[1,2,3].map(n=>`<button class="pri" data-a="ai" data-v="${n}">AI ${n}명과 대전</button>`).join('')}</div>
    <h3 style="margin-top:14px">👥 핫시트 (한 화면에서 번갈아)</h3><p class="hint">여러 명이 한 기기를 돌려가며 해요.</p><div class="row">${[2,3,4].map(n=>`<button data-a="local" data-v="${n}">${n}인</button>`).join('')}</div>`;
   const online=UI.user?`<h3>🌐 온라인 대전</h3><p class="hint">친구와 방 코드로 각자 기기에서 같이 해요. 위에서 고른 모듈·확장이 방에 적용돼요.</p>
    <div class="row">${[2,3,4].map(n=>`<button class="pri" data-a="create" data-v="${n}">${n}인 방 만들기</button>`).join('')}</div>
@@ -1841,6 +1842,7 @@ function lobbyHTML(){
 }
 window.addEventListener('DOMContentLoaded',()=>{UI.authChk=true;restoreLocal();render();initAuth();(function(){const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);let timer=null; const show=(t,x,y)=>{tip.innerHTML=t.dataset.tip;conv(tip);tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(innerWidth-w-4,x+12))+'px';tip.style.top=(y+hh+20>innerHeight?Math.max(4,y-hh-12):y+16)+'px';}; const hide=()=>{clearTimeout(timer);tip.style.display='none';}; document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)show(t,e.clientX,e.clientY);else hide();}); document.addEventListener('mousemove',e=>{if(tip.style.display==='block'){const t=e.target.closest&&e.target.closest('[data-tip]');if(t)show(t,e.clientX,e.clientY);}}); document.addEventListener('mouseout',e=>{if(!e.relatedTarget)hide();}); document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return;const p=e.touches[0];timer=setTimeout(()=>show(t,p.clientX,p.clientY),300);},{passive:true}); let hold=null,sx=0,sy=0,tt=0;document.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;tt=Date.now();clearTimeout(hold);},{passive:true});document.addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.abs(p.clientX-sx)>12||Math.abs(p.clientY-sy)>12)hide();},{passive:true});document.addEventListener('touchend',()=>{clearTimeout(timer);clearTimeout(hold);if(tip.style.display==='block')hold=setTimeout(hide,2500);},{passive:true});document.addEventListener('touchstart',e=>{if(!e.target.closest('[data-tip]'))hide();},{passive:true});document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){const t=e.target.closest('[data-tip]');show(t,sx,sy);}}); document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))e.preventDefault();});})();});
 </script>
+<script src="tutorial.js"></script><script src="tut-unconscious.js"></script>
 </body>
 </html>
 

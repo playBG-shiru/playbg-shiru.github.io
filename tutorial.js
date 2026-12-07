@@ -18,7 +18,7 @@
   @keyframes tutp{50%{box-shadow:0 0 0 8px rgba(255,138,0,.12),0 0 26px rgba(255,138,0,.9)}}
   #tut-mini{position:fixed;z-index:99990;left:12px;bottom:12px;background:#e0a040;color:#fff;border:0;border-radius:20px;padding:6px 12px;font:600 13px system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}`;
   let T=null,timer=null,card=null,hl=null,mini=null,showing=null,hlTarget=null;
-  const $=s=>{try{return document.querySelector(s)}catch(e){return null}};
+  const $=s=>{try{return typeof s==='function'?s():document.querySelector(s)}catch(e){return null}};
   function visible(el){if(!el)return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4;}
   function ensureDom(){
     if(!document.getElementById('tut-css')){const s=document.createElement('style');s.id='tut-css';s.textContent=css;document.head.appendChild(s);}
