@@ -5786,6 +5786,7 @@ function renderSetup(){
       ${SETUP.patchMode ? `<small class="muted advopt sub">밸런스 패치 ${BAL_PATCHES.length}건이 모두 적용됩니다 · 내용은 '밸런스 패치 내역 보기'에서 확인</small>` : ''}
       ${online ? (NET.db ? `${NET.canWrite === false ? '<p class="warnbox">보기 전용 권한이라 방을 만들 수 없습니다. 방을 만든 사람이 이 계정을 "편집 가능" 권한으로 초대해야 합니다.</p>' : ''}<button class="btn primary wide" data-a="ocreate" ${NET.canWrite === false ? 'disabled' : ''}>온라인 게임 만들기</button>` : '') : `<button class="btn primary wide" data-a="start">게임 시작</button>`}
     </div>
+    <button class="btn primary wide" data-a="tutorial">📘 튜토리얼 (AI와 한 판 하며 배우기)</button>
     <button class="btn ghost wide" data-a="gallery">시민 카드 도감 보기</button>
     <button class="btn ghost wide" data-a="patchnotes">밸런스 패치 내역 보기</button>
   </div>`;
@@ -6779,6 +6780,7 @@ document.addEventListener('click', e => {
     case 'mode': collectNames(); SETUP.mode = v; renderSetup(); break;
     case 'setMapMode': collectNames(); SETUP.mapMode = v; renderSetup(); break;
     case 'gallery': renderGallery(); break;
+    case 'tutorial': startSweetTutorial(); break;
     case 'patchnotes': renderPatchNotes(); break;
     case 'gback': renderSetup(); break;
     case 'setPick': collectNames(); SETUP.pick = v; renderSetup(); break;
@@ -6889,7 +6891,7 @@ document.addEventListener('click', e => {
     case 'recscore': RECSC = RECSC === v ? null : v; drawRecords(); break;
     case 'recopen': RECOPEN = RECOPEN === v ? null : v; drawRecords(); break;
     case 'recdel': askConfirm('이 기록을 삭제할까요?\n되돌릴 수 없습니다.', '삭제', () => { const u = cloudUser(); if (!u || !NET.db) return; NET.db.doc(userPath(u, 'records/' + v)).delete().then(() => { RECS = RECS.filter(r => r.id !== v); if (RECVIEW) drawRecords(); }).catch(err => { console.error(err); toast(netErrMsg(err, '삭제하지 못했습니다')); }); }); break;
-    case 'tolobby': save(); EPOCH++; DRIVING = false; G = null; UI.prompt = null; UI.busy = false; renderSetup(); break;
+    case 'tolobby': if (window.Tut) Tut.stop(false); save(); EPOCH++; DRIVING = false; G = null; UI.prompt = null; UI.busy = false; renderSetup(); break;
     case 'vibtoggle': NOTIFY.vib = !NOTIFY.vib; try { localStorage.setItem('sweetland-vibrate', NOTIFY.vib ? 'on' : 'off'); } catch(e){} if (NOTIFY.vib) buzz(); toast(NOTIFY.vib ? '진동 알림을 켰습니다' : '진동 알림을 꺼습니다'); render(); break;
     case 'notifytoggle': NOTIFY.on = !NOTIFY.on; try { localStorage.setItem('sweetland-notify', NOTIFY.on ? 'on' : 'off'); } catch(e){} if (!NOTIFY.on) stopTitleFlash(); toast(NOTIFY.on ? '내 차례 알림을 켰습니다' : '내 차례 알림을 꺼습니다'); render(); break;
     case 'savelog': saveLogFile(); break;
@@ -7027,4 +7029,5 @@ render();
 netInit();
 </script>
 
+<script src="tutorial.js"></script><script src="tut-sweetland.js"></script>
 </body></html>
