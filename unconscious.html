@@ -651,14 +651,17 @@ async function stateIdeas(p){
   if(p.ideaSup<1&&p.bright<1)throw Object.assign(new Error('사용할 아이디어가 없어요'),{});
   if(!free.length)throw Object.assign(new Error('빈 아이디어 자리가 없어요 — 아이디어 회수를 하세요'),{});
   const v=await pickVertex(free);const [vx,vy]=v.split(',').map(Number);
-  const maxN=Math.min(2+gm(p),p.ideaSup+p.bright);let n=1,b=0;
-  const combos=[];for(let nn=1;nn<=maxN;nn++)for(let bb=0;bb<=Math.min(nn,p.bright);bb++)if(nn-bb<=p.ideaSup)combos.push({nn,bb});
-  if(combos.length>1){const ci=await ask('아이디어를 어떻게 놓을까요?',combos.map((c,i)=>({k:i,t:`${c.nn-c.bb}개`+(c.bb?` + 기발한 ${c.bb}개`:'')+(c.nn>1?` (같은 행동을 ${c.nn}번)`:'')})));n=combos[ci].nn;b=combos[ci].bb;}
-  else{n=combos[0].nn;b=combos[0].bb;}
   const used=own.flatMap(x=>x.act2!=null?[x.act,x.act2]:[x.act]);
   const acts=adjActs(vx,vy).filter(a=>!used.includes(a));
   if(!acts.length)throw Object.assign(new Error('가리킬 수 있는 행동칸이 없어요'),{});
   const a=acts.length===1?acts[0]:await ask('말풍선 꼬리가 가리킬 행동',acts.map(a=>({k:a,t:BOARD.actions[a].name})));
+  // 행동칸을 고른 뒤: 일반 아이디어 몇 개 → 기발한 아이디어 몇 개 순서로 묻는다 (합계 1~최대, 기발한 아이디어만도 가능)
+  const maxN=Math.min(2+gm(p),p.ideaSup+p.bright);
+  const nOpts=[];for(let k=0;k<=Math.min(maxN,p.ideaSup);k++)if(k>=1||p.bright>=1)nOpts.push(k);
+  const nn0=nOpts.length>1?await ask('일반 아이디어 배치 수 (공급 '+p.ideaSup+'개)',nOpts.map(k=>({k,t:`일반 ${k}개`}))):nOpts[0];
+  const bLo=nn0===0?1:0,bHi=Math.min(maxN-nn0,p.bright),bOpts=[];for(let k=bLo;k<=bHi;k++)bOpts.push(k);
+  const bb0=bOpts.length>1?await ask('기발한 아이디어 배치 수 (보유 '+p.bright+'개)',bOpts.map(k=>({k,t:`기발한 ${k}개`}))):bOpts[0];
+  const b=bb0,n=nn0+bb0;
   p.ideaSup-=n-b;p.bright-=b;
   let a2=null;if(n===2&&p.madness>=5){const rest=acts.filter(x=>x!==a);if(rest.length){const k2=await ask('🌑 광기 5+: 두 번째 아이디어를 다른 행동칸에?',rest.map(x=>({k:x,t:BOARD.actions[x].name})),{skip:'같은 행동칸'});if(k2!=null)a2=k2;}}
   G.table.push({vx,vy,o:p.id,act:a,act2:a2,n,b});
