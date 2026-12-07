@@ -1409,7 +1409,7 @@ function actionsHTML(){ // 상단 고정 행동바
     const pr=UI.prompt,c=pr.cfg||{};
     return `<div class="abar prompt" style="--pc:${PC[p.color]}"><div class="r">${resChips(p)}</div>
       <div class="r"><div class="abar-text"><b>${esc(p.name)}</b> ${pr.title}${c.body?`<div class="hint">${c.body}</div>`:''}</div></div>
-      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}${(o.tip||o.sub)?` data-tip="${tq(o.tip||o.sub)}"`:''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel||UI.locked?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div></div>`;
+      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}${(o.tip||o.sub)?` data-tip="${tq(o.tip||o.sub)}"`:''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel||UI.locked?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div>${(()=>{if(UI.inFree||!canAct()||G.phase==='draftC'||G.phase==='draftT')return'';const B=(v,t,ok)=>`<button data-a="any" data-v="${v}" ${ok===false?'disabled':''}>${t}</button>`;return `<div class="r"><button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button></div>${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${ROUTINE_ANY(p)+MODBTN(p)}</span></div>`:''}`;})()}</div>`;
   }
   const pick=pk?`<div class="r"><div class="pickmsg">📍 회의 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
   const vw=G.players[viewIdx()]||p;
@@ -1509,7 +1509,7 @@ document.addEventListener('click',async e=>{
   if(a==='help'){showHelp();return;}      // 보기만 하는 창은 행동 중에도 열려야 함
   if(a==='modhelp'){showMods();return;}
   if(a==='rdvview'){const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🤝 랑데부 목표</h3><div class="hint">카드에 마우스를 올리면 설명이 나와요 (왼쪽 요건 · 오른쪽 효과)</div>'+rdvHTML()+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';$('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};return;}
-  if(UI.busy&&a!=='vtx'&&a!=='vcancel')return;
+  if(UI.busy&&a!=='vtx'&&a!=='vcancel'&&!(a==='any'&&UI.prompt&&!UI.inFree))return;
   if(a==='any'||a==='end')UI.freeOpen=false;
   if(a==='end'||a==='draft')UI.undoStack=[]; // 턴을 끝내면(내담자·잠재몽을 뽑으면) 되돌리기 끝
   if(a==='undofree'){const st=UI.undoStack||[],u=st[st.length-1];if(u&&u.cur===G.cur&&u.id===G.id){st.pop();deepRestore(G,JSON.parse(u.snap));toast(`${u.label} — 되돌렸어요`);commit();}return;}
@@ -1549,7 +1549,7 @@ document.addEventListener('click',async e=>{
   if(a==='treat')undoable('내담자 치료',async()=>{await treatClients(p);p.acted=true;});
   if(a==='end')flow(()=>endTurn(p));
   if(a==='rdv')undoable('랑데부',()=>rendezvous(p));
-  if(a==='any'){undoable('자유행동',async()=>{
+  if(a==='any'){const doFree=async()=>{
     if(v==='e'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'e');}
     if(v==='t'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'t');}
     if(v==='b'){if(p.coffee<3)throw new Error('커피 3 필요');p.coffee-=3;p.bright++;}
@@ -1561,8 +1561,13 @@ document.addEventListener('click',async e=>{
     if(v==='gr'){if(NM()){const zs='GFP'.split('').filter(q=>crackTot(p,q)>0);if(!zs.length)throw new Error('광기 통찰 1개가 필요해요');const q=zs.length===1?zs[0]:await ask('축음기: 광기 통찰을 쓸 구역',zs.map(q=>({k:q,t:`${QI[q]} ${QN[q]} 구역 광기 통찰 ×${crackTot(p,q)}`})));await takeMad(p,q);}else{if(p.hsb<1)throw new Error('하트 모양 상자 1개가 필요해요');p.hsb--;}G.gramo=p.id;log('🎵 '+p.name+' 축음기 획득');}
     if(v==='h'){const need=[2,1,0];for(const l of need){const c=await askCell(p,`${LVN[l]} 통찰 1개 사용`,(q,ll)=>ll===l);p.dial[c.q][c.l]--;p.res++;}addHSB(p);}
     if(v==='c'){throw new Error('커피 3 → 기발한 아이디어는 「☕3 → 💡」 버튼');}
-  });}
+  };if(UI.busy&&UI.prompt)freeNested(doFree);else undoable('자유행동',doFree);}
 });
+async function freeNested(fn){ // 다른 선택 도중에 자유행동 — 진행 중인 선택을 잠시 치워 두고 실행한 뒤 되돌려 놓음
+  const pr=UI.prompt,rec=UI.rec,snap=JSON.stringify(G);UI.prompt=null;UI.rec=null;UI.inFree=true;render();
+  try{await fn();commit();}catch(e){deepRestore(G,JSON.parse(snap));toast(e===CANCEL?'취소했어요':'오류: '+e.message);}
+  UI.inFree=false;UI.rec=rec;UI.prompt=pr;render();
+}
 function undoable(label,fn){ // 행동 하나를 실행하고, 끝나면 "되돌리기"로 그 행동 직전 상태로 돌아갈 수 있게 기록 (잠재몽을 뽑으면 기록을 지움)
   const pre=JSON.stringify(G),cur0=G.cur,id0=G.id;
   return flow(fn).then(ok=>{
