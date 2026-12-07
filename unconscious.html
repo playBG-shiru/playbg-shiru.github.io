@@ -331,7 +331,7 @@ async function pay(p,s){
   const kk=cand.length===1?cand[0].k:await ask(`사용할 통찰: ${q==='A'?'아무색':QI[q]+QN[q]} ${LVN[lv]} 이상`,cand);
   if(kk[1]==='3')await takeMad(p,kk[0]);else{const kd=defKind(p,kk[0],+kk[1]);takeKind(p,kk[0],+kk[1],kd);p.res++;if(kd==='bk')p.blkR=(p.blkR||0)+1;} // 같은 칸에서는 투명 통찰을 먼저 내림
 }
-function suppressAt(p,q,l,kind){syncPC(p);kind=kind||defKind(p,q,l);takeKind(p,q,l,kind);if(l>0)putKind(p,q,l-1,kind);else{p.res++;if(kind==='bk')p.blkR=(p.blkR||0)+1;}}
+function suppressAt(p,q,l,kind){syncPC(p);kind=kind||defKind(p,q,l);if(!takeKind(p,q,l,kind))return;if(l>0)putKind(p,q,l-1,kind);else{p.res++;if(kind==='bk')p.blkR=(p.blkR||0)+1;}}
 
 /* ------------------------------ 효과 실행기 ------------------------------ */
 const costHTML=f=>fxHTML(f);
@@ -371,15 +371,15 @@ async function gain(p,t){
     case'idea':p.bright++;break;
     case'hsb':addHSB(p);break;
     case'e':{if(hasR(p,5)){const alt=await ask('끌어올리기',[{k:'e',t:'끌어올리기 1회'},{k:'g',t:'대신 아무색 저심도 통찰 2개 생성 (포사너)'}]);if(alt==='g'){await gain(p,'gen:A1');await gain(p,'gen:A1');break;}}const nm=NM();if(!cells(p,(q,l)=>l<2||(nm&&crackFree(p,q,0))).length){toast('끌어올릴 통찰이 없어 건너뛰었어요');break;}const c=await askCell(p,'끌어올릴 통찰',(q,l)=>l<2||(nm&&crackFree(p,q,0)));const kind=await pickKind(p,c.q,c.l);
-      if(nm){const ci={0:2,1:1,2:0}[c.l];let tc=false;if(c.l===2)tc=true;else if(crackFree(p,c.q,ci)){tc=(await ask('어디로 끌어올릴까요?',[{k:0,t:'한 단계 바깥 고리'},{k:1,t:`${CRACKN[ci]} 균열로 (광기 +${CRACKMAD[ci]})`}]))===1;}
-        if(tc){takeKind(p,c.q,c.l,kind);putCrack(p,c.q,ci,kind);p.madness+=CRACKMAD[ci];break;}}
-      takeKind(p,c.q,c.l,kind);putKind(p,c.q,c.l+1,kind);break;}
+      if(nm){const ci={0:2,1:1,2:0}[c.l];let tc=false;if(c.l===2)tc=true;else if(crackFree(p,c.q,ci)){tc=(await ask('어디로 끌어올릴까요?',[{k:0,t:'한 단계 바깥 고리'},{k:1,t:`${CRACKN[ci]} 균열로 (광기 +${kind==='bk'?0:CRACKMAD[ci]})`}]))===1;}
+        if(tc){takeKind(p,c.q,c.l,kind);putCrack(p,c.q,ci,kind);if(kind!=='bk')p.madness+=CRACKMAD[ci];break;}}
+      if(!takeKind(p,c.q,c.l,kind))break;putKind(p,c.q,c.l+1,kind);break;}
     case't':{if(!cells(p).length){toast('이동할 통찰이 없어 건너뛰었어요');break;}const c=await askCell(p,'이동할 통찰(다른 색으로, 같은 고리)');const kind=await pickKind(p,c.q,c.l);
       if(NM()&&c.l>=1){const o=[];
-        if(c.l===1&&crackFree(p,c.q,2))o.push({k:'c2',t:`같은 구역: ${QN[c.q]} 대형 균열 (광기 +2)`});
-        if(c.l===2){if(crackFree(p,c.q,0))o.push({k:'c0',t:`같은 구역: ${QN[c.q]} 소형 균열 (광기 +0)`});if(crackFree(p,c.q,1))o.push({k:'c1',t:`같은 구역: ${QN[c.q]} 중형 균열 (광기 +1)`});}
-        if(crackFree(p,prevSec(c.q),2))o.push({k:'p',t:`반시계방향: ${QN[prevSec(c.q)]} 대형 균열 (성질도 바뀜, 광기 +2)`});
-        if(o.length){const k=await ask('이동 — 균열로',o);takeKind(p,c.q,c.l,kind);if(k==='p'){putCrack(p,prevSec(c.q),2,kind);p.madness+=2;}else{const i=+k[1];putCrack(p,c.q,i,kind);p.madness+=CRACKMAD[i];}break;}}const qs='GFP'.replace(c.q,'');const nq=await ask('어느 색으로?',qs.split('').map(q=>({k:q,t:`${QI[q]} ${QN[q]}`})));takeKind(p,c.q,c.l,kind);putKind(p,nq,c.l,kind);break;}
+        if(c.l===1&&crackFree(p,c.q,2))o.push({k:'c2',t:`같은 구역: ${QN[c.q]} 대형 균열 (광기 +${kind==='bk'?0:2})`});
+        if(c.l===2){if(crackFree(p,c.q,0))o.push({k:'c0',t:`같은 구역: ${QN[c.q]} 소형 균열 (광기 +0)`});if(crackFree(p,c.q,1))o.push({k:'c1',t:`같은 구역: ${QN[c.q]} 중형 균열 (광기 +${kind==='bk'?0:1})`});}
+        if(crackFree(p,prevSec(c.q),2))o.push({k:'p',t:`반시계방향: ${QN[prevSec(c.q)]} 대형 균열 (성질도 바뀜, 광기 +${kind==='bk'?0:2})`});
+        if(o.length){const k=await ask('이동 — 균열로',o);takeKind(p,c.q,c.l,kind);if(k==='p'){putCrack(p,prevSec(c.q),2,kind);if(kind!=='bk')p.madness+=2;}else{const i=+k[1];putCrack(p,c.q,i,kind);if(kind!=='bk')p.madness+=CRACKMAD[i];}break;}}const qs='GFP'.replace(c.q,'');const nq=await ask('어느 색으로?',qs.split('').map(q=>({k:q,t:`${QI[q]} ${QN[q]}`})));if(!takeKind(p,c.q,c.l,kind))break;putKind(p,nq,c.l,kind);break;}
     case's':{if(!cells(p).length){toast('억제할 통찰이 없어 건너뛰었어요');break;}const c=await askCell(p,'억제할 통찰(한 단계 안쪽으로)');suppressAt(p,c.q,c.l,await pickKind(p,c.q,c.l));break;}
     case'res':await gainResearch(p);break;
     case'play':await playResearch(p,1);break;
@@ -922,11 +922,11 @@ const crackFree=(p,q,i)=>p.crack[q][i]<CRACKCAP[i];
 async function crackMove(p,c,kind){ // 중심도·고심도 통찰 이동: 인접한 균열로 (균열이 모두 가득 차면 false → 색 구역 이동)
   const o=[];
   if(c.l===1&&crackFree(p,c.q,2))o.push({k:'c2',t:`시계방향: ${QN[c.q]} 구역 대형 균열 (광기 +2)`});
-  if(c.l===2){if(crackFree(p,c.q,0))o.push({k:'c0',t:`시계방향: ${QN[c.q]} 구역 소형 균열 (광기 +0)`});if(crackFree(p,c.q,1))o.push({k:'c1',t:`시계방향: ${QN[c.q]} 구역 중형 균열 (광기 +1)`});}
+  if(c.l===2){if(crackFree(p,c.q,0))o.push({k:'c0',t:`시계방향: ${QN[c.q]} 구역 소형 균열 (광기 +0)`});if(crackFree(p,c.q,1))o.push({k:'c1',t:`시계방향: ${QN[c.q]} 구역 중형 균열 (광기 +${kind==='bk'?0:1})`});}
   if(crackFree(p,prevSec(c.q),2))o.push({k:'p',t:`반시계방향: ${QN[prevSec(c.q)]} 구역 대형 균열 (성향이 바뀜, 광기 +2)`});
   if(!o.length)return false;
   const k=await ask('이동 — 인접한 균열로',o);takeKind(p,c.q,c.l,kind);
-  if(k==='p'){putCrack(p,prevSec(c.q),2,kind);p.madness+=CRACKMAD[2];}else{const i=+k[1];putCrack(p,c.q,i,kind);p.madness+=CRACKMAD[i];}
+  if(k==='p'){putCrack(p,prevSec(c.q),2,kind);if(kind!=='bk')p.madness+=CRACKMAD[2];}else{const i=+k[1];putCrack(p,c.q,i,kind);if(kind!=='bk')p.madness+=CRACKMAD[i];}
   return true;
 }
 async function takeMad(p,q){ // 균열의 광기 통찰을 써서 중앙으로 돌려보냄 — 어느 균열의 어떤 말을 쓸지 고른다
@@ -947,7 +947,7 @@ async function putMad(p,q,o){
   if(!opts.length)throw Object.assign(new Error('빈 균열이 없어요'),{});
   const i=opts.length===1?opts[0].k:await ask('균열 선택',opts);
   if(o.fromReserve!==false){if(p.res>0){p.res--;if(kind==='bk')p.blkR--;}else{await drawFromReserve(p);}}
-  putCrack(p,q,i,kind);if(!fr)p.madness+=CRACKMAD[i];
+  putCrack(p,q,i,kind);if(!fr&&kind!=='bk')p.madness+=CRACKMAD[i];
 }
 function madnessCheck(){
   const low=Math.min(...G.players.map(p=>p.madness));log(`🌀 광기 확인 — 가장 낮은 광기 ${low}`);
@@ -1306,7 +1306,7 @@ const pcRes=p=>Math.max(0,Math.min((p.pcOwned||0)-sum3(p.pc)-sum3(p.ckp),p.res-(
 function kindsAt(p,q,l){syncPC(p);const pc=p.pc[q][l],bk=p.bk[q][l],c=p.dial[q][l]-pc-bk,o=[];if(c>0)o.push({k:'c',t:`⚪ 투명 통찰 ×${c}`});if(pc>0)o.push({k:'pc',t:`🟢 개인색 통찰 ×${pc}`});if(bk>0)o.push({k:'bk',t:`⚫ 검정 통찰 ×${bk}`});return o;}
 const defKind=(p,q,l)=>{const o=kindsAt(p,q,l);return o.length?o[0].k:'c';};
 async function pickKind(p,q,l){const o=kindsAt(p,q,l);if(o.length<=1)return o.length?o[0].k:'c';return ask('어떤 통찰 말을 옮길까요?',o);}
-function takeKind(p,q,l,kind){p.dial[q][l]--;if(kind==='pc')p.pc[q][l]--;else if(kind==='bk')p.bk[q][l]--;}
+function takeKind(p,q,l,kind){if(!(p.dial[q][l]>0)){console.warn('빈 칸에서 통찰을 빼려 함',q,l);return false;}p.dial[q][l]--;if(kind==='pc'&&p.pc[q][l]>0)p.pc[q][l]--;else if(kind==='bk'&&p.bk[q][l]>0)p.bk[q][l]--;return true;}
 function putKind(p,q,l,kind){p.dial[q][l]++;if(kind==='pc')p.pc[q][l]++;else if(kind==='bk')p.bk[q][l]++;}
 function putCrack(p,q,i,kind){p.crack[q][i]++;if(kind==='c')p.ckc[q][i]++;else if(kind==='pc')p.ckp[q][i]++;}
 function crackPieces(p,q,i){const n=p.crack[q][i];if(n<=0)return '';const cp=Math.min((p.ckp&&p.ckp[q][i])||0,n),cc=Math.min((p.ckc&&p.ckc[q][i])||0,n-cp),b=n-cp-cc,sz=n<=2?46:n<=4?40:33,src=`um-img/ins_${p.color}.png`;

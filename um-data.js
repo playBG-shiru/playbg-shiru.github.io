@@ -127,8 +127,8 @@ function researchDeck(){
   const out=[];
   for(const q of ['G','F','P']){
     const A=RESEARCH_TEMPLATE[q].A, B=RESEARCH_TEMPLATE[q].B;
-    // 초록 시트 순서 기준(보라·빨강도 동일 구성)
-    const set=[
+    // 그림(스프라이트) 순서가 색마다 다름: 초록=원래 순서, 보라·빨강=아래 순서 (사진과 대조)
+    const set = q==='G' ? [
       {tags:[],gain:['coffee','coffee','coffee']},
       {tags:[A],gain:['gen:'+q+'1','gen:'+q+'1']},
       {tags:[B],gain:['gen:'+q+'1','gen:'+q+'1']},
@@ -141,6 +141,19 @@ function researchDeck(){
       {tags:[],gain:['gen:'+q+'3']},
       {tags:[],gain:['hsb']},
       {tags:[],gain:['nb']},
+    ] : [
+      {tags:[],gain:['coffee','coffee','coffee']},
+      {tags:[A,B],gain:[]},
+      {tags:[],gain:['e','e','e']},
+      {tags:[],gain:['gen:'+q+'3']},
+      {tags:[],gain:['hsb']},
+      {tags:[],gain:['nb']},
+      {tags:[A],gain:['gen:'+q+'1','gen:'+q+'1']},
+      {tags:[B],gain:['gen:'+q+'1','gen:'+q+'1']},
+      {tags:[A],gain:['gen:'+q+'2']},
+      {tags:[B],gain:['gen:'+q+'2']},
+      {tags:[B,B],gain:['gen:'+q+'1']},
+      {tags:[A,A],gain:['gen:'+q+'1']},
     ];
     set.forEach(c=>out.push({vol:q,...c}));
   }
