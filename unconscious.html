@@ -648,11 +648,11 @@ function pickVertex(list){if(UI.bot)return Promise.resolve(botPick('아이디어
 async function stateIdeas(p){
   const own=G.table.filter(x=>x.o===p.id);
   const free=[];for(let vx=0;vx<4;vx++)for(let vy=0;vy<4;vy++)if(!blocked(vx,vy)&&!G.table.some(x=>x.vx===vx&&x.vy===vy))free.push(vx+','+vy);
-  if(p.ideaSup<1)throw Object.assign(new Error('사용할 아이디어가 없어요'),{});
+  if(p.ideaSup<1&&p.bright<1)throw Object.assign(new Error('사용할 아이디어가 없어요'),{});
   if(!free.length)throw Object.assign(new Error('빈 아이디어 자리가 없어요 — 아이디어 회수를 하세요'),{});
   const v=await pickVertex(free);const [vx,vy]=v.split(',').map(Number);
   const maxN=Math.min(2+gm(p),p.ideaSup+p.bright);let n=1,b=0;
-  const combos=[];for(let nn=1;nn<=maxN;nn++)for(let bb=0;bb<=Math.min(nn-1,p.bright);bb++)if(nn-bb<=p.ideaSup)combos.push({nn,bb});
+  const combos=[];for(let nn=1;nn<=maxN;nn++)for(let bb=0;bb<=Math.min(nn,p.bright);bb++)if(nn-bb<=p.ideaSup)combos.push({nn,bb});
   if(combos.length>1){const ci=await ask('아이디어를 어떻게 놓을까요?',combos.map((c,i)=>({k:i,t:`${c.nn-c.bb}개`+(c.bb?` + 기발한 ${c.bb}개`:'')+(c.nn>1?` (같은 행동을 ${c.nn}번)`:'')})));n=combos[ci].nn;b=combos[ci].bb;}
   else{n=combos[0].nn;b=combos[0].bb;}
   const used=own.flatMap(x=>x.act2!=null?[x.act,x.act2]:[x.act]);
@@ -703,9 +703,15 @@ async function claimLocBonus(p,l){
   const slot=await ask('빈 장소 보너스 칸'+(G.ov?' (장소 덮개)':''),G.locB[l].map((x,j)=>({k:j,t:`${j+1}번 칸: ${fxHTML(FX[j])}`,dis:x!=null})));
   G.locB[l][slot]=p.id;useToken(p,DISTRICT[l]);await runFx(p,FX[slot]);
 }
+function canPlaceIdea(p){ // 지금 아이디어를 새로 놓을 수 있나 (공급/기발한 아이디어가 있고, 비어 있는 자리에 아직 안 쓴 행동칸이 닿는가)
+  if(p.ideaSup<1&&p.bright<1)return false;
+  const used=G.table.filter(x=>x.o===p.id).flatMap(x=>x.act2!=null?[x.act,x.act2]:[x.act]);
+  for(let vx=0;vx<4;vx++)for(let vy=0;vy<4;vy++){if(blocked(vx,vy)||G.table.some(x=>x.vx===vx&&x.vy===vy))continue;if(adjActs(vx,vy).some(a=>!used.includes(a)))return true;}
+  return false;
+}
 async function recall(p){
   const spots=new Set(G.table.filter(x=>x.o===p.id).map(x=>x.vx+','+x.vy));
-  if(!spots.size&&p.ideaSup>0)throw Object.assign(new Error('테이블에 아이디어가 없어요'),{});
+  if(!spots.size&&canPlaceIdea(p))throw Object.assign(new Error('테이블에 아이디어가 없어요'),{}); // 룰북 19쪽: 테이블에 아이디어가 없어도 새로 놓을 수 있는 적절한 칸이 없을 때만 회수 가능
   if(spots.size)addCoffee(p,spots.size);
   G.table.filter(x=>x.o===p.id).forEach(x=>{p.ideaSup+=x.n-x.b;});G.table=G.table.filter(x=>x.o!==p.id);
   if(hasR(p,0)){p.bright+=2;log('에곤 실레: 기발한 아이디어 +2');}
@@ -733,7 +739,7 @@ async function recall(p){
   }
 }
 function useToken(p,d){const D=G.dist[d];D.tok--;if(D.tok===7&&D.repTop){D.repTop=false;gainRep(p,'구역 토큰');}}
-const tagsInDistrict=(p,d)=>BOARD.ring.filter(l=>DISTRICT[l]===d).reduce((s,l)=>s+tagCount(p,l),0);
+const tagsInDistrict=(p,d)=>BOARD.ring.filter(l=>DISTRICT[l]===d).reduce((s,l)=>s+((G.opts&&G.opts.journalist&&G.jr&&DISTRICT[G.jr]===d)?jTags(p,l):tagCount(p,l)),0); // 기자가 있는 구역 보너스는 발표된 모든 논문(남의 것 포함)의 그 구역 태그를 셈 (룰북 24쪽)
 
 /* ------------------------------ 내담자 / 꿈 ------------------------------ */
 const griefVeil=g=>g&&g.gi!=null?`<span class="oimg" style="width:90px"><img src="um-img/veil_${g.gi}.png" style="width:90px;height:62px;object-fit:cover;object-position:top;display:block" alt="상심의 막"></span>`:''; // 내담자 고를 때 보여 줄 상심의 막 그림
@@ -787,7 +793,7 @@ async function treat(p,ci){
   if(d.ill){await illusionPay(p,d.ill);s.dr.pop();log(`🌀 ${p.name} 환상 꿈 치료`);commit();await therapy(p,ci,s.pos);await triggerRep(p);return;}
   if(d.nm){const nd=d.nm;if(!dreamOk(p,d))throw Object.assign(new Error('광기 통찰·통찰·커피가 모자라요'),{});
     await pay(p,'M');for(const c of nd.need)await pay(p,c);if(nd.coffee)p.coffee-=nd.coffee;
-    if(s.g&&s.g.meta){addHSB(p);log('변이 상심의 막 + 악몽 → 하트 모양 상자 +1');}
+    if(s.g&&s.g.meta&&nd.icon){addHSB(p);log('변이 상심의 막 + 아이콘 있는 악몽 → 하트 모양 상자 +1');}
     s.dr.pop();p.madness+=nd.mad;log(`🌑 ${p.name} 악몽 치료 (광기 +${nd.mad})`);commit();
     const need=s.g?Math.max(1,s.pos-3):1;await therapy(p,ci,need);await gainList(p,nd.gain);return;}
   if(!canPay(p,d.cost))throw Object.assign(new Error('통찰이 모자라요'),{});
@@ -802,7 +808,7 @@ async function treat(p,ci){
   await gainList(p,gainsL);
 }
 async function treatClients(p){
-  const done=[];const per=1+gm(p);
+  const done=[];const per=1+gm(p); // 내담자 한 명은 치료 행동에서 1회씩. 축음기를 가지면 각 내담자를 2번씩(악몽 확장 룰북 축음기 모듈 10쪽)
   for(let n=0;n<2*per;n++){
     const opts=[0,1].filter(i=>p.cl[i]&&done.filter(x=>x===p.cl[i].c.k+p.cl[i].c.i).length<per).map(i=>{const s=p.cl[i];const d=s.dr.length?dreamOf(s.dr[s.dr.length-1]):null;return{k:i,t:`방${i+1}: ${d?dreamTxt(d):'꿈 없음'}`,dis:!d||!dreamOk(p,d)};});
     if(!opts.length)break;
@@ -1021,7 +1027,11 @@ function newGame(seats,opts){
   const gl=sh(['A','B','G','D']);G.players.forEach((p,i)=>p.glyph=gl[i]);
   if(G.opts.overlay){G.ov={};const m=G.opts.ovMode||'dist';
     if(m==='dist'){['G','R','P'].forEach(d=>{const ls=sh(BOARD.ring.filter(l=>DISTRICT[l]===d)),ts=sh(Object.keys(OVT).filter(t=>OVT[t][0]===d).map(Number));ls.forEach((l,i)=>G.ov[l]={t:ts[i],g:false});});}
-    else{const ls=sh(BOARD.ring.slice()),ts=sh([1,2,3,4,5,6]),cg=sh([0,0,0,1,1,1]);ls.forEach((l,i)=>G.ov[l]={t:ts[i],g:m==='gray'?true:!!cg[i]});}}
+    else if(m==='gray'){const ls=sh(BOARD.ring.slice()),ts=sh([1,2,3,4,5,6]);ls.forEach((l,i)=>G.ov[l]={t:ts[i],g:true});}
+    else{ // 섞어서(룰북 24쪽 B): 색마다 타일 2개 중 1개는 색 면(같은 색 구역의 무작위 장소에), 1개는 회색 면(남은 장소 3곳에 무작위로)
+      const grays=[];
+      ['G','R','P'].forEach(d=>{const ts=sh(Object.keys(OVT).filter(t=>OVT[t][0]===d).map(Number));const ls=sh(BOARD.ring.filter(l=>DISTRICT[l]===d));G.ov[ls[0]]={t:ts[0],g:false};grays.push(ts[1]);});
+      const rest=sh(BOARD.ring.filter(l=>!G.ov[l]));sh(grays).forEach((t,i)=>G.ov[rest[i]]={t,g:true});}}
   if(G.opts.nightmare){G.decks.nm=sh(rng(21));G.disp.nm=G.decks.nm.pop();G.mcTok=true;G.mcPending=0;G.haunted=true;const mt=sh(rng(6));G.players.forEach((p,i)=>p.madTile=mt[i]);}
   if(G.opts.illusion)G.decks.ill=sh(rng(6));
   if(G.opts.fireworks)G.fw=DISTRICT[G.freud];
@@ -1364,7 +1374,7 @@ const modNames=o=>MODS.concat(EXPS).filter(([k])=>(o||{})[k]).map(([k,t])=>t).jo
 function modsBoxHTML(){
   const o=G.opts||{};if(!Object.values(o).some(Boolean))return '';
   let h='<div class="box"><h3>🧩 모듈</h3>';
-  if(o.nightmare)h+=`<div class="hint">🌑 악몽 확장 — 광기: ${G.players.map(p=>`${esc(p.name)} ${p.madness}`).join(' · ')}<br>${MADFX.map(([n,t])=>`${n}+ ${t}`).join('<br>')}<br>광기 확인 토큰 ${G.mcTok?'남음(프로이트 평판 6)':'사용됨'} · 유령의 목표 ${G.haunted?'미획득(광기 13)':'획득됨'}<br>※ 펫·축음기의 악몽 면은 아직 없어요</div>`;
+  if(o.nightmare)h+=`<div class="hint">🌑 악몽 확장 — 광기: ${G.players.map(p=>`${esc(p.name)} ${p.madness}`).join(' · ')}<br>${MADFX.map(([n,t])=>`${n}+ ${t}`).join('<br>')}<br>광기 확인 토큰 ${G.mcTok?'남음(프로이트 평판 6)':'사용됨'} · 유령의 목표 ${G.haunted?'미획득(광기 13)':'획득됨'}<br>※ 펫·축음기의 악몽 면 효과도 적용돼요</div>`;
   if(o.scholar)h+=`<div class="hint">📚 학술 연구 카드 12장이 연구 덱에 섞였어요 (볼륨 ×2 카드는 논문 맨 앞 두 볼륨을 채우고 인용할 수 없어요)</div>`;
   if(o.fireworks)h+=`<div class="hint">🎆 불꽃놀이: <b>${DN[G.fw]} 구역</b> — 이 구역 보너스는 필요 태그 -1 (쓰면 다음 구역로)</div>`;
   if(o.journalist)h+=`<div class="hint">📰 기자: <b>${LN[G.jr]}</b> — 효과 횟수 계산 시 모든 논문 태그도 내 것으로 침</div>`;
@@ -1411,7 +1421,7 @@ function actionsHTML(){ // 상단 고정 행동바
     ${pk?'':`<div class="r"><div class="abar-text">${msg}</div></div>`}
     <div class="r">${pickIn||`<span class="grp"><span class="gl">주 행동 (택1)</span><button class="pri main" data-a="ideas" ${d}><img class="ti" src="${im('idea_'+p.color)}"> 아이디어 제시</button><button class="pri main" data-a="recall" ${d}>😴 아이디어 회수</button><button class="pri main" data-a="treat" ${d}>🛋️ 내담자 치료</button></span>`}
       <span class="sp"></span>${p.acted?'<span class="done">✔ 행동 완료</span>':''}${rdvReady(p)==='far'?'<button disabled title="요건은 채웠어요. 내 교수가 프로이트와 같은 장소에 있어야 해요">🤝 랑데부 (교수를 프로이트 장소로)</button>':rdvReady(p)?'<button class="pri main" data-a="rdv" title="요건을 채운 랑데부 목표에 아이디어를 놓고 효과를 받아요">🤝 랑데부 목표 완료</button>':''}<button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button><button class="pri main" data-a="end" title="하트 모양 상자 사용 → 내담자 영입 → 다음 차례">✅ 턴 종료</button></div>
-    ${UI.freeUndo&&UI.freeUndo.cur===G.cur?`<div class="r"><button data-a="undofree">↩ 자유행동 되돌리기</button></div>`:''}${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
+    ${(()=>{const st=UI.undoStack||[],u=st[st.length-1];return u&&u.cur===G.cur&&u.id===G.id&&canAct()?`<div class="r"><button data-a="undofree">↩ 되돌리기 (${u.label})</button></div>`:'';})()}${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
 }
 function finalHTML(){
   const rs=G.players.map(p=>({p,s:finalScore(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.rep-a.p.rep);
@@ -1498,8 +1508,8 @@ document.addEventListener('click',async e=>{
   if(a==='rdvview'){const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🤝 랑데부 목표</h3><div class="hint">카드에 마우스를 올리면 설명이 나와요 (왼쪽 요건 · 오른쪽 효과)</div>'+rdvHTML()+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';$('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};return;}
   if(UI.busy&&a!=='vtx'&&a!=='vcancel')return;
   if(a==='any'||a==='end')UI.freeOpen=false;
-  if(a!=='any'&&a!=='undofree'&&a!=='view'&&a!=='free')UI.freeUndo=null;
-  if(a==='undofree'){const u=UI.freeUndo;UI.freeUndo=null;if(u&&u.cur===G.cur&&u.id===G.id){deepRestore(G,JSON.parse(u.snap));toast('자유행동을 되돌렸어요');commit();}return;}
+  if(a==='end'||a==='draft')UI.undoStack=[]; // 턴을 끝내면(내담자·잠재몽을 뽑으면) 되돌리기 끝
+  if(a==='undofree'){const st=UI.undoStack||[],u=st[st.length-1];if(u&&u.cur===G.cur&&u.id===G.id){st.pop();deepRestore(G,JSON.parse(u.snap));toast(`${u.label} — 되돌렸어요`);commit();}return;}
   if(a==='view'){UI.view=+v;render();return;}
   if(a==='vtx'&&UI.pickV){const r=UI.pickV.res;UI.pickV=null;r(v);return;}
   if(a==='vcancel'&&UI.pickV){const r=UI.pickV.rej;UI.pickV=null;r(CANCEL);return;}
@@ -1531,12 +1541,12 @@ document.addEventListener('click',async e=>{
   if(a==='adjpos'){const t=LOCAL||vp.token===UI.uid?vp:null;if(!t||!t.cl[v[0]])return;t.cl[v[0]].pos=Math.max(0,t.cl[v[0]].pos+v[1]);commit();return;}
   if(!canAct())return;
   if(a==='draft')flow(draftStep);
-  if(a==='ideas')flow(()=>stateIdeas(p));
-  if(a==='recall')flow(async()=>{await recall(p);p.acted=true;});
-  if(a==='treat')flow(async()=>{await treatClients(p);p.acted=true;});
+  if(a==='ideas')undoable('아이디어 제시',()=>stateIdeas(p));
+  if(a==='recall')undoable('아이디어 회수',async()=>{await recall(p);p.acted=true;});
+  if(a==='treat')undoable('내담자 치료',async()=>{await treatClients(p);p.acted=true;});
   if(a==='end')flow(()=>endTurn(p));
-  if(a==='rdv')flow(()=>rendezvous(p));
-  if(a==='any'){const pre=JSON.stringify(G),cur0=G.cur;UI.freeUndo=null;flow(async()=>{
+  if(a==='rdv')undoable('랑데부',()=>rendezvous(p));
+  if(a==='any'){undoable('자유행동',async()=>{
     if(v==='e'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'e');}
     if(v==='t'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'t');}
     if(v==='b'){if(p.coffee<3)throw new Error('커피 3 필요');p.coffee-=3;p.bright++;}
@@ -1548,8 +1558,15 @@ document.addEventListener('click',async e=>{
     if(v==='gr'){if(NM()){const zs='GFP'.split('').filter(q=>crackTot(p,q)>0);if(!zs.length)throw new Error('광기 통찰 1개가 필요해요');const q=zs.length===1?zs[0]:await ask('축음기: 광기 통찰을 쓸 구역',zs.map(q=>({k:q,t:`${QI[q]} ${QN[q]} 구역 광기 통찰 ×${crackTot(p,q)}`})));await takeMad(p,q);}else{if(p.hsb<1)throw new Error('하트 모양 상자 1개가 필요해요');p.hsb--;}G.gramo=p.id;log('🎵 '+p.name+' 축음기 획득');}
     if(v==='h'){const need=[2,1,0];for(const l of need){const c=await askCell(p,`${LVN[l]} 통찰 1개 사용`,(q,ll)=>ll===l);p.dial[c.q][c.l]--;p.res++;}addHSB(p);}
     if(v==='c'){throw new Error('커피 3 → 기발한 아이디어는 「☕3 → 💡」 버튼');}
-  }).then(ok=>{if(ok&&!UI.lockedAny&&G.cur===cur0){UI.freeUndo={snap:pre,cur:cur0,id:G.id};render();}});}
+  });}
 });
+function undoable(label,fn){ // 행동 하나를 실행하고, 끝나면 "되돌리기"로 그 행동 직전 상태로 돌아갈 수 있게 기록 (잠재몽을 뽑으면 기록을 지움)
+  const pre=JSON.stringify(G),cur0=G.cur,id0=G.id;
+  return flow(fn).then(ok=>{
+    if(!G||G.id!==id0||G.cur!==cur0)return ok;
+    if(UI.lockedAny)UI.undoStack=[];else if(ok)(UI.undoStack=UI.undoStack||[]).push({snap:pre,cur:cur0,id:id0,label});
+    render();return ok;});
+}
 
 /* ------------------------------ 저장 / 동기화 ------------------------------ */
 let lastJ='',ver=0,chain=Promise.resolve(),FB=null;

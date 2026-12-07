@@ -337,6 +337,7 @@ const NM_DREAMS=[
  {need:['P1'],mad:2,gain:['idea']},{need:['G3'],mad:0,gain:['idea']},{need:['P1'],coffee:1,mad:1,gain:['vp:3']},{need:['P3'],mad:0,gain:['idea']},
  {need:['G1'],coffee:1,mad:1,gain:['vp:3']},
 ];
+[1,5,6,7,8,9,10,12,13,14,15,18,20].forEach(i=>NM_DREAMS[i].icon=true); // 카드 그림 오른쪽 위에 파도 아이콘이 있는 악몽 (변이 상심의 막 내담자의 하트 상자 보상 조건)
 // 변이 상심의 막 12장: 카타르시스 시 점수 + 광기 1 + 효과 (loc:X = 그 장소 태그 효과)
 const META=[
  {th:3,vp:6,fx:['madness','loc:OPE']},{th:4,vp:13,fx:['madness','prof']},{th:3,vp:6,fx:['madness','loc:CAF']},{th:3,vp:6,fx:['madness','loc:LIB']},
