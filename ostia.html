@@ -2010,7 +2010,7 @@ function renderSetup(){
   <h2>플레이어</h2>${rows}<p class="hint">${on?'1번 자리는 방장(나)이에요. "사람"으로 둔 자리는 친구가 방 코드로 들어와 앉고, AI 자리는 바로 채워져요.':'같은 화면을 돌려 쓰는 방식이에요. AI는 초급(실수 많음)·중급·고급(최선 위주) 중에서 고를 수 있어요. 1번 플레이어가 선공이고, 초기 무역항은 오른쪽(마지막 순서)부터 고릅니다.'}</p>
   ${mods}
   ${AIL.hint()}
-  <div class="opts row" style="margin-top:14px">${on?(OC.user?'<button class="b pri lg" data-a="ntMake">🚪 방 만들기</button>':'<span class="hint">로그인하면 방을 만들 수 있어요</span>'):btn('게임 시작','start',undefined,{cls:'pri lg'})}</div></section>`;
+  <div class="opts row" style="margin-top:14px">${on?(OC.user?'<button class="b pri lg" data-a="ntMake">🚪 방 만들기</button>':'<span class="hint">로그인하면 방을 만들 수 있어요</span>'):btn('게임 시작','start',undefined,{cls:'pri lg'})}${on?'':btn('📘 튜토리얼 (AI와 한 판 하며 배우기)','tutorial')}</div></section>`;
  $app.innerHTML=`${HOMEB()}<div class="setup"><div class="hero"><h1>OSTIA</h1><p>Mariner Edition · ${on?'온라인 대전':'핫시트 · AI 대전'}</p></div>
   ${tabs}${OC.setupHTML(on)}${on?ntLobbyHTML():''}${settings}
   </div>`;
@@ -2027,7 +2027,8 @@ const A={
  opt(k){U.setup[k]=!U.setup[k];},
  name(i,el){U.setup.names[i]=el.value;},
  start(){ const S=U.setup,od=rndOrder(S.np),nm=S.names.slice(0,S.np).map((n,i)=>n.trim()||('플레이어'+(i+1))); G=newGame({np:S.np,names:od.map(i=>nm[i]),ai:od.map(i=>S.ai[i]),patronus:S.patronus,personal:S.personal,pirates:S.pirates,seed:(Math.random()*1e9)|0}); U.tk=null; U.hist=[]; commit(); },
- newGame(){ clearTimeout(U.tm); G=null; U.hist=[]; U.tk=null; U.info=null; render(); },
+ tutorial(){ startOstiaTutorial(); },
+ newGame(){ if(window.Tut)Tut.stop(false); clearTimeout(U.tm); G=null; U.hist=[]; U.tk=null; U.info=null; render(); },
  undo(){ if(!U.hist.length||!G)return; clearTimeout(U.tm); G=JSON.parse(U.hist.pop()); U.tk=null; U.drop=[]; U.dv={}; U.con={node:null,slot:null}; commit(); },
  speed(v,el){U.speed=+el.value;},
  info(n){U.info=U.info===n?null:n;render();},
@@ -2071,7 +2072,7 @@ const A={
  endTurn(){ U.hist=[]; endTurn(G); commit(); },
  ocOpen(){OC.form=!OC.form;render();}, ocMode(m){OC.mode=m;render();}, ocGo(){OC.submit();}, ocOut(){OC.logout();}, aiReset(){AIL.reset();}, ocRec(){OC.toggleRec();}, ntMake(){ntCreate();}, ntGo(){ntEnter(String(OC.f.code||'').trim().toUpperCase());}, ntOpen(c){ntEnter(c);}, ntSit(i){ntSit(i);}, ntBegin(){ntStart();}, ntOut(){ntLeave();}, ntCopy(c){ntCopy(c);}, smode(m){U.smode=m;render();}, ntDel(c){ntRemove(c);}, fold(k){ U.folded[k]=!U.folded[k]; decorateFolds(); if(isFit())fitScale(); }, ocResume(){OC.resume();}, ocDiscard(){OC.discard();}
 };
-const UIONLY=new Set(['viewP','fr','trN','logToggle','evToggle','setNp','seat','tab','triToggle','opt','name','speed','info','newGame','start','dvToggle','dvBonus','conNode','conSlot','dropReset','undo','endTurn','ocOpen','ocMode','ocGo','ocOut','aiReset','ocRec','fold','smode','ntDel','ocResume','ocDiscard','ntMake','ntGo','ntOpen','ntSit','ntBegin','ntOut','ntCopy']);
+const UIONLY=new Set(['tutorial','viewP','fr','trN','logToggle','evToggle','setNp','seat','tab','triToggle','opt','name','speed','info','newGame','start','dvToggle','dvBonus','conNode','conSlot','dropReset','undo','endTurn','ocOpen','ocMode','ocGo','ocOut','aiReset','ocRec','fold','smode','ntDel','ocResume','ocDiscard','ntMake','ntGo','ntOpen','ntSit','ntBegin','ntOut','ntCopy']);
 const VIEWONLY=new Set(['fold','smode','ntDel','viewP','fr','trN','logToggle','evToggle','tab','triToggle','info','speed','setNp','seat','opt','name','ocOpen','ocMode','ocGo','ocOut','aiReset','ocRec','ocResume','ocDiscard','ntMake','ntGo','ntOpen','ntSit','ntBegin','ntOut','ntCopy','newGame']);
 function run(a,v,el){
  if(!A[a])return;
@@ -2363,4 +2364,6 @@ render();
  document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('[data-tip]'))e.preventDefault(); });
 })();
 
-</script></body></html>
+</script>
+<script src="tutorial.js"></script><script src="tut-ostia.js"></script>
+</body></html>
