@@ -1485,6 +1485,25 @@ function conv(root){
       const im=document.createElement('img');im.className='ic';im.src='um-img/g_'+k+'.png';im.alt=ti;im.title=ti;fr.append(im);i=m.index+m[0].length;}
     fr.append(t.slice(i));n.replaceWith(fr);});
 }
+function showModGuide(){ // 메인 화면용: 게임 시작 전에도 볼 수 있는 모듈 설명서
+  const mb=$('#mb');mb.classList.remove('big');
+  const S=(t,b)=>`<div class="hint" style="margin:8px 0"><b>${t}</b><br>${b}</div>`;
+  mb.innerHTML='<h3>🧩 모듈 · 확장 설명서</h3><div class="hint">시작 화면에서 켜고 싶은 모듈만 눌러 고르면 새 게임에 적용돼요. 아래는 각 모듈의 내용이에요.</div>'+
+  S('🐾 펫',`펫 보드에서 말을 올려 가며 모으다가, 원하는 때 「🐾 펫 효과」 버튼으로 쓰는 모듈이에요. 쓰면 말은 처음 자리로 돌아가요. 현재 레벨 이하의 효과 중 하나를 고를 수 있어요.<br>레벨(아래→위): ${BOARD.petName.map((t,i)=>`Lv${i+1} ${t}`).join(' → ')}<br>🌑 악몽 확장과 같이 켜면: ${BOARD.petNameN.map((t,i)=>`Lv${i+1} ${t}`).join(' → ')}`)+
+  S('🎵 축음기',`처음엔 중앙에 있어요. 내 차례 중 언제든 「자유행동 ▾」 메뉴의 「🎵 축음기」 버튼(💚 1 소모, 악몽 확장이면 광기 통찰 1)으로 가져올 수 있고, 다른 사람이 가져가면 그쪽으로 옮겨가요. 가진 사람은 ⚙ 아이콘이 있는 제한된 행동·효과를 +1 더 할 수 있고, 치료 때도 내담자 한 명을 2번씩 치료할 수 있어요.`)+
+  S('🗺️ 장소 덮개',`6개 장소의 보너스 칸 3개를 덮개 타일의 효과로 바꿔요. 구역 색(초록·빨강·보라)별로 2종씩 있어요. 배치 방식 3가지: ① 구역 색에 맞게 ② 색 3 + 회색 3 섞어서 ③ 모두 회색.<br>`+['G','R','P'].map(d=>BOARD.overlays[d].map((f,i)=>`· ${DN[d]} ${i+1}번: ${f.map(x=>fxHTML(x)).join(' / ')}`).join('<br>')).join('<br>'))+
+  S('🤝 랑데부 목표',`판마다 무작위 3쌍의 「요건 → 효과」 카드가 놓여요. 요건을 채웠을 때 「🤝 랑데부」 버튼으로 그 효과를 받고, 한 카드는 사람마다 한 번만 쓸 수 있어요.<br>요건 6종: ${BOARD.rdvReq.map(r=>r.t).join(' / ')}<br>효과 6종: ${BOARD.rdvEff.map(r=>r.t).join(' / ')}`)+
+  S('🗒️ 장식용 수첩',`시작 때 한 명씩 수첩 타일을 골라 시작 타일 오른쪽에 놓아요. 노트 첫째·둘째 열을 모두 채우면 일회성 보상을 받아요.<br>보상 종류: ${BNTXT.join(' / ')}`)+
+  S('🪞 거울 내담자',`시작 내담자 대신 거울 내담자 카드가 나와요. 치료 💚💚 · 완치 7점이고, 평판 트랙을 발동할 때마다 면(A/B)에 적힌 보상이 추가로 발동돼요.`)+
+  S('🌀 환상 꿈',`환상 꿈 카드 6장이 따로 섞여요. 새 내담자를 들일 때 잠재몽 대신 환상 꿈을 깔 수 있고, 남은 치료 칸을 한 번에 채우며 평판 트랙이 발동해요.`)+
+  S('🎆 불꽃놀이',`구역 하나에 표시가 붙어요(시작은 프로이트가 있는 구역). 그 구역의 구역 보너스는 필요한 태그가 1개 적어도 돼요. 쓰면 표시가 다음 구역으로 넘어가요.`)+
+  S('📰 기자',`교수·프로이트와 비슷한 「기자」 말이 하나 더 생겨요. 교수/프로이트를 이동시킬 때 대신 기자를 움직일 수 있고, 도착한 장소의 효과가 발동돼요. 또 효과 횟수를 셀 때 모든 논문의 태그도 내 것으로 쳐요.`)+
+  S('📚 학술 연구 카드',`학술 연구 카드 12장이 연구 덱에 섞여요. 볼륨 ×2 카드는 논문의 맨 앞 두 볼륨을 채우지만 인용할 수는 없어요.`)+
+  S('🌑 악몽 확장',`광기 수치가 생겨요. 광기가 오르면 단계별로 새 능력이 열려요: ${MADFX.map(([n,t])=>`광기 ${n}+ ${t}`).join(' / ')}. 광기 확인 토큰(프로이트 평판 6)과 유령의 목표(광기 13)도 있고, 펫·축음기에 악몽 면 효과가 적용돼요.`)+
+  S('☠️ 광기 확인 변형 규칙','악몽 확장과 함께 쓰는 변형 규칙이에요. 광기 확인 때 승점 감점이 2배가 돼요.')+
+  '<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';
+  $('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
+}
 function showMods(){
   const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🧩 모듈 설명</h3>'+modsBoxHTML().replace('<div class="box"><h3>🧩 모듈</h3>','<div>')+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';
   $('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};
@@ -1519,6 +1538,7 @@ document.addEventListener('click',async e=>{
   if(a==='leave'){leave();return;}
   if(a==='help'){showHelp();return;}
   if(a==='modhelp'){showMods();return;}
+  if(a==='modguide'){showModGuide();return;}
   if(a==='lg'){loginStart(v);return;}
   if(a==='local'){startLocal(+v);return;}
   if(a==='ai'){startAI(+v);return;}
@@ -1838,7 +1858,7 @@ function lobbyHTML(){
    :UI.authChk?`<h3>🌐 온라인 대전</h3><p class="hint">🔄 로그인 상태 확인 중…</p>`:`<h3>🌐 온라인 대전</h3><p class="hint">온라인은 로그인이 필요해요. 스위트랜드·오스티아와 같은 계정을 써요.</p><div class="row"><button data-a="tab" data-v="in" class="${UI.form==='in'?'pri':''}">로그인</button><button data-a="tab" data-v="up" class="${UI.form==='up'?'pri':''}">가입</button></div>
    <input id="fid" placeholder="아이디 (영문 소문자·숫자·_)" autocomplete="username">${UI.form==='up'?'<input id="fnk" placeholder="닉네임 (1~12자)" maxlength="12">':''}<input id="fpw" type="password" placeholder="비밀번호 (4자 이상)" autocomplete="current-password">
    <button class="pri" data-a="lg" data-v="${UI.form}">${UI.form==='up'?'가입':'로그인'}</button>`;
-  return `<div class="center"><h1>🛋️ 무의식 (Unconscious Mind)</h1><p class="hint">룰 보조형 보드게임 · 카드와 보드는 원본 이미지를 써요</p>${tabs}<h3 style="margin-top:6px;display:flex;align-items:center;gap:8px">모듈 · 확장<button class="sm" style="margin-left:auto" data-a="optall">${MODS.concat(EXPS).every(([k])=>(UI.opts||{})[k])?'전체 해제':'전체 선택'}</button></h3>${modsPick()}<div style="margin-top:14px">${tab==='dev'?dev:online}</div><p class="hint" style="color:#ff9b8b">${esc(UI.fmsg)}</p></div>`;
+  return `<div class="center"><h1>🛋️ 무의식 (Unconscious Mind)</h1><p class="hint">룰 보조형 보드게임 · 카드와 보드는 원본 이미지를 써요</p>${tabs}<h3 style="margin-top:6px;display:flex;align-items:center;gap:8px">모듈 · 확장<button class="sm" style="margin-left:auto" data-a="modguide">📖 모듈 설명 보기</button><button class="sm" data-a="optall">${MODS.concat(EXPS).every(([k])=>(UI.opts||{})[k])?'전체 해제':'전체 선택'}</button></h3>${modsPick()}<div style="margin-top:14px">${tab==='dev'?dev:online}</div><p class="hint" style="color:#ff9b8b">${esc(UI.fmsg)}</p></div>`;
 }
 window.addEventListener('DOMContentLoaded',()=>{UI.authChk=true;restoreLocal();render();initAuth();(function(){const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);let timer=null; const show=(t,x,y)=>{tip.innerHTML=t.dataset.tip;conv(tip);tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(innerWidth-w-4,x+12))+'px';tip.style.top=(y+hh+20>innerHeight?Math.max(4,y-hh-12):y+16)+'px';}; const hide=()=>{clearTimeout(timer);tip.style.display='none';}; document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)show(t,e.clientX,e.clientY);else hide();}); document.addEventListener('mousemove',e=>{if(tip.style.display==='block'){const t=e.target.closest&&e.target.closest('[data-tip]');if(t)show(t,e.clientX,e.clientY);}}); document.addEventListener('mouseout',e=>{if(!e.relatedTarget)hide();}); document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return;const p=e.touches[0];timer=setTimeout(()=>show(t,p.clientX,p.clientY),300);},{passive:true}); let hold=null,sx=0,sy=0,tt=0;document.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;tt=Date.now();clearTimeout(hold);},{passive:true});document.addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.abs(p.clientX-sx)>12||Math.abs(p.clientY-sy)>12)hide();},{passive:true});document.addEventListener('touchend',()=>{clearTimeout(timer);clearTimeout(hold);if(tip.style.display==='block')hold=setTimeout(hide,2500);},{passive:true});document.addEventListener('touchstart',e=>{if(!e.target.closest('[data-tip]'))hide();},{passive:true});document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){const t=e.target.closest('[data-tip]');show(t,sx,sy);}}); document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))e.preventDefault();});})();});
 </script>
