@@ -282,7 +282,7 @@ function deepRestore(t,s){ // 객체 참조는 유지한 채 내용만 스냅샷
   for(const k of Object.keys(s)){const a=t[k],b=s[k];t[k]=(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b))?(deepRestore(a,b),a):b;}
   return t;}
 async function flow(fn){ // 취소 시 되돌리는 안전 실행 (되돌리기 = 바로 이전 선택으로)
-  if(UI.busy)return false;UI.busy=true;let snap=JSON.stringify(G);let ok=true;const rec=UI.rec={ans:[],i:0};UI.locked=false;UI.lock=()=>{snap=JSON.stringify(G);rec.ans=[];rec.i=0;UI.locked=true;};
+  if(UI.busy)return false;UI.busy=true;let snap=JSON.stringify(G);let ok=true;const rec=UI.rec={ans:[],i:0};UI.locked=false;UI.lockedAny=false;UI.lock=()=>{UI.lockedAny=true;snap=JSON.stringify(G);rec.ans=[];rec.i=0;UI.locked=true;};
   for(;;){
     try{await fn();break;}
     catch(e){
@@ -1411,7 +1411,7 @@ function actionsHTML(){ // 상단 고정 행동바
     ${pk?'':`<div class="r"><div class="abar-text">${msg}</div></div>`}
     <div class="r">${pickIn||`<span class="grp"><span class="gl">주 행동 (택1)</span><button class="pri main" data-a="ideas" ${d}><img class="ti" src="${im('idea_'+p.color)}"> 아이디어 제시</button><button class="pri main" data-a="recall" ${d}>😴 아이디어 회수</button><button class="pri main" data-a="treat" ${d}>🛋️ 내담자 치료</button></span>`}
       <span class="sp"></span>${p.acted?'<span class="done">✔ 행동 완료</span>':''}${rdvReady(p)==='far'?'<button disabled title="요건은 채웠어요. 내 교수가 프로이트와 같은 장소에 있어야 해요">🤝 랑데부 (교수를 프로이트 장소로)</button>':rdvReady(p)?'<button class="pri main" data-a="rdv" title="요건을 채운 랑데부 목표에 아이디어를 놓고 효과를 받아요">🤝 랑데부 목표 완료</button>':''}<button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button><button class="pri main" data-a="end" title="하트 모양 상자 사용 → 내담자 영입 → 다음 차례">✅ 턴 종료</button></div>
-    ${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
+    ${UI.freeUndo&&UI.freeUndo.cur===G.cur?`<div class="r"><button data-a="undofree">↩ 자유행동 되돌리기</button></div>`:''}${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${extra}</span></div>`:''}</div>`;
 }
 function finalHTML(){
   const rs=G.players.map(p=>({p,s:finalScore(p)})).sort((a,b)=>b.s.total-a.s.total||b.p.rep-a.p.rep);
@@ -1498,6 +1498,8 @@ document.addEventListener('click',async e=>{
   if(a==='rdvview'){const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🤝 랑데부 목표</h3><div class="hint">카드에 마우스를 올리면 설명이 나와요 (왼쪽 요건 · 오른쪽 효과)</div>'+rdvHTML()+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';$('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};return;}
   if(UI.busy&&a!=='vtx'&&a!=='vcancel')return;
   if(a==='any'||a==='end')UI.freeOpen=false;
+  if(a!=='any'&&a!=='undofree'&&a!=='view'&&a!=='free')UI.freeUndo=null;
+  if(a==='undofree'){const u=UI.freeUndo;UI.freeUndo=null;if(u&&u.cur===G.cur&&u.id===G.id){deepRestore(G,JSON.parse(u.snap));toast('자유행동을 되돌렸어요');commit();}return;}
   if(a==='view'){UI.view=+v;render();return;}
   if(a==='vtx'&&UI.pickV){const r=UI.pickV.res;UI.pickV=null;r(v);return;}
   if(a==='vcancel'&&UI.pickV){const r=UI.pickV.rej;UI.pickV=null;r(CANCEL);return;}
@@ -1534,7 +1536,7 @@ document.addEventListener('click',async e=>{
   if(a==='treat')flow(async()=>{await treatClients(p);p.acted=true;});
   if(a==='end')flow(()=>endTurn(p));
   if(a==='rdv')flow(()=>rendezvous(p));
-  if(a==='any')flow(async()=>{
+  if(a==='any'){const pre=JSON.stringify(G),cur0=G.cur;UI.freeUndo=null;flow(async()=>{
     if(v==='e'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'e');}
     if(v==='t'){if(p.coffee<2)throw new Error('커피 2 필요');p.coffee-=2;await gain(p,'t');}
     if(v==='b'){if(p.coffee<3)throw new Error('커피 3 필요');p.coffee-=3;p.bright++;}
@@ -1546,7 +1548,7 @@ document.addEventListener('click',async e=>{
     if(v==='gr'){if(NM()){const zs='GFP'.split('').filter(q=>crackTot(p,q)>0);if(!zs.length)throw new Error('광기 통찰 1개가 필요해요');const q=zs.length===1?zs[0]:await ask('축음기: 광기 통찰을 쓸 구역',zs.map(q=>({k:q,t:`${QI[q]} ${QN[q]} 구역 광기 통찰 ×${crackTot(p,q)}`})));await takeMad(p,q);}else{if(p.hsb<1)throw new Error('하트 모양 상자 1개가 필요해요');p.hsb--;}G.gramo=p.id;log('🎵 '+p.name+' 축음기 획득');}
     if(v==='h'){const need=[2,1,0];for(const l of need){const c=await askCell(p,`${LVN[l]} 통찰 1개 사용`,(q,ll)=>ll===l);p.dial[c.q][c.l]--;p.res++;}addHSB(p);}
     if(v==='c'){throw new Error('커피 3 → 기발한 아이디어는 「☕3 → 💡」 버튼');}
-  });
+  }).then(ok=>{if(ok&&!UI.lockedAny&&G.cur===cur0){UI.freeUndo={snap:pre,cur:cur0,id:G.id};render();}});}
 });
 
 /* ------------------------------ 저장 / 동기화 ------------------------------ */
