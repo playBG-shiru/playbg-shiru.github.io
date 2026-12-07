@@ -37,7 +37,7 @@
   function show(tip){
     showing=tip;ensureDom();
     const idx=T.tips.indexOf(tip)+1,seen=T.seen.size;
-    card.innerHTML=`<h4>${tip.title||'안내'}</h4><div class="tut-b">${tip.text}</div><div class="tut-r"><button class="pri" data-t="next">알겠어요 ›</button><button data-t="pos" title="카드를 위·아래로 옮겨요">↕</button><button data-t="list">안내 다시 보기</button><button data-t="stop">그만 보기</button><span class="tut-n">${seen+1}/${T.tips.length}</span></div>`;
+    card.innerHTML=`<h4>${typeof tip.title==='function'?tip.title():(tip.title||'안내')}</h4><div class="tut-b">${typeof tip.text==='function'?tip.text():tip.text}</div><div class="tut-r"><button class="pri" data-t="next">알겠어요 ›</button><button data-t="pos" title="카드를 위·아래로 옮겨요">↕</button><button data-t="list">안내 다시 보기</button><button data-t="stop">그만 보기</button><span class="tut-n">${seen+1}/${T.tips.length}</span></div>`;
     card.style.display='block';if(mini)mini.style.display='none';
     hlTarget=tip.sel?$(tip.sel):null;
     if(hlTarget&&visible(hlTarget)&&tip.scroll!==false){const r=hlTarget.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)hlTarget.scrollIntoView({block:'center',behavior:'smooth'});}
