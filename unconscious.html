@@ -608,8 +608,13 @@ async function nbColEffect(p){ // 노트 한 열(세로 3칸)의 타일 효과�
 }
 
 /* ------------------------------ 잉크병 ------------------------------ */
+async function petAlloc(p,mv){ // 잉크병 이동값을 정할 때, 일부를 펫에게 줄 수 있음 (최소 1칸은 이동)
+  if(G.opts.pets&&p.pet<4&&mv>1){const mx=Math.min(2+gm(p),mv-1,4-p.pet);if(mx>0){const k=await ask(`🐾 펫에게 잉크병 이동 할당 (이동 ${mv}칸, 최소 1칸은 이동)`,rng(mx+1).map(i=>({k:i,t:i?`${i}칸을 펫에게 → 펫 Lv+${i}`:'할당 안 함'})));mv-=k;p.pet+=k;}}
+  return mv;
+}
 async function moveInk(p,min,max){
   let n=max;if(min!==max){n=await ask('잉크병 이동 칸수 (최대 '+max+')',rng(max-min+1).map(i=>({k:min+i,t:`${min+i}칸`})),{skip:'이동 안 함'});if(n==null)return;}
+  n=await petAlloc(p,n);
   await advanceInk(p,n);await inkEffect(p);
 }
 async function advanceInk(p,n){
@@ -670,7 +675,7 @@ async function stateIdeas(p){
   // 잉크병
   let mv=BOARD.inkRows[vy];
   if(hasR(p,6)){const k=await ask('구스타프 클림트: 잉크병 이동 +1?',[{k:1,t:'+1칸 이동'}],{skip:'그대로'});if(k)mv+=1;}
-  if(G.opts.pets&&p.pet<4&&mv>1){const mx=Math.min(2+gm(p),mv-1,4-p.pet);if(mx>0){const k=await ask(`🐾 펫에게 잉크병 이동 할당 (이동 ${mv}칸, 최소 1칸은 이동)`,rng(mx+1).map(i=>({k:i,t:i?`${i}칸을 펫에게 → 펫 Lv+${i}`:'할당 안 함'})));mv-=k;p.pet+=k;}}
+  mv=await petAlloc(p,mv);
   while(p.bright>0){const k=await ask(`잉크병 이동 ${mv}칸 — 기발한 아이디어로 ±1 (보유 ${p.bright})`,[{k:1,t:'+1칸'},{k:-1,t:'-1칸',dis:mv<=1}],{skip:'그대로 이동'});if(k==null)break;mv+=k;p.bright--;}
   await advanceInk(p,mv);log(`🖋️ ${p.name} 잉크병 ${mv}칸`);commit();await inkEffect(p);
   G.table=G.table.filter(x=>!(x.o===p.id&&x.b>0&&false));
