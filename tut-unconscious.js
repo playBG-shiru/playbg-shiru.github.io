@@ -25,7 +25,7 @@ function startUMTutorial(){
     {id:'draftM',when:ptitle('발현몽 카드 선택'),until:gone(ptitle('발현몽 카드 선택')),sel:'.abar',title:'② 발현몽 카드 고르기',
      text:'내담자에게 붙일 <b>발현몽</b>을 골라요. 각 선택지는 <b>비용(통찰) ▶ 💚(치료 칸 수)</b>와 <b>점수</b>로 되어 있어요. 마우스를 올리면 효과 설명이 나와요.'},
     {id:'draftT',when:ptitle('시작 노트 타일'),until:gone(ptitle('시작 노트 타일')),sel:'.abar',title:'③ 시작 노트 타일',
-     text:'내 <b>노트</b>의 시작 타일을 골라요. 타일은 <b>내가 있는 장소(교수 위치)</b>와 시작 <b>통찰</b>을 정해 줘요. 고른 뒤 내 보드 3×3 칸 중 <b>놓을 곳</b>을 골라요.'},
+     text:'내 <b>노트</b>의 시작 타일을 골라요. 타일은 <b>내가 있는 장소(교수 위치)</b>와 시작 <b>통찰</b>을 정해 줘요. 고른 뒤 내 보드 <b>1행(맨 윗줄) 1·2·3열 중 한 칸</b>에 놓아요.'},
     {id:'draftPlace',when:ptitle('시작 타일을 놓을 칸'),until:gone(ptitle('시작 타일을 놓을 칸')),sel:'.pbw',title:'노트 보드에 놓기',
      text:'내 보드(노트)의 <b>빛나는 빈칸</b>을 직접 눌러도 되고, 위 버튼을 눌러도 돼요. 노트는 가로·세로로 <b>줄을 채우면</b> 효과가 생겨요.'},
     {id:'turn',when:myTurn,sel:'.abar',title:'④ 내 차례 — 주 행동 하나',
