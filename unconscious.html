@@ -1418,7 +1418,7 @@ function actionsHTML(){ // 상단 고정 행동바
   }
   const pick=pk?`<div class="r"><div class="pickmsg">📍 회의 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
   const vw=G.players[viewIdx()]||p;
-  const head=`<div class="r"><span class="who"><i class="dot c-${vw.color}"></i>${esc(vw.name)}</span>${vw!==p?`<span class="tag">👁 보는 중 · 진행: ${esc(p.name)}</span>`:''}<span class="tag on">라운드 ${G.round}${G.end?' · 마지막':''}</span>${resChips(vw)}</div>`;
+  const head=`<div class="r"><span class="who"><i class="dot c-${vw.color}"></i>${esc(vw.name)}</span>${vw!==p?`<span class="tag">👁 보는 중 · 진행: ${esc(p.name)}</span>`:''}<span class="tag on">라운드 ${G.round}${G.end?' · 마지막':''}</span>${G.end?`<span class="tag" style="background:#b3261e;color:#fff;font-weight:700">🏁 ${G.round>=G.endRound?'마지막 턴입니다 — 이번 턴이 끝나면 게임 종료':'프로이트 도착! 이번 라운드 + 한 라운드 더'}</span>`:''}${resChips(vw)}</div>`;
   if(G.phase==='draftC'||G.phase==='draftT')return `<div class="abar">${pick}${head}<div class="r"><b>${G.phase==='draftC'?'시작 내담자 고르기':'시작 노트 타일 고르기'}</b> ${me?`<button class="pri main" data-a="draft">진행</button>`:'<span class="hint">(기다리는 중)</span>'}</div></div>`;
   if(!me)return `<div class="abar">${pick}${head}<div class="r"><span class="hint">다른 플레이어가 진행 중이에요…</span></div></div>`;
   const d=p.acted?'disabled':'',B=(v,t,ok)=>`<button data-a="any" data-v="${v}" ${ok===false?'disabled':''}>${t}</button>`;
