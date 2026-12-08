@@ -13,6 +13,9 @@ function startUMTutorial(){
   window.__umFinal=0;
   // AI가 턴을 시작할 때마다 난수를 '라운드·단계·자리'로 정한 값으로 다시 맞춰요 → 누가 언제 해도 AI 선택이 항상 같아요
   if(!window.__umBot0)window.__umBot0=botTurn;
+  // 휴식 보너스: AI는 도서관 대신 박물관의 2번째 칸을 고르게 고정 (내가 도서관 2번째 칸을 쓸 수 있게)
+  if(!window.__umRaw0)window.__umRaw0=botPickRaw;
+  botPickRaw=function(title,opts,cfg){try{if(Tut&&Tut.active()&&G){const t=String(title);if(t.includes('휴식 보너스 선택')){const m=opts.find(x=>x.k==='LMUS'&&!x.dis);window.__umAiMus=!!m;if(m)return m.k;}else if(t.includes('빈 장소 보너스 칸')&&window.__umAiMus){window.__umAiMus=false;const c=opts.find(x=>x.k===1&&!x.dis);if(c)return c.k;}}}catch(e){}return window.__umRaw0.apply(this,arguments);};
   botTurn=async function(){try{if(Tut&&Tut.active()&&G){let h=20240607;const k=[G.round,G.phase,G.cur,(G.table||[]).length,G.fp].join('|');for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;let a=h;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}}catch(e){}return window.__umBot0.apply(this,arguments);};window.__umFinalInfo=null;
   if(window.__umPub0)publish=window.__umPub0;else window.__umPub0=publish;
   // 마지막 장면: 논문 발표 전·후에 "인용"과 "내 통찰"을 설명하는 멈춤 단계
@@ -53,7 +56,6 @@ function startUMTutorial(){
         if(t.includes('가져올 타일')){const need=nbCnt()<=1?1:2;if(o.k!==need)return tail+(need===1?' — 먼저 주황색으로 표시된 「I번 타일」을 가져와 주세요.':' — 이번에는 주황색으로 표시된 「II번 타일」을 가져와 주세요.');}
         if(/ 효과 [0-9]+[/][0-9]+/.test(t)&&o.k!==1)return tail+' — 가운데 「통찰 끌어올리기」를 골라 주세요.';
         if(t.includes('끌어올릴 통찰')){const r=raiseReq1();if(r&&o.k!==r)return tail+' — 주황색으로 표시된 통찰을 골라 주세요.';}
-        if(t.includes('타일을 놓을 칸')&&o.k!==0)return tail+' — 주황색으로 표시된 칸에 놓아 주세요 (1행의 빈 칸).';
         if(t.includes('잉크병 효과')){const n=inkReq1(pr.opts);if(n&&!String(o.t).includes(n))return tail+' — 먼저 주황색으로 표시된 「'+n+'」 효과를 눌러 주세요.';}
         if(t.includes('통찰 억제')&&o.k!=='coffee'&&pr.opts.some(x=>x.k==='coffee'))return tail+' — 「☕ 커피 1 사용」으로 대신 내 주세요 (통찰을 지키려고요).';
       }
@@ -309,12 +311,12 @@ function startUMTutorial(){
      text:'배너 덕분에 <b>장소 효과</b>를 받아요. 장소마다 3가지 중 <b>하나</b>를 골라요 (지도의 해당 장소에도 같은 효과가 적혀 있어요).<ul><li>저심도 통찰 1개 생성</li><li><b>통찰 끌어올리기</b> — 통찰 1개를 한 단계 위로 (저→중→고)</li><li>비용을 내고 연구 카드 획득</li></ul>가운데 <b>「통찰 끌어올리기」</b>를 누르세요.'},
     {id:'raiseA',when:()=>R1()&&ptitle('끌어올릴 통찰')()&&raiseReq1()==='G0',until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn('G0')(),scroll:false,title:'⬆️ 끌어올리기 — 성장 저심도 → 중심도',
      text:'<b>끌어올리기</b>는 내 다이얼의 통찰 1개를 <b>한 단계 높은 심도</b>로 올리는 거예요 (◇저심도 → ⬡중심도 → ○고심도). 높은 심도의 통찰이 있어야 어려운 꿈을 치료할 수 있어요.<br>주황색 <b>「성장 ◇저심도」</b>를 눌러 <b>성장 중심도</b>를 만들어요.'},
-    {id:'place1',when:()=>R1()&&ptitle('타일을 놓을 칸')()&&nbCnt()===1,until:gone(ptitle('타일을 놓을 칸')),sel:()=>document.querySelector('.myb .pbw')||document.querySelector('.pbw'),scroll:false,title:'🗒️ 타일 놓기 — 1행 2번째 칸',
-     text:'가져온 타일은 <b>내 보드의 빈 칸</b>에 놓아요. 시작 타일 바로 옆인 <b>1행 2번째 칸</b>에 놓을 거예요 (아래 버튼을 누르거나 보드의 빛나는 칸을 눌러도 돼요).<br><br>💡 타일 본 효과의 <b>비용</b>(예: 통찰 1개)은 효과를 쓸 때 내는데, 낸 통찰은 <b>내 다이얼에서 빠져 「중앙」으로 돌아가요</b> (통찰 다이얼 제목의 <b>중앙 ○개</b>가 늘어요). 중앙에 있는 통찰은 나중에 다시 새 통찰을 만들 때 쓰여요.'},
+    {id:'place1',when:()=>R1()&&ptitle('타일을 놓을 칸')()&&nbCnt()===1,until:gone(ptitle('타일을 놓을 칸')),sel:()=>document.querySelector('.myb .pbw')||document.querySelector('.pbw'),scroll:false,title:'🗒️ 타일 놓기 — 원하는 빈 칸에',
+     text:'가져온 타일은 <b>내 보드의 빈 칸</b>에 놓아요. <b>어느 빈 칸에 놓아도 돼요</b>. 이 튜토리얼에서는 시작 타일 옆인 <b>1행 2번째 칸</b>을 추천해요 (아래 버튼을 누르거나 보드의 빛나는 칸을 눌러도 돼요).<br><br>💡 타일 본 효과의 <b>비용</b>(예: 통찰 1개)은 효과를 쓸 때 내는데, 낸 통찰은 <b>내 다이얼에서 빠져 「중앙」으로 돌아가요</b> (통찰 다이얼 제목의 <b>중앙 ○개</b>가 늘어요). 중앙에 있는 통찰은 나중에 다시 새 통찰을 만들 때 쓰여요.'},
     {id:'tileII',when:()=>R1()&&ptitle('가져올 타일')()&&nbCnt()===2,until:gone(ptitle('가져올 타일')),sel:optBtn(2),scroll:false,title:'🗒️ ② II번 타일 가져오기',
      text:'타일이 <b>다시 깔렸어요!</b> 방금 가져간 자리에 새 I번 타일이 채워져서 <b>I번을 또 가져올 수도 있어요</b>. 이번에는 더 강한 <b>II번 타일</b>을 가져와요.<ul><li><b>배너</b>: 자유 중심도 통찰 1개를 바로 얻어요.</li><li><b>본 효과</b>: 중심도 통찰 1개를 내고 <b>하트 모양 상자</b> 1개를 얻어요.</li></ul>주황색 <b>II번 타일</b>을 누르세요.'},
-    {id:'place2',when:()=>R1()&&ptitle('타일을 놓을 칸')()&&nbCnt()===2,until:gone(ptitle('타일을 놓을 칸')),sel:()=>document.querySelector('.myb .pbw')||document.querySelector('.pbw'),scroll:false,title:'🗒️ 타일 놓기 — 1행 3번째 칸',
-     text:'이번에는 <b>1행 3번째 칸</b>에 놓아요. 이 타일의 비용으로 낼 <b>중심도 통찰도 효과를 쓸 때 내 다이얼에서 빠져 중앙으로 가요</b>.<br>1행이 3칸 모두 채워지면 <b>행 완성!</b> → <b>내 색 통찰이 해금</b>되고, 잉크병이 이 줄에 도착할 때 <b>행 보너스</b>도 받을 수 있어요.'},
+    {id:'place2',when:()=>R1()&&ptitle('타일을 놓을 칸')()&&nbCnt()===2,until:gone(ptitle('타일을 놓을 칸')),sel:()=>document.querySelector('.myb .pbw')||document.querySelector('.pbw'),scroll:false,title:'🗒️ 타일 놓기 — 원하는 빈 칸에',
+     text:'이번에도 <b>원하는 빈 칸</b>에 놓을 수 있어요 (추천: <b>1행 3번째 칸</b>). 이 타일의 비용으로 낼 <b>중심도 통찰도 효과를 쓸 때 내 다이얼에서 빠져 중앙으로 가요</b>.<br>1행이 3칸 모두 채워지면 <b>행 완성!</b> → <b>내 색 통찰이 해금</b>되고, 잉크병이 이 줄에 도착할 때 <b>행 보너스</b>도 받을 수 있어요.'},
     {id:'inkgo',when:()=>R1()&&ptitle('잉크병 이동 준비')(),until:gone(ptitle('잉크병 이동 준비')),sel:()=>{const e=inkSel();return (e&&e.getBoundingClientRect().height>=20)?e:inkBoardEl();},scroll:false,title:'🖋️ 왜 잉크병이 움직일까요?',
      text:()=>{const vy=myRowVy(),n=vy==null?'?':BOARD.inkRows[vy];return '노트 타일을 가져와 내 보드에 놓기만 해서는 <b>타일 본 효과가 발동하지 않아요</b>. 아이디어를 놓는 행동의 마지막에 내 보드의 <b>잉크병이 움직이고</b>, <b>잉크병이 도착한 줄의 효과</b>(그 줄의 노트 타일 · 행 기본 · 행 보너스)를 받는 규칙이에요.<ul><li>이동 칸 수 = 내가 아이디어를 놓은 줄 오른쪽의 <b>잉크병 그림 개수</b> (회의 테이블 오른쪽 끝, 지금은 <b>'+n+'칸</b>)</li><li>잉크병은 내 보드의 <b>0(맨 위) → 1행 → 2행 → 3행 → 평판 칸</b> 순서로 돌아요. 주황색으로 표시된 <b>보드 맨 위(0)</b>에서 출발해 <b>'+n+'칸</b> 움직이면 <b>1행</b>에 도착해요.</li></ul>그래서 방금 1행에 타일을 3개 채운 거예요. 아래 버튼을 눌러 잉크병을 움직여 보세요!';}},
     {id:'g1ink',when:()=>ptitle('잉크병 효과')()&&R1(),until:gone(ptitle('잉크병 효과')),sel:inkBoardEl,title:'🖋️ 잉크병이 1칸 움직였어요 — 노트 효과 발동!',
@@ -412,5 +414,5 @@ function startUMTutorial(){
     {id:'over',when:()=>G&&G.over,title:'🏁 게임 종료',
      text:'최종 점수에는 <b>현재 점수 · 평판 레벨 · 평판 순위 보너스 · 구역 통찰 · 완성한 노트 줄 · 장소 태그 · 사례연구 · 하트 모양 상자 · 기발한 아이디어</b> 등이 반영돼요. 수고했어요! 이제 모듈과 여러 명으로 도전해 보세요.'}
   ];
-  Tut.start({id:'um',tips:safeTips(TIPS),onDone:()=>{Math.random=_rnd0;if(window.__umBot0)botTurn=window.__umBot0;if(window.__umPub0)publish=window.__umPub0;window.__umFinal=0;if(window.__umAdv0)advanceInk=window.__umAdv0;clearInterval(window.__umPulse);document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{localStorage.setItem('tut_um','1');}catch(e){}}});
+  Tut.start({id:'um',tips:safeTips(TIPS),onDone:()=>{Math.random=_rnd0;if(window.__umBot0)botTurn=window.__umBot0;if(window.__umRaw0)botPickRaw=window.__umRaw0;if(window.__umPub0)publish=window.__umPub0;window.__umFinal=0;if(window.__umAdv0)advanceInk=window.__umAdv0;clearInterval(window.__umPulse);document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{localStorage.setItem('tut_um','1');}catch(e){}}});
 }
