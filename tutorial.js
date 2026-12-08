@@ -48,7 +48,7 @@
     if(!T||T.paused)return;
     if(showing){ // 보이는 안내가 더 이상 맞지 않으면(상황이 바뀜) 조용히 닫음
       if(showing.until&&showing.until()){T.seen.add(showing.id);hide();}
-      else{if(showing.sel&&!hlTarget)hlTarget=$(showing.sel);place();}
+      else{if(showing.sel&&(!hlTarget||!document.body.contains(hlTarget)))hlTarget=$(showing.sel);place();}
       return;}
     for(const tip of T.tips){
       if(T.seen.has(tip.id))continue;
