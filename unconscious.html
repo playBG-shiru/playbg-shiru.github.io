@@ -567,7 +567,7 @@ async function gainTile(p,col,free){ // col 0 왼쪽(스택) 1 가운데 2 오�
 }
 async function placeTile(p,ref){
   const vac=[];const col3=p.nb.filter(row=>row[2]).length;
-  for(let r=0;r<3;r++){const c=p.nb[r].findIndex(x=>x==null);if(c<0)continue;if(BOARD.col3NeedsCured&&c===2&&col3>p.cured.length)continue;vac.push({r,c});}
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(p.nb[r][c]!=null)continue;if(BOARD.col3NeedsCured&&c===2&&col3>p.cured.length)continue;vac.push({r,c});} // 시작 노트 이후의 노트는 빈 칸이면 어디든 놓을 수 있어요
   if(vac.length){
     if(!UI.bot)UI.view=p.id;
     const k=await ask('타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',vac.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{skip:'버리기',scrollTo:'.pbw',slots:vac.map(v=>({r:v.r,c:v.c}))});
@@ -1535,6 +1535,7 @@ document.addEventListener('click',async e=>{
   if(a==='help'){showHelp();return;}      // 보기만 하는 창은 행동 중에도 열려야 함
   if(a==='modhelp'){showMods();return;}
   if(a==='rdvview'){const mb=$('#mb');mb.classList.remove('big');mb.innerHTML='<h3>🤝 랑데부 목표</h3><div class="hint">카드에 마우스를 올리면 설명이 나와요 (왼쪽 요건 · 오른쪽 효과)</div>'+rdvHTML()+'<div class="row" style="margin-top:10px"><button data-c="1">닫기</button></div>';$('#modal').classList.add('on');mb.onclick=e=>{if(e.target.closest('button')){$('#modal').classList.remove('on');mb.onclick=null;}};return;}
+  if(a==='leave'){leave();return;} // 행동 도중(선택창이 떠 있을 때)에도 나갈 수 있어야 해요
   if(UI.busy&&a!=='vtx'&&a!=='vcancel'&&!(a==='any'&&UI.prompt&&!UI.inFree))return;
   if(a==='any'||a==='end')UI.freeOpen=false;
   if(a==='end'||a==='draft')UI.undoStack=[]; // 턴을 끝내면(내담자·잠재몽을 뽑으면) 되돌리기 끝
@@ -1542,7 +1543,6 @@ document.addEventListener('click',async e=>{
   if(a==='view'){UI.view=+v;render();return;}
   if(a==='vtx'&&UI.pickV){const r=UI.pickV.res;UI.pickV=null;r(v);return;}
   if(a==='vcancel'&&UI.pickV){const r=UI.pickV.rej;UI.pickV=null;r(CANCEL);return;}
-  if(a==='leave'){leave();return;}
   if(a==='help'){showHelp();return;}
   if(a==='modhelp'){showMods();return;}
   if(a==='modguide'){showModGuide();return;}
