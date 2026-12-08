@@ -663,7 +663,7 @@ async function stateIdeas(p){
   // 행동칸을 고른 뒤: 일반 아이디어 몇 개 → 기발한 아이디어 몇 개 순서로 묻는다 (합계 1~최대, 기발한 아이디어만도 가능)
   const maxN=Math.min(2+gm(p),p.ideaSup+p.bright);
   const nOpts=[];for(let k=0;k<=Math.min(maxN,p.ideaSup);k++)if(k>=1||p.bright>=1)nOpts.push(k);
-  const nn0=nOpts.length>1?await ask('일반 아이디어 배치 수 (공급 '+p.ideaSup+'개)',nOpts.map(k=>({k,t:`일반 ${k}개`}))):nOpts[0];
+  const nn0=nOpts.length>1?await ask('일반 아이디어 배치 수 (아이디어 말 '+p.ideaSup+'개)',nOpts.map(k=>({k,t:`일반 ${k}개`}))):nOpts[0];
   const bLo=nn0===0?1:0,bHi=Math.min(maxN-nn0,p.bright),bOpts=[];for(let k=bLo;k<=bHi;k++)bOpts.push(k);
   const bb0=bOpts.length>1?await ask('기발한 아이디어 배치 수 (보유 '+p.bright+'개)',bOpts.map(k=>({k,t:`기발한 ${k}개`}))):bOpts[0];
   const b=bb0,n=nn0+bb0;
@@ -708,10 +708,11 @@ function ovFx(l){const o=ovOf(l);if(!o)return null;const [d,k]=OVT[o.t],fx=BOARD
   return o.g?[fx[0],{gain:['treat1']},fx[2]]:fx;}
 async function claimLocBonus(p,l){
   const FX=ovFx(l)||BOARD.locBonus[l];
-  const slot=await ask('빈 장소 보너스 칸'+(G.ov?' (장소 덮개)':''),G.locB[l].map((x,j)=>({k:j,t:`${j+1}번 칸: ${fxHTML(FX[j])}`,dis:x!=null})));
+  UI.bonusLoc=l; // (튜토리얼이 고른 장소의 보너스 칸을 가리키는 데 써요)
+  let slot;try{slot=await ask('빈 장소 보너스 칸'+(G.ov?' (장소 덮개)':''),G.locB[l].map((x,j)=>({k:j,t:`${j+1}번 칸: ${fxHTML(FX[j])}`,dis:x!=null})));}finally{UI.bonusLoc=null;}
   G.locB[l][slot]=p.id;useToken(p,DISTRICT[l]);await runFx(p,FX[slot]);
 }
-function canPlaceIdea(p){ // 지금 아이디어를 새로 놓을 수 있나 (공급/기발한 아이디어가 있고, 비어 있는 자리에 아직 안 쓴 행동칸이 닿는가)
+function canPlaceIdea(p){ // 지금 아이디어를 새로 놓을 수 있나 (아이디어 말/기발한 아이디어가 있고, 비어 있는 자리에 아직 안 쓴 행동칸이 닿는가)
   if(p.ideaSup<1&&p.bright<1)return false;
   const used=G.table.filter(x=>x.o===p.id).flatMap(x=>x.act2!=null?[x.act,x.act2]:[x.act]);
   for(let vx=0;vx<4;vx++)for(let vy=0;vy<4;vy++){if(blocked(vx,vy)||G.table.some(x=>x.vx===vx&&x.vy===vy))continue;if(adjActs(vx,vy).some(a=>!used.includes(a)))return true;}
@@ -1004,7 +1005,7 @@ async function rendezvous(p){
   if(p.ideaLock===3&&placed>=2)throw Object.assign(new Error('아이디어를 하나도 해금하지 못했다면 3곳 중 2곳에만 놓을 수 있어요'),{});
   const opts=G.rdv.map((r,i)=>({k:i,t:`요건: ${BOARD.rdvReq.find(x=>x.id===r.req).t}`,sub:`효과: ${BOARD.rdvEff.find(x=>x.id===r.eff).t}`,dis:r.pl.includes(p.id)||!rdvOk(p,r.req)}));
   const k=await ask('랑데부 목표에 아이디어 놓기',opts);
-  const src=[];if(p.ideaSup>0)src.push({k:'s',t:`내 아이디어 공급에서 (보유 ${p.ideaSup})`});
+  const src=[];if(p.ideaSup>0)src.push({k:'s',t:`내 아이디어 말에서 (보유 ${p.ideaSup})`});
   const mine=G.table.filter(x=>x.o===p.id&&x.n-x.b>0);if(mine.length)src.push({k:'t',t:'회의 테이블에 놓은 내 아이디어에서'});
   if(!src.length)throw Object.assign(new Error('놓을 아이디어가 없어요'),{});
   const sk=src.length===1?src[0].k:await ask('아이디어를 어디서 가져올까요?',src);
@@ -1405,7 +1406,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='rdvsel'){cons
 const ROUTINE_ANY=(p)=>[hasR(p,4)?`<button data-a="any" data-v="f">억제 → ☕ (플로게)</button>`:'',hasR(p,10)?`<button data-a="any" data-v="k">저심도 이동 (카프카)</button>`:''].join('');
 const hasLv=(p,l)=>'GFP'.split('').some(q=>p.dial[q][l]>0);
 function resChips(p){
-  return `<span class="res"><span class="chip" title="점수">🏆<b>${p.vp}</b></span><span class="chip" title="평판">⭐<b>${p.rep}</b></span><span class="chip" title="커피">☕<b>${p.coffee}</b></span><span class="chip" title="하트 모양 상자">💚<b>${p.hsb}</b></span><span class="chip" title="기발한 아이디어">💡<b>${p.bright}</b></span><span class="chip" title="아이디어 공급"><img class="ti" src="${im('idea_'+p.color)}"><b>${p.ideaSup}</b></span><span class="chip" title="다이얼 통찰 / 중앙 통찰"><img class="ti" src="${im('ins_clear')}"><b>${totalIns(p)}</b><small>(중앙 ${p.res})</small></span>${NM()?`<span class="chip" title="광기">🌀<b>${p.madness}</b></span>`:''}</span>`;
+  return `<span class="res"><span class="chip" title="점수">🏆<b>${p.vp}</b></span><span class="chip" title="평판">⭐<b>${p.rep}</b></span><span class="chip" title="커피">☕<b>${p.coffee}</b></span><span class="chip" title="하트 모양 상자">💚<b>${p.hsb}</b></span><span class="chip" title="기발한 아이디어">💡<b>${p.bright}</b></span><span class="chip" title="아이디어 말"><img class="ti" src="${im('idea_'+p.color)}"><b>${p.ideaSup}</b></span><span class="chip" title="다이얼 통찰 / 중앙 통찰"><img class="ti" src="${im('ins_clear')}"><b>${totalIns(p)}</b><small>(중앙 ${p.res})</small></span>${NM()?`<span class="chip" title="광기">🌀<b>${p.madness}</b></span>`:''}</span>`;
 }
 function actionsHTML(){ // 상단 고정 행동바
   if(G.over)return finalHTML();

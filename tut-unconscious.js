@@ -22,11 +22,16 @@ function startUMTutorial(){
       if(t.includes('시작 노트 타일')&&o.k!==FIX_TILE)return tail+' — 주황색으로 표시된 타일을 골라 주세요.';
       if(t.includes('시작 타일을 놓을 칸')&&o.k!==0)return tail+' — 주황색으로 표시된 첫 번째 칸에 놓아 주세요.';
       if(t.includes('말풍선 꼬리')&&o.k!==6)return tail+' — 「성장·자유·열정 저심도 생성」 행동을 골라 주세요.';
+      if(t.includes('끌어올릴 통찰')&&prepActive()&&raiseKey()&&o.k!==raiseKey())return tail+' — 주황색으로 표시된 통찰을 골라 주세요.';
+      if(t.includes('내담자 치료 (')&&myCl()&&o.k!==0)return tail+' — 첫 번째 내담자(방 1)를 골라 주세요.';
       if(t.includes('일반 아이디어 배치')&&o.k!==2)return tail+' — 「일반 2개」를 골라 주세요.';
     }
     if(a==='vtx'&&UI.pickV&&G.round===1&&!me().acted){if(!vtxList().some(x=>x.dataset.v===el.dataset.v))return tail+' — 반짝이는 꼭짓점을 눌러 주세요.';}
     if(G.phase==='play'&&!UI.prompt&&!UI.pickV&&!UI.busy&&['recall','treat','rdv','end','ideas'].includes(a)){
       if(guide1()&&a!=='ideas')return tail+' — 지금은 [아이디어 제시]를 눌러 주세요.';
+      if(prepActive()){
+        if(readyToTreat()&&a!=='treat')return tail+' — 필요한 통찰이 모였어요. [내담자 치료]를 눌러 주세요.';
+        if(!readyToTreat()&&nextRaise()&&me().coffee>=2)return tail+' — 먼저 자유행동 ▾ → [☕2 끌어올리기]로 필요한 통찰을 만들어 보세요.';}
       if(guide2()&&a!=='recall')return tail+' — 지금은 [아이디어 회수]를 눌러 주세요.';
     }
     return null;
@@ -44,13 +49,59 @@ function startUMTutorial(){
   const guide2=()=>myTurn()&&mineOnTable()&&!me().acted;
   const restP=()=>G&&G.phase==='play'&&(ptitle('휴식 보너스')()||ptitle('빈 장소 보너스')()||ptitle('가져올 타일')()||ptitle('타일을 놓을 칸')());
   const guide3=()=>myTurn()&&!me().acted&&!mineOnTable()&&G.round>=2;
+  // 지도 위쪽 「평판 트랙」 보상 띠를 가리키는 투명 칸 (지도가 다시 그려져도 다시 만들어요)
+  const repTrack=()=>{const w=document.querySelector('.ctw');if(!w)return null;let e=w.querySelector('.tut-rt');if(!e){e=document.createElement('div');e.className='tut-rt';e.style.cssText='position:absolute;left:19%;top:6.5%;width:61%;height:13%;pointer-events:none';w.appendChild(e);}return e;};
+  // 선택창에서 정해 준 버튼(옵션 k가 같은 것)을 가리켜요
+  const optBtn=k=>()=>{if(!UI.prompt)return null;const i=UI.prompt.opts.findIndex(o=>o.k===k);return (i>=0&&document.querySelector('.abar [data-a="pk"][data-v="'+i+'"]'))||document.querySelector('.abar');};
+  // 회의 테이블 오른쪽의 「잉크병 그림」 중 vy번째 줄(위에서 vy+1번째)을 가리키는 투명 칸 (이미지 좌표 1467×1072 기준)
+  const inkRowEl=vy=>{const w=document.querySelector('.mtw');if(!w||vy==null||vy<0)return null;
+    const cls='tut-ik'+vy;let e=w.querySelector('.'+cls);
+    if(!e){w.querySelectorAll('[class^="tut-ik"]').forEach(x=>x.remove());e=document.createElement('div');e.className=cls;
+      const cy=[420,580,740,908][vy];e.style.cssText='position:absolute;pointer-events:none;left:'+(1228/1467*100)+'%;width:'+(110/1467*100)+'%;top:'+((cy-52)/1072*100)+'%;height:'+(104/1072*100)+'%';w.appendChild(e);}
+    return e;};
+  const myRowVy=()=>{const t=G&&G.table.filter(x=>x.o===me().id);return t&&t.length?t[t.length-1].vy:null;};
+  const inkSel=()=>inkRowEl(myRowVy())||document.querySelector('.abar');
+  // 지도에서 장소 l의 「장소 보너스 칸 3개」 상자를 가리키는 투명 칸 (지도 좌표 2000×1427, CT.lb 사용)
+  const locBoxEl=l=>{const w=document.querySelector('.ctw');if(!w||!CT.lb[l])return null;const cls='tut-lb-'+l;let e=w.querySelector('.'+cls);
+    if(!e){w.querySelectorAll('[class^="tut-lb-"]').forEach(x=>x.remove());e=document.createElement('div');e.className=cls;const [lx,ys]=CT.lb[l];
+      e.style.cssText='position:absolute;pointer-events:none;left:'+((lx-70)/2000*100)+'%;width:'+(140/2000*100)+'%;top:'+((ys[0]-60)/1427*100)+'%;height:'+((ys[2]-ys[0]+120)/1427*100)+'%';w.appendChild(e);}
+    return e;};
+  const restSel=()=>{
+    if(UI.prompt&&String(UI.prompt.title).includes('빈 장소 보너스')&&UI.bonusLoc)return locBoxEl(UI.bonusLoc);
+    if(UI.prompt&&String(UI.prompt.title).includes('휴식 보너스')){const ls=UI.prompt.opts.filter(o=>String(o.k)[0]==='L').map(o=>String(o.k).slice(1));
+      if(ls.length===1)return locBoxEl(ls[0]);return document.querySelector('.ctw');}
+    return document.querySelector('.abar');};
+  const actedIdle=()=>G&&G.phase==='play'&&canAct()&&!UI.prompt&&!UI.pickV&&!UI.busy&&P().acted;
+  const logText='방금 한 행동의 결과는 <b>📜 기록</b>에 한 줄씩 남아요 (누가 무엇을 얻었는지, 잉크병 이동, 평판 변화 등). AI가 한 일도 여기서 볼 수 있어요.<ul><li>이해가 안 되는 일이 생기면 <b>기록을 먼저 확인</b>하세요.</li><li>확인했으면 이어서 <b>[턴 종료]</b>를 눌러요.</li></ul>';
+  /* ===== 치료 준비 안내: 필요한 통찰 확인 → 끌어올리기 → 내담자 치료 ===== */
+  const myCl=()=>{const c=me().cl[0];return c&&c.dr.length===2?c:null;}; // 아직 한 번도 치료 안 한 첫 내담자
+  const prepActive=()=>G&&G.phase==='play'&&!G.over&&G.round>=2&&!!myCl()&&!me().acted&&!mineOnTable();
+  const dreamCost=()=>{const c=myCl();return c?dreamOf(c.dr[1]).cost:[];};
+  const tokName=t=>LVN[+t[1]-1]+' '+QN[t[0]];
+  const readyToTreat=()=>prepActive()&&canPay(me(),dreamCost());
+  const nextRaise=()=>{ // 비용을 맞추려면 지금 끌어올려야 하는 칸 (한 번에 한 단계)
+    const cost=[...dreamCost()].sort((a,b)=>+b[1]-+a[1]);const d=JSON.parse(JSON.stringify(me().dial));
+    for(const t of cost){const q=t[0],lv=+t[1]-1;if(q==='A')return null;let ok=false;
+      for(let l=lv;l<3&&!ok;l++)if(d[q][l]>0){d[q][l]--;ok=true;}
+      if(ok)continue;
+      for(let b=lv-1;b>=0;b--)if(d[q][b]>0)return{q,l:b,tok:t};
+      return null;}
+    return null;};
+  const raiseKey=()=>{const n=nextRaise();return n?n.q+n.l:null;};
+  const dialText=()=>'GFP'.split('').map(q=>QN[q]+' '+[0,1,2].map(l=>LVN[l][0]+me().dial[q][l]).join('/')).join(' · ');
+  // 첫 번째 내담자 방에서 지금 치료할 꿈 카드(맨 위 발현몽)
+  const dreamEl=()=>{const st=document.querySelector('.cdw.room .dstack');return (st&&st.firstElementChild)||document.querySelector('.cdw.room')||null;};
+  let coffee0=null;
+  const raiseDone=()=>coffee0==null?0:Math.max(0,Math.floor((coffee0-me().coffee)/2));
+  const needRaiseCond=i=>()=>prepActive()&&!!nextRaise()&&me().coffee>=2&&raiseDone()===i&&!UI.prompt&&!UI.pickV&&!UI.busy;
+  const freeBtn=()=>UI.freeOpen?(document.querySelector('[data-a="any"][data-v="e"]')||document.querySelector('.abar')):(document.querySelector('[data-a="freemenu"]')||document.querySelector('.abar'));
   const first=()=>G&&G.phase==='play'; // 본 게임이 시작된 뒤
   Tut.start({id:'um',tips:[
     /* ================= 1. 게임 소개 ================= */
     {id:'welcome',block:true,when:()=>G&&!!G.players,title:'📘 무의식 튜토리얼에 오신 걸 환영해요',
      text:'AI 1명과 <b>같은 판</b>(시작 카드와 타일이 매번 똑같아요)을 직접 하면서, 필요한 순간마다 설명해 드려요.<ul><li><b>주황색 테두리</b>로 반짝이는 곳이 지금 설명하는 부분이에요.</li><li>카드의 <b>[알겠어요]</b>를 누르면 다음 설명이 나와요. 놓친 설명은 <b>[안내 목록]</b>에서 다시 볼 수 있어요.</li><li>연습이니 마음껏 해 보세요. 위쪽 「나가기」로 언제든 끝낼 수 있어요.</li></ul>'},
     {id:'goal',block:true,when:()=>G&&!!G.players,title:'🎯 이 게임은 이런 게임이에요',
-     text:'당신은 <b>정신분석가</b>예요. 해야 할 일은 크게 세 가지:<ol><li><b>내담자 치료</b> — 내담자의 꿈을 치료(💚 칸을 채움)해서 <b>완치 점수</b>를 얻어요.</li><li><b>통찰 모으기</b> — 아이디어를 회의 테이블에 놓아 <b>통찰</b>을 만들고, 그걸 치료 비용으로 써요.</li><li><b>평판 쌓기</b> — 목표를 달성해서 <b>평판</b>을 올려요. 평판은 <b>프로이트를 움직이고, 게임의 끝을 정해요</b>.</li></ol>모든 점수를 합쳐 가장 높은 사람이 이겨요.'},
+     text:'당신은 <b>정신분석가</b>예요. 해야 할 일은 크게 세 가지:<ol><li><b>내담자 치료</b> — 내담자의 꿈을 치료(💚 칸을 줄여 0으로)해서 <b>완치 점수</b>를 얻어요.</li><li><b>통찰 모으기</b> — 아이디어를 회의 테이블에 놓아 <b>통찰</b>을 만들고, 그걸 치료 비용으로 써요.</li><li><b>평판 쌓기</b> — 목표를 달성해서 <b>평판</b>을 올려요. 평판은 <b>프로이트를 움직이고, 게임의 끝을 정해요</b>.</li></ol>모든 점수를 합쳐 가장 높은 사람이 이겨요.'},
 
     /* ================= 2. 게임 준비 ================= */
     {id:'clientrule',block:true,when:()=>G&&G.phase==='draftC',title:'🛋️ 내담자와 "치료 칸 수" — 먼저 알아 두세요',
@@ -68,59 +119,90 @@ function startUMTutorial(){
 
     /* ================= 3. 보드 둘러보기 (내 차례가 되면 차례로) ================= */
     {id:'turn',when:myTurn,sel:'.abar',title:'④ 내 차례 — 이 막대가 행동 막대예요',
-     text:'게임 화면 위쪽의 <b>행동 막대</b>에서 모든 행동을 해요. 내 차례에는 <b>주 행동을 딱 하나</b>만 해요:<ul><li><b>아이디어 제시</b> — 회의 테이블에 아이디어를 놓고 행동을 발동</li><li><b>아이디어 회수</b> — 놓았던 아이디어를 되찾고 <b>휴식 보너스</b> 받기</li><li><b>내담자 치료</b> — 통찰을 내고 내담자의 💚 칸 채우기</li></ul><b>자유행동</b>은 주 행동 전후 언제든 할 수 있어요. 다 했으면 <b>[턴 종료]</b>를 눌러요.'},
+     text:'게임 화면 위쪽의 <b>행동 막대</b>에서 모든 행동을 해요. 내 차례에는 <b>주 행동을 딱 하나</b>만 해요:<ul><li><b>아이디어 제시</b> — 회의 테이블에 아이디어를 놓고 행동을 발동</li><li><b>아이디어 회수</b> — 놓았던 아이디어를 되찾고 <b>휴식 보너스</b> 받기</li><li><b>내담자 치료</b> — 통찰을 내고 내담자의 💚 칸 줄이기</li></ul><b>자유행동</b>은 주 행동 전후 언제든 할 수 있어요. 다 했으면 <b>[턴 종료]</b>를 눌러요.'},
     {id:'table',when:myTurn,sel:'.mtw',title:'⑤ 회의 테이블 — 아이디어를 놓는 곳',
-     text:'아이디어(내 말)를 판의 <b>꼭짓점</b>에 놓아요. 놓으면 그 꼭짓점을 둘러싼 <b>행동칸</b> 중 하나를 골라 <b>말풍선 꼬리</b>로 가리켜요. 그 행동이 발동돼요.<ul><li>☕1 / ☕2 / ☕3 → <b>노트 타일</b> 받기 (커피를 많이 낼수록 좋은 타일)</li><li><b>끌어올리기 2회 + 이동 1회</b> (통찰 다이얼 조작)</li><li><b>연구 카드</b> 사용·획득 / 논문 발표</li><li><b>교수</b> 이동 / 프로이트가 있는 장소로 이동</li><li><b>저심도 통찰 3개 생성</b> (성장·자유·열정)</li><li><b>프로이트</b> 1~3칸 이동</li></ul>같은 행동칸을 가리킨 아이디어가 이미 있으면 그 칸은 쓸 수 없어요.'},
+     text:'아이디어(내 말)를 판의 <b>꼭짓점</b>에 놓아요. 놓으면 그 꼭짓점을 둘러싼 <b>행동칸</b> 중 하나를 골라 <b>말풍선 꼬리</b>로 가리켜요. 그 행동이 발동돼요.<ul><li>☕1 / ☕2 / ☕3 → <b>노트 타일</b> 받기 (커피를 많이 낼수록 좋은 타일)</li><li><b>끌어올리기 2회 + 이동 1회</b> (통찰 다이얼 조작)</li><li><b>연구 카드</b> 사용·획득 / 논문 발표</li><li><b>교수 이동</b>: 시계 방향으로 <b>1칸 또는 2칸</b>, 또는 <b>프로이트가 있는 장소로 바로</b> 이동 (이동한 장소의 효과가 발동돼요)</li><li><b>저심도 통찰 3개 생성</b> (성장·자유·열정)</li><li><b>프로이트</b> 1~3칸 이동</li></ul>같은 행동칸을 가리킨 내 아이디어가 이미 있으면 그 칸은 쓸 수 없어요.'},
     {id:'city',when:myTurn,sel:'.ctw',title:'⑥ 빈(Wien) 지도 — 프로이트와 6개 장소',
      text:'지도의 <b>프로이트 말</b>은 6개 장소를 <b>시계 방향</b>으로 돌아요.<ul><li>프로이트가 어떤 장소에 <b>도착하면 그 장소의 효과</b>가 발동돼요 (이동시킨 사람이 받아요).</li><li>프로이트는 <b>① 테이블의 「프로이트 이동」 행동</b>, 또는 <b>② 평판이 오를 때 특정 칸에 도달하면</b> 움직여요.</li><li>지도 옆의 <b>평판 트랙</b>은 아래에서 따로 설명할게요.</li></ul>장소는 <b>교수</b>가 있는 곳에 따라 쓸 수 있는 보너스·태그가 달라요.'},
     {id:'goals',when:myTurn,sel:'.gbox',title:'⑦ 장소 목표 — 달성하면 "평판"을 얻어요',
-     text:'<b>목표 카드</b>는 조건을 가장 먼저 맞춘 사람이 가져가요 (예: 사례연구 내담자 2명 완치, 논문 2개 발표, 노트 2열 완성 …).<ul><li>⚠️ 목표 달성의 보상은 <b>점수가 아니라 「평판 +1」</b>이에요!</li><li>같은 목표는 한 번만 달성할 수 있으니 <b>먼저 맞추는 게 중요</b>해요.</li><li>목표에 적힌 <b>장소 태그</b>는 최종 점수의 「서로 다른 장소 태그」 계산에도 쓰여요.</li></ul>'},
-    {id:'rep',when:myTurn,sel:'.ctw',title:'⭐ 평판이 오르면 일어나는 일 (중요!)',
-     text:'<b>내 평판이 +1</b> 오르면, 그와 <b>동시에 프로이트의 평판도 +1</b> 올라요. 둘이 <b>같이 전진</b>해요.<ul><li><b>내 평판</b>이 높을수록 <b>「평판 효과」</b>(잉크병 마지막 칸 등)를 발동할 때 받는 <b>점수·커피·행동</b>이 커져요 (평판 1~3: 3점, 4~6: 6점, 7~9: 10점). 내 평판이 <b>9 이상</b>이면 더 못 오르는 대신 <b>+3점</b>을 받아요.</li><li><b>프로이트 평판</b>(트랙 위의 공용 말)은 모두가 함께 올려요. <b>2·3·4·7·8·9칸에 새로 도달</b>하면 프로이트가 <b>도시에서 한 칸 이동</b>해 그 장소 효과가 발동해요. (내 평판이 이 칸에 도달해도 마찬가지예요.)</li><li><b>프로이트 평판이 10</b>이 되면 <b>종료 신호</b>! 올린 사람은 <b>+3점</b>, 그리고 <b>이번 라운드 + 한 라운드 더</b> 하고 게임이 끝나요.</li></ul>'},
+     text:'<b>목표 카드</b>는 조건을 가장 먼저 맞춘 사람이 가져가요 (예: 사례연구 내담자 2명 완치, 논문 2개 발표, 노트 2열 완성 …).<ul><li>⚠️ 목표 달성의 보상은 <b>점수가 아니라 「평판 +1」</b>이에요!</li><li>각 목표는 한 명만 달성할 수 있으니 <b>먼저 맞추는 게 중요</b>해요.</li><li>목표에 적힌 <b>장소 태그</b>는 최종 점수의 「서로 다른 장소 태그」 계산에도 쓰여요.</li></ul>'},
+    {id:'rep',when:myTurn,sel:repTrack,title:'⭐ 평판이 오르면 일어나는 일 (중요!)',
+     text:'<b>내 평판이 +1</b> 오르면, 그와 <b>동시에 프로이트의 평판도 +1</b> 올라요. 둘이 <b>같이 전진</b>해요.<ul><li><b>내 평판</b>이 높을수록 <b>「평판 효과」</b>(잉크병 마지막 칸 등)를 발동할 때 받는 <b>점수·커피·행동</b>이 커져요 (<b>평판 0: 1점+☕2, 평판 1~3: 3점+☕1, 4~6: 6점, 7~9: 10점</b> — 지도 위쪽의 <b>주황색 띠</b>가 평판 트랙 보상이에요). 내 평판이 <b>9 이상</b>이면 더 못 오르는 대신 <b>+3점</b>을 받아요.</li><li><b>프로이트 평판</b>(트랙 위의 공용 말)은 모두가 함께 올려요. <b>2·3·4·7·8·9칸에 새로 도달</b>하면 프로이트 말이 <b>도시에서 시계 방향으로 한 칸 이동</b>해요. (내 평판이 이 칸에 도달해도 마찬가지예요.) 이때는 <b>장소 효과가 발동하지 않아요</b> — 대신 프로이트가 선 장소가 바뀌어서 <b>「프로이트가 있는 장소로 이동」</b> 행동의 목적지와 <b>장소 효과의 인물 수</b>가 달라져요.</li><li><b>프로이트 평판이 10</b>이 되면 <b>종료 신호</b>! 올린 사람은 <b>+3점</b>, 그리고 <b>이번 라운드 + 한 라운드 더</b> 하고 게임이 끝나요.</li></ul>'},
     {id:'repend',when:myTurn,sel:'.ctw',title:'🏁 평판과 최종 점수',
      text:'게임이 끝나면 <b>평판 순위</b>로 보너스를 받아요: <b>평판 1위는 (논문 수 + 완치 수) × 2점</b>, <b>2위는 × 1점</b>, 그 아래는 0점. 동점이면 <b>먼저 그 평판에 오른 사람</b>이 앞서요.<br>그래서 평판은 <b>① 프로이트를 움직이고 ② 게임을 끝내는 시계이고 ③ 최종 점수의 열쇠</b>예요. 너무 늦게 올리면 손해예요!'},
     {id:'treat',when:myTurn,sel:box('논문'),title:'⑧ 논문 — 발표해서 점수 얻기',
-     text:'<b>논문</b>은 <b>연구 카드 / 테이블 행동</b>으로 <b>발표</b>해요. 논문 수는 <b>평판 순위 보너스</b>(위 설명)와 <b>목표 「논문 2개 발표」</b>에도 쓰여요. 필요한 통찰(비용)이 있으니 확인해 보세요.'},
+     text:'<b>논문</b>은 <b>연구 카드 / 테이블 행동</b>으로 <b>발표</b>해요. 논문 수는 <b>평판 순위 보너스</b>(위 설명)와 <b>목표 「논문 2개 발표」</b>에도 쓰여요. 본인색상 통찰을 비용으로 제출해야하니 확인해 보세요.'},
     {id:'clients',when:myTurn,sel:box('내담자 · 꿈'),title:'⑨ 내담자 · 꿈 · 연구 전시',
-     text:'내담자(일반/사례연구), 발현몽, 연구 카드가 <b>전시</b>돼 있어요. 내 <b>턴 종료</b> 때 내담자 방이 비어 있으면 여기서 <b>새 내담자를 영입</b>해요. 연구 카드는 효과(손에 쥐고 쓰는 도구)를 가져요.'},
+     text:'내담자(일반/사례연구), 발현몽, 연구 카드가 <b>전시</b>돼 있어요. 내 <b>턴 종료</b> 때 내담자 방이 비어 있으면 여기서 <b>새 내담자를 영입</b>해요. 연구카드는 손에서 내려 둘 때 보너스 보상을 받아요.'},
     {id:'myboard',when:myTurn,sel:box('통찰 다이얼'),title:'⑩ 내 보드 — 통찰 다이얼',
-     text:'<b>통찰</b>은 <b>성장·자유·열정</b> 세 색, <b>저심도·중심도·고심도</b> 세 단계로 쌓여요.<ul><li>아이디어로 <b>저심도</b>를 만들고, 「끌어올리기」로 <b>중심도→고심도</b>로 올려요.</li><li>높은 단계일수록 치료 비용으로 더 많이 인정돼요.</li><li>「중앙」은 아직 아무도 안 가진 통찰 더미예요. 바닥나면 다이얼의 것을 빼서 써야 해요.</li></ul>'},
+     text:'<b>통찰</b>은 <b>성장·자유·열정</b> 세 색, <b>저심도·중심도·고심도</b> 세 단계로 쌓여요.<ul><li>아이디어로 <b>저심도</b>를 만들고, 「끌어올리기」로 <b>중심도→고심도</b>로 올려요.</li><li><b>높은 단계의 통찰은 낮은 단계 통찰 대신 사용할 수 있어요.</b></li><li>「중앙」은 내가 쓸 수 있는 <b>통찰 더미</b>예요. 처음에는 <b>기본 통찰 7개</b>로 시작하고, 바닥나면 다이얼의 것을 빼서 써야 해요.</li><li><b>본인 색상 통찰</b>은 보드에서 <b>해금</b>하면 다이얼에 추가할 수 있어요. 최대 <b>6개</b>까지 추가할 수 있어요.</li></ul>'},
     {id:'clientroom',when:myTurn,sel:box('내담자 방'),title:'⑪ 내담자 방 — 치료하는 곳',
-     text:'내가 치료 중인 <b>내담자 두 명</b>(잠재몽 + 발현몽 카드)이 있는 곳이에요. 각 꿈 카드의 <b>비용(통찰)</b>을 내면 <b>💚 칸</b>이 하나씩 채워지고, <b>모두 채우면 완치</b>예요. 완치하면 점수를 얻고 그 내담자는 <b>완치 목록</b>으로 가요. 완치 수는 <b>목표·평판 순위 보너스</b>에도 쓰여요.'},
+     text:'내가 치료 중인 <b>내담자 두 명</b>(잠재몽 + 발현몽 카드)이 있는 곳이에요. 각 꿈 카드의 <b>비용(통찰)</b>을 내면 <b>💚 칸</b>이 줄어들고(꿈 카드의 💚 수만큼), <b>0이 되면 완치</b>예요. 완치하면 점수를 얻고 그 내담자는 <b>완치 목록</b>으로 가요. 완치 수는 <b>목표·평판 순위 보너스</b>에도 쓰여요.'},
     {id:'resboard',when:myTurn,sel:box('연구 카드'),title:'⑫ 연구 카드',
-     text:'<b>손패</b>는 나만 볼 수 있어요. 카드를 <b>사용</b>하면 「사용 중」에 놓여 효과를 내요. 테이블의 「연구 카드」 행동으로 새 카드를 얻거나 사용해요.'},
+     text:'<b>손패</b>는 나만 볼 수 있어요. 카드를 <b>손에서 내려 두면(사용)</b> 「사용 중」에 놓이고, 그때 카드의 <b>보너스 보상</b>을 받아요. 테이블의 「연구 카드」 행동으로 새 카드를 얻거나 사용해요.'},
     {id:'chips',when:myTurn,sel:'.abar',title:'⑬ 맨 위 칩 읽는 법',
-     text:'행동 막대의 칩들: <b>점수 · 평판 · 커피(☕) · 하트 모양 상자(💚) · 기발한 아이디어(💡) · 공급</b>이에요.<ul><li><b>☕ 커피</b>: 자유행동·노트 타일 구입에 써요.</li><li><b>💚 하트 모양 상자</b>: 턴 종료 때 사용해 내담자 칸을 채워요. 자유행동으로 <b>2점</b>으로 바꿀 수도 있어요.</li><li><b>기발한 아이디어</b>: 공급을 줄이지 않고 놓을 수 있는 특별한 아이디어예요.</li></ul>'},
+     text:'행동 막대의 칩들: <b>점수 · 평판 · 커피(☕) · 하트 모양 상자(💚) · 기발한 아이디어(💡) · 아이디어 말</b>이에요.<ul><li><b>☕ 커피</b>: 자유행동·노트 타일 구입에 써요.</li><li><b>💚 하트 모양 상자</b>: 턴 종료 때 사용해 내담자의 💚 칸을 줄여요. 자유행동으로 <b>2점</b>으로 바꿀 수도 있어요.</li><li><b>기발한 아이디어</b>: 내 아이디어 대신 회의 테이블에 배치 할 수 있고 턴 종료시 사라져요.</li></ul>'},
 
     /* ================= 4. 따라 하기 ================= */
     {id:'g1',when:guide1,sel:'[data-a="ideas"]',title:'🔨 따라 해 보기 ① 아이디어 제시',
-     text:'첫 행동은 <b>[아이디어 제시]</b>예요. 아이디어(내 공급 3개)를 회의 테이블에 놓고 효과를 얻어요. 지금 눌러 보세요!'},
+     text:'첫 행동은 <b>[아이디어 제시]</b>예요. 아이디어 말(3개 보유중)을 회의 테이블에 놓고 효과를 얻어요. 지금 눌러 보세요!'},
     {id:'g1v',when:()=>guide1v(),until:()=>!UI.pickV,sel:vtxSel,title:'놓을 자리 고르기',
-     text:'회의 테이블의 <b>반짝이는 꼭짓점</b>을 누르세요. 이 꼭짓점은 <b>「성장·자유·열정 저심도 생성」</b> 행동칸을 가리킬 수 있어서, 통찰이 하나도 없는 지금 가장 좋아요.'},
-    {id:'g1tail',when:ptitle('말풍선 꼬리'),until:gone(ptitle('말풍선 꼬리')),sel:'.abar',title:'가리킬 행동 고르기',
+     text:'회의 테이블의 <b>반짝이는 꼭짓점</b>을 누르세요. 이 꼭짓점은 <b>「성장·자유·열정 저심도 생성」</b> 행동칸을 가리킬 수 있어서, 통찰이 하나도 없는 지금 가장 좋아요.<br><br>📌 <b>잉크병 이동 칸 수</b>는 놓는 꼭짓점의 <b>줄</b>로 정해져요. 테이블 오른쪽 끝의 <b>잉크병 그림 개수</b>가 그 줄의 이동 칸 수예요 (위에서부터 1·2·3·4번째 줄 = 1·2·3·4칸).'},
+    {id:'g1tail',when:ptitle('말풍선 꼬리'),until:gone(ptitle('말풍선 꼬리')),sel:optBtn(6),scroll:false,title:'가리킬 행동 고르기',
      text:'꼭짓점 둘레의 행동칸 중 <b>가리킬 행동</b>을 골라요. <b>「성장·자유·열정 저심도 생성」</b>을 누르세요. 한 번 가리킨 행동은 다시 못 골라요.'},
-    {id:'g1count',when:ptitle('일반 아이디어 배치'),until:gone(ptitle('일반 아이디어 배치')),sel:'.abar',title:'아이디어 몇 개?',
-     text:'<b>일반 아이디어를 몇 개</b> 놓을지 골라요. <b>개수만큼 그 행동이 여러 번</b> 발동돼요(한 번에 합쳐 최대 2개). 대신 놓은 아이디어는 <b>공급에서 빠지고</b>, 회수해야 돌아와요. <b>「일반 2개」</b>를 눌러 통찰을 두 번 받아 보세요!'},
+    {id:'g1count',when:ptitle('일반 아이디어 배치'),until:gone(ptitle('일반 아이디어 배치')),sel:optBtn(2),scroll:false,title:'아이디어 몇 개?',
+     text:'<b>일반 아이디어를 몇 개</b> 놓을지 골라요. <b>개수만큼 그 행동이 여러 번</b> 발동돼요(한 번에 합쳐 최대 2개). 대신 놓은 아이디어 말은 <b>내 손을 떠나</b> 회수해야 돌아와요. <b>「일반 2개」</b>를 눌러 통찰을 두 번 받아 보세요!'},
     {id:'bright',when:ptitle('기발한 아이디어 배치'),until:gone(ptitle('기발한 아이디어 배치')),sel:'.abar',title:'기발한 아이디어 💡',
-     text:'<b>기발한 아이디어</b>는 일반 아이디어와 같이 한 개로 세지만 내 <b>공급을 줄이지 않아요</b>. 일반을 0개로 하고 기발한 것만 놓을 수도 있어요. 지금 없으면 그냥 넘어가세요.'},
+     text:'<b>기발한 아이디어</b>는 일반 아이디어와 같이 한 개로 세지만 내 <b>아이디어 말을 쓰지 않아요</b>. 일반을 0개로 하고 기발한 것만 놓을 수도 있어요. 지금 없으면 그냥 넘어가세요.'},
+    {id:'g1inkwhy',when:()=>ptitle('번째 발동')()&&mineOnTable(),sel:inkSel,title:'🖋️ 왜 잉크병이 이만큼 움직일까?',
+     text:()=>{const vy=myRowVy(),n=vy==null?'?':BOARD.inkRows[vy];return '방금 아이디어를 놓은 곳은 테이블의 <b>위에서 '+(vy==null?'?':vy+1)+'번째 줄</b>이에요. 테이블 오른쪽 끝에 <b>주황색으로 표시된 잉크병 그림('+n+'개)</b>이 이 줄의 이동 칸 수예요.<ul><li>행동을 모두 발동한 뒤, 내 개인 보드의 <b>잉크병이 '+n+'칸</b> 움직여요.</li><li>잉크병이 도착한 칸의 <b>효과</b>를 받아요.</li><li>위쪽 줄일수록 적게 움직이고, 아래쪽 줄일수록 많이 움직여 <b>더 빨리 효과를 받아요</b>.</li></ul>';}},
     {id:'g1fire',when:ptitle('번째 발동'),until:gone(ptitle('번째 발동')),sel:'.abar',title:'행동 발동',
      text:'놓은 개수만큼 차례로 <b>발동</b>할지 물어봐요. <b>[발동]</b>을 누르면 효과를 받아요. 효과가 필요 없으면 [발동 안 함]도 돼요.'},
     {id:'g1pool',when:ptitle('중앙 통찰이 없어요'),until:gone(ptitle('중앙 통찰이 없어요')),sel:'.abar',title:'중앙 통찰이 바닥났어요',
      text:'새 통찰은 <b>중앙 더미</b>에서 가져와요. 중앙이 비면 <b>내 다이얼의 통찰 하나를 빼서</b> 쓰게 돼요(다른 색으로 바꿔 놓는 셈). 행동 전에 <b>중앙 통찰 수</b>(통찰 다이얼 제목의 숫자)를 보면 좋아요. 아무거나 골라도 돼요.'},
     {id:'g1ink',when:ptitle('잉크병'),until:gone(ptitle('잉크병')),sel:'.abar',title:'잉크병 효과',
-     text:'아이디어를 놓은 <b>줄</b>에 따라 <b>잉크병</b>이 정해진 칸만큼 움직이고, 도착한 칸의 <b>효과</b>를 받아요. <b>기발한 아이디어</b>가 있으면 1개당 이동을 ±1칸 조절할 수 있어요. 안내에 따라 효과를 눌러 마무리하세요.'},
+     text:'아이디어를 놓은 <b>줄</b>(테이블 오른쪽 잉크병 그림 개수)에 따라 <b>잉크병</b>이 정해진 칸만큼 움직이고, 도착한 칸의 <b>효과</b>를 받아요. <b>기발한 아이디어</b>가 있으면 1개당 이동을 ±1칸 조절할 수 있어요. 안내에 따라 효과를 눌러 마무리하세요.'},
+    {id:'log1',when:()=>actedIdle()&&mineOnTable(),sel:box('기록'),title:'📜 기록 확인하기',
+     text:logText},
     {id:'acted',when:()=>G&&G.phase==='play'&&canAct()&&!UI.prompt&&!UI.pickV&&P().acted,sel:'[data-a="end"]',title:'턴 종료',
      text:'주 행동을 했어요! 더 할 자유행동이 없으면 <b>[턴 종료]</b>를 눌러요. 종료하면 <b>하트 모양 상자 사용</b> → <b>내담자 영입</b> → 다음 사람 차례예요. 잘못했다면 <b>[↩ 되돌리기]</b>로 직전 행동을 취소할 수 있어요 (카드를 새로 뽑은 뒤에는 안 돼요).'},
     {id:'g2',when:guide2,sel:'[data-a="recall"]',title:'😴 따라 해 보기 ② 아이디어 회수',
-     text:'테이블에 놓아 둔 아이디어(내 공급이 줄었어요)를 <b>되찾아야</b> 다시 쓸 수 있어요. <b>[아이디어 회수]</b>를 눌러 보세요. 회수하면 공급이 다시 채워지고, <b>휴식 보너스</b>(장소 보너스 → 노트 타일)도 받아요.'},
-    {id:'g2rest',when:restP,until:()=>!restP(),sel:'.abar',title:'휴식 보너스 → 노트 타일',
-     text:'회수의 보상이에요. ① <b>장소 보너스</b>를 하나 고르고(도서관·박물관 등), ② 그 장소의 <b>빈 보너스 칸</b>을 고르고, ③ <b>노트 타일</b>을 가져와서 ④ 내 보드(3×3)의 <b>빈칸에 놓아요</b>. 타일은 가로·세로 줄을 채우면 더 큰 효과가 생겨요. 안내대로 하나씩 눌러 보세요.'},
-    {id:'g3',when:guide3,sel:'[data-a="treat"]',title:'🛋️ 내담자 치료 (다음 목표)',
-     text:'이제 <b>[내담자 치료]</b>의 차례예요. 내담자 꿈 카드의 비용(통찰)을 내면 <b>💚 칸</b>이 하나씩 채워지고, 가득 차면 <b>완치 점수</b>를 얻어요. <b>한 번의 치료 행동에서 각 내담자는 1회씩만</b> 치료할 수 있어요. 통찰이 모이면 눌러 보세요. 아직 부족하면 위 두 행동을 반복해 통찰을 모으면 돼요!'},
+     text:'테이블에 놓아 둔 아이디어(내 아이디어 말이 줄었어요)를 <b>되찾아야</b> 다시 쓸 수 있어요. <b>[아이디어 회수]</b>를 눌러 보세요. 회수하면 아이디어 말이 다시 돌아오고, <b>휴식 보너스</b>(장소 보너스 → 노트 타일)도 받아요.'},
+    {id:'g2rest',when:restP,until:()=>!restP(),sel:restSel,title:'휴식 보너스 → 노트 타일',
+     text:'회수하면 놓아 둔 아이디어 <b>자리 수만큼 ☕</b>을 받고, 이어서 <b>휴식 보너스</b>를 받아요.<ul><li>① <b>장소 보너스 고르기</b> — 고를 수 있는 장소는 <b>내 교수가 있는 장소</b>와 <b>프로이트가 있는 장소</b> 두 곳뿐이에요 (그중 빈 보너스 칸이 남은 곳). 그래서 <b>교수를 어디에 두느냐</b>가 중요해요! 지도에서 내 교수와 프로이트 말의 위치를 확인하세요.</li><li>② 그 장소의 <b>빈 보너스 칸</b> 고르기 — 칸마다 효과가 달라요. 한 번 차지한 칸은 다른 플레이어가 쓸 수 없어요.</li><li>③ 칸에 적힌 <b>효과</b>를 받아요 (예: 노트 타일을 가져와서 내 보드 3×3의 <b>빈칸</b>에 놓기). 타일은 가로·세로 줄을 채우면 더 큰 효과가 생겨요.</li></ul><b>주황색 테두리</b>는 지금 고른 보너스가 있는 곳(지도의 <b>장소 보너스 칸</b>)이에요. 안내대로 하나씩 눌러 보세요.'},
+    {id:'log2',when:()=>actedIdle()&&!mineOnTable()&&G.round>=2,sel:box('기록'),title:'📜 기록 확인하기',
+     text:logText},
+    {id:'end2',when:()=>actedIdle()&&!mineOnTable()&&G.round>=2,sel:'[data-a="end"]',title:'턴 종료 — 회수를 마쳤어요',
+     text:'회수한 아이디어 말이 돌아왔고, 놓아 둔 자리 수만큼 ☕도 받았어요. 휴식 보너스까지 받았다면 이번 턴 행동은 끝이에요. 더 할 <b>자유행동</b>(☕2 끌어올리기 등)이 없으면 <b>[턴 종료]</b>를 눌러요.<ol><li>하트 모양 상자 사용</li><li>내담자 영입 (내담자 방이 비어 있으면)</li><li>다음 플레이어(AI) 차례</li></ol>잘못 눌렀다면 <b>[↩ 되돌리기]</b>로 직전 행동을 취소할 수 있어요.'},
+    {id:'g3need',when:()=>prepActive()&&myTurn(),sel:dreamEl,title:'🎯 치료 준비 ① 필요한 통찰 확인',
+     text:()=>{coffee0=me().coffee;const names=dreamCost().map(tokName);const ok=canPay(me(),dreamCost());
+       return '이제 <b>내담자를 치료</b>해 볼게요. 치료하려면 꿈 카드의 <b>비용(통찰)</b>을 내야 해요.<br>👉 <b>주황색으로 표시된 카드</b>가 지금 치료할 <b>발현몽</b>이에요. 카드의 <b>왼쪽(▶ 앞쪽)에 그려진 통찰 아이콘이 비용</b>이고, 오른쪽의 💚는 치료되는 칸 수예요.<ul><li>이 발현몽의 비용: <b>'+names.join(' + ')+'</b></li><li>지금 내 통찰 (저/중/고): '+dialText()+'</li></ul>'+(ok?'<b>이미 필요한 통찰이 모였어요!</b> 바로 [내담자 치료]를 눌러도 돼요.':'아직 <b>높은 단계의 통찰이 부족해요</b>. <b>높은 단계의 통찰은 낮은 단계 통찰 대신 쓸 수 있지만, 낮은 단계로 높은 단계를 대신할 수는 없어요.</b> 그래서 먼저 <b>「끌어올리기」</b>로 통찰을 한 단계씩 올려야 해요 (저심도 → 중심도 → 고심도). 다음 안내를 따라 해 보세요!');}},
+    {id:'g3raise0',when:needRaiseCond(0),until:()=>!!UI.prompt||readyToTreat(),sel:freeBtn,scroll:false,title:'⬆️ 치료 준비 ② 끌어올리기 (1번째)',
+     text:()=>{const n=nextRaise();if(!n)return '';return '<b>'+tokName(n.tok)+'</b>이(가) 필요한데 지금은 '+LVN[n.l]+' '+QN[n.q]+'뿐이에요. <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 한 단계 끌어올려 볼까요?<ol><li><b>자유행동 ▾</b>을 눌러요.</li><li><b>[☕2 끌어올리기]</b>를 눌러요 (커피 2개를 써요).</li><li>올릴 통찰로 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 골라요.</li></ol><small>(회의 테이블의 「끌어올리기 2회 + 이동 1회」 행동으로도 할 수 있어요. 이건 커피를 쓰지 않지만 주 행동을 써요.)</small>';}},
+    {id:'g3pick0',when:()=>ptitle('끌어올릴 통찰')()&&prepActive()&&!!raiseKey(),until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn(raiseKey())(),scroll:false,title:'⬆️ 올릴 통찰 고르기',
+     text:()=>{const n=nextRaise();return n?'주황색으로 표시된 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 눌러요. 한 단계 올라서 <b>'+LVN[n.l+1]+' '+QN[n.q]+'</b>이(가) 돼요.':'';}},
+    {id:'g3raise1',when:needRaiseCond(1),until:()=>!!UI.prompt||readyToTreat(),sel:freeBtn,scroll:false,title:'⬆️ 치료 준비 ② 끌어올리기 (2번째)',
+     text:()=>{const n=nextRaise();if(!n)return '';return '<b>'+tokName(n.tok)+'</b>이(가) 필요한데 지금은 '+LVN[n.l]+' '+QN[n.q]+'뿐이에요. <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 한 단계 끌어올려 볼까요?<ol><li><b>자유행동 ▾</b>을 눌러요.</li><li><b>[☕2 끌어올리기]</b>를 눌러요 (커피 2개를 써요).</li><li>올릴 통찰로 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 골라요.</li></ol><small>(회의 테이블의 「끌어올리기 2회 + 이동 1회」 행동으로도 할 수 있어요. 이건 커피를 쓰지 않지만 주 행동을 써요.)</small>';}},
+    {id:'g3pick1',when:()=>ptitle('끌어올릴 통찰')()&&prepActive()&&!!raiseKey(),until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn(raiseKey())(),scroll:false,title:'⬆️ 올릴 통찰 고르기',
+     text:()=>{const n=nextRaise();return n?'주황색으로 표시된 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 눌러요. 한 단계 올라서 <b>'+LVN[n.l+1]+' '+QN[n.q]+'</b>이(가) 돼요.':'';}},
+    {id:'g3raise2',when:needRaiseCond(2),until:()=>!!UI.prompt||readyToTreat(),sel:freeBtn,scroll:false,title:'⬆️ 치료 준비 ② 끌어올리기 (3번째)',
+     text:()=>{const n=nextRaise();if(!n)return '';return '<b>'+tokName(n.tok)+'</b>이(가) 필요한데 지금은 '+LVN[n.l]+' '+QN[n.q]+'뿐이에요. <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 한 단계 끌어올려 볼까요?<ol><li><b>자유행동 ▾</b>을 눌러요.</li><li><b>[☕2 끌어올리기]</b>를 눌러요 (커피 2개를 써요).</li><li>올릴 통찰로 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 골라요.</li></ol><small>(회의 테이블의 「끌어올리기 2회 + 이동 1회」 행동으로도 할 수 있어요. 이건 커피를 쓰지 않지만 주 행동을 써요.)</small>';}},
+    {id:'g3pick2',when:()=>ptitle('끌어올릴 통찰')()&&prepActive()&&!!raiseKey(),until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn(raiseKey())(),scroll:false,title:'⬆️ 올릴 통찰 고르기',
+     text:()=>{const n=nextRaise();return n?'주황색으로 표시된 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 눌러요. 한 단계 올라서 <b>'+LVN[n.l+1]+' '+QN[n.q]+'</b>이(가) 돼요.':'';}},
+    {id:'g3raise3',when:needRaiseCond(3),until:()=>!!UI.prompt||readyToTreat(),sel:freeBtn,scroll:false,title:'⬆️ 치료 준비 ② 끌어올리기 (4번째)',
+     text:()=>{const n=nextRaise();if(!n)return '';return '<b>'+tokName(n.tok)+'</b>이(가) 필요한데 지금은 '+LVN[n.l]+' '+QN[n.q]+'뿐이에요. <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 한 단계 끌어올려 볼까요?<ol><li><b>자유행동 ▾</b>을 눌러요.</li><li><b>[☕2 끌어올리기]</b>를 눌러요 (커피 2개를 써요).</li><li>올릴 통찰로 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 골라요.</li></ol><small>(회의 테이블의 「끌어올리기 2회 + 이동 1회」 행동으로도 할 수 있어요. 이건 커피를 쓰지 않지만 주 행동을 써요.)</small>';}},
+    {id:'g3pick3',when:()=>ptitle('끌어올릴 통찰')()&&prepActive()&&!!raiseKey(),until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn(raiseKey())(),scroll:false,title:'⬆️ 올릴 통찰 고르기',
+     text:()=>{const n=nextRaise();return n?'주황색으로 표시된 <b>'+LVN[n.l]+' '+QN[n.q]+'</b>을(를) 눌러요. 한 단계 올라서 <b>'+LVN[n.l+1]+' '+QN[n.q]+'</b>이(가) 돼요.':'';}},
+    {id:'g3ready',when:()=>readyToTreat()&&myTurn(),sel:'[data-a="treat"]',title:'🛋️ 치료 준비 ③ 이제 [내담자 치료]!',
+     text:()=>'필요한 통찰(<b>'+dreamCost().map(tokName).join(' + ')+'</b>)이 모두 모였어요. <b>[내담자 치료]</b>를 눌러요.<ul><li>치료할 내담자(방 1)를 고르면, 꿈 카드의 비용으로 통찰을 써요.</li><li>쓰고 나면 꿈 카드의 <b>💚 수만큼</b> 남은 치료 칸이 줄어요.</li><li>한 번의 치료 행동에서 각 내담자는 <b>1회씩만</b> 치료할 수 있어요.</li></ul>'},
+    {id:'g3pay',when:ptitle('사용할 통찰'),until:gone(ptitle('사용할 통찰')),sel:'.abar',title:'비용으로 낼 통찰 고르기',
+     text:'비용에 맞는 통찰을 골라요. <b>같은 조건이면 가장 낮은 단계의 통찰을 먼저</b> 써서 높은 단계는 아껴요.'},
+    {id:'g3after',when:()=>G&&G.phase==='play'&&canAct()&&!UI.prompt&&!UI.pickV&&me().acted&&me().cl[0]&&me().cl[0].dr.length===1,sel:box('내담자 방'),title:'✅ 치료했어요!',
+     text:()=>{const c=me().cl[0];return '꿈 카드를 치료해서 내담자의 남은 치료 칸이 <b>'+c.pos+'칸</b>이 됐어요. 남은 칸이 <b>3칸 이하</b>가 되면 <b>상심의 막</b>이 벗겨져 <b>카타르시스(보상)</b>를 받고, <b>0칸</b>이 되면 <b>완치 점수</b>를 얻어요. 남은 꿈 카드는 다음 턴에 치료해요. 📜 기록도 확인하고 [턴 종료]를 눌러요.';}},
 
     /* ================= 5. 상황별 안내 ================= */
     {id:'repGot',when:()=>first()&&G.players.some(p=>p.rep>=1),sel:'.ctw',title:'⭐ 평판이 올랐어요!',
-     text:'누군가 <b>평판을 얻었어요</b> (목표 달성 등). 그러면 <b>그 사람의 평판 말과 프로이트 평판이 같이 1칸 전진</b>해요. 2·3·4·7·8·9칸에 도달하면 <b>프로이트가 도시에서 한 칸 움직여</b> 장소 효과가 발동돼요. 로그(📜 기록)에서 방금 일을 확인해 보세요.'},
+     text:'누군가 <b>평판을 얻었어요</b> (목표 달성 등). 그러면 <b>그 사람의 평판 말과 프로이트 평판이 같이 1칸 전진</b>해요. 2·3·4·7·8·9칸에 도달하면 <b>프로이트 말이 도시에서 한 칸 움직여요</b> (장소 효과는 발동하지 않아요). 로그(📜 기록)에서 방금 일을 확인해 보세요.'},
     {id:'free',when:()=>!!UI.freeOpen&&canAct(),sel:'.abar',title:'자유행동',
      text:'자유행동은 <b>언제든</b>(다른 선택 도중에도) 할 수 있어요:<ul><li>☕2 → 통찰 <b>끌어올리기</b></li><li>☕2 → 통찰 <b>이동</b></li><li>☕3 → 💡 <b>기발한 아이디어</b></li><li>통찰 3단 → 💚 <b>하트 모양 상자</b></li><li>💚 → <b>2점</b></li></ul>커피(☕)를 아껴 두면 유용해요. 되돌리기 버튼으로 실수도 취소할 수 있어요.'},
     {id:'endsig',when:()=>G&&G.end&&!G.over,sel:'.abar',title:'⏰ 종료 신호! 마지막 라운드',
