@@ -580,8 +580,8 @@ async function placeTile(p,ref){
     if(k!=null)p.nb[(k/3)|0][k%3]=ref;
   }
 }
-const BNTXT=['커피 6','저심도·중심도·고심도 통찰 각 1개','기발한 아이디어 1 + 평판 트랙 발동','내 노트 타일 효과 3번 발동','연구카드 2장 획득 + 2장 사용','하트 모양 상자 2개'];
-const BNFX=[Array(6).fill('coffee'),['gen:A1','gen:A2','gen:A3'],['idea','reptrig'],['nbfx','nbfx','nbfx'],['res','res','play','play'],['hsb','hsb']];
+const BNTXT=['커피 6','저심도·중심도·고심도 통찰 각 1개','기발한 아이디어 1 + 평판 트랙 발동','원하는 장소를 3번 골라, 고른 장소마다 그 장소 효과 발동 (1번 + 내가 가진 그 장소 태그 수만큼 추가)','연구카드 2장 획득 + 2장 사용','하트 모양 상자 2개'];
+const BNFX=[Array(6).fill('coffee'),['gen:A1','gen:A2','gen:A3'],['idea','reptrig'],['locany','locany','locany'],['res','res','play','play'],['hsb','hsb']];
 const bnImg=(i,w)=>`<img src="${IMG}bn_${i+1}.webp" alt="장식용 수첩" style="width:${w||'150px'};border-radius:8px;vertical-align:middle">`;
 async function bnCheck(p){ // 수첩 첫째·둘째 열(세로줄) 완성 → 장식용 수첩 효과 즉시 (타일은 뒤집힘)
   if(!p.bn||p.bn.used)return;
