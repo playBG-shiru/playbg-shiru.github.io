@@ -10,7 +10,10 @@ function startUMTutorial(){
   advanceInk=async function(p,n){
     if(window.Tut&&Tut.active()&&G&&G.phase==='play'&&G.round===1&&!p.bot&&!p.acted)await ask('잉크병 이동 준비 — 왜 움직일까요?',[{k:1,t:'🖋️ 잉크병 '+n+'칸 이동하기'}]);
     return window.__umAdv0(p,n);};
-  window.__umFinal=0;window.__umFinalInfo=null;
+  window.__umFinal=0;
+  // AI가 턴을 시작할 때마다 난수를 '라운드·단계·자리'로 정한 값으로 다시 맞춰요 → 누가 언제 해도 AI 선택이 항상 같아요
+  if(!window.__umBot0)window.__umBot0=botTurn;
+  botTurn=async function(){try{if(Tut&&Tut.active()&&G){let h=20240607;const k=[G.round,G.phase,G.cur,(G.table||[]).length,G.fp].join('|');for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;let a=h;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}}catch(e){}return window.__umBot0.apply(this,arguments);};window.__umFinalInfo=null;
   if(window.__umPub0)publish=window.__umPub0;else window.__umPub0=publish;
   // 마지막 장면: 논문 발표 전·후에 "인용"과 "내 통찰"을 설명하는 멈춤 단계
   publish=async function(p){
@@ -27,6 +30,9 @@ function startUMTutorial(){
   /* 고정 선택: 시작 내담자 = 일반 4번 카드, 발현몽 = 일반 18번 발현몽, 시작 타일 = 6번, 놓을 칸 = 1열 첫 칸 */
   const poolIdx=()=>G.disp.pool.findIndex(c=>c.i===4);
   const manKey=()=>'d'+G.disp.manifest.indexOf(18);
+  // 휴식 보너스: 도서관을 우선, 이미 막혀 있으면 고를 수 있는 장소 / 빈 칸은 2번 → 3번 → 1번 순서로 (AI가 먼저 차지한 칸은 고를 수 없어요)
+  const restLocKey=o=>{const ks=o.map(x=>x.k);return ks.includes('LLIB')?'LLIB':(ks.find(k=>String(k)[0]==='L')||ks[0]);};
+  const restSlotKey=o=>{const ks=o.filter(x=>!x.dis).map(x=>x.k);return [1,2,0].find(k=>ks.includes(k));};
   const cl2Key=()=>{const j=G.disp.routine.findIndex(c=>c.i===11);return j>=0?'routine'+j:null;}; // 방 2에 들일 내담자 (일반 11번)
   const dr2Key=()=>{const j=G.disp.manifest.indexOf(3);return j>=0?'d'+j:null;}; // 방 2 발현몽 (3번)
   const FIX_TILE=6;
@@ -56,8 +62,8 @@ function startUMTutorial(){
         if(t.includes('발표할 논문')&&o.k!==FIN_T)return tail+' — 주황색으로 표시된 논문(보라·보라·빨강·초록)을 골라 주세요.';
       }
       if(G.round===2&&G.phase==='play'&&!me().acted){
-        if(t.includes('휴식 보너스')&&o.k!=='LLIB')return tail+' — 주황색으로 표시된 「장소 보너스: 도서관」을 골라 주세요 (내 교수가 있는 곳이에요).';
-        if(t.includes('빈 장소 보너스')&&o.k!==1)return tail+' — 주황색으로 표시된 「2번 칸」을 골라 주세요.';
+        if(t.includes('휴식 보너스')&&o.k!==restLocKey(pr.opts))return tail+' — 주황색으로 표시된 「장소 보너스」를 골라 주세요 (내 교수나 프로이트가 있는 곳이에요).';
+        if(t.includes('빈 장소 보너스')&&o.k!==restSlotKey(pr.opts))return tail+' — 주황색으로 표시된 칸을 골라 주세요.';
       }
       if(t.includes('끌어올릴 통찰')&&prepActive()&&raiseKey()&&o.k!==raiseKey())return tail+' — 주황색으로 표시된 통찰을 골라 주세요.';
       if(t.includes('내담자 치료 (')&&myCl()&&o.k!==0)return tail+' — 첫 번째 내담자(방 1)를 골라 주세요.';
@@ -203,8 +209,8 @@ function startUMTutorial(){
       else if(R1()&&t.includes('타일을 놓을 칸'))e=optEl(o=>o.k===0);
       else if(R1()&&t.includes('통찰 억제'))e=optEl(o=>o.k==='coffee');
       else if(R1()&&t.includes('잉크병 효과')){const n=inkReq1(UI.prompt.opts);const i=UI.prompt.opts.findIndex(o=>n?String(o.t).includes(n):!o.dis);if(i>=0)e=document.querySelector('.abar [data-a="pk"][data-v="'+i+'"]');}
-      else if(G.round===2&&t.includes('휴식 보너스'))e=optEl(o=>o.k==='LLIB');
-      else if(G.round===2&&t.includes('빈 장소 보너스'))e=optEl(o=>o.k===1);
+      else if(G.round===2&&t.includes('휴식 보너스')){const rk=restLocKey(UI.prompt.opts);e=optEl(o=>o.k===rk);}
+      else if(G.round===2&&t.includes('빈 장소 보너스')){const sk=restSlotKey(UI.prompt.opts);e=optEl(o=>o.k===sk);}
       else if(t.includes('잉크병 이동 준비'))e=optEl(o=>true);
       else if(t.includes('번째 발동'))e=optEl(o=>true);
       else if(t.includes('일반 아이디어 배치'))e=optEl(o=>o.k===cntNeed());
@@ -227,7 +233,11 @@ function startUMTutorial(){
     if(e)out.push(e);return out;};
   const pulseTick=()=>{try{finalInject();}catch(e){}document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{if(window.Tut&&Tut.active())pulseTargets().forEach(x=>x.classList.add('tut-pulse'));}catch(e){}};
   if(window.__umPulse)clearInterval(window.__umPulse);window.__umPulse=setInterval(pulseTick,300);
-  Tut.start({id:'um',tips:[
+  const reportErr=(id,k,e)=>{try{(window.__umTutErr=window.__umTutErr||[]).push(id+'.'+k+': '+e.message);console.error('[튜토리얼]',id,k,e);if(!window.__umTutErrShown){window.__umTutErrShown=1;toast('튜토리얼 안내 오류('+id+'): '+e.message);}}catch(_){}};
+  // 안내 하나의 계산이 실패해도 전체 안내가 멈추지 않도록 감싸 둬요
+  const safeTips=arr=>arr.map(t=>{const o=Object.assign({},t);[['when',false],['until',false],['text',''],['title',t.id],['sel',null]].forEach(([k,fb])=>{const f=t[k];if(typeof f==='function')o[k]=(...a)=>{try{return f(...a);}catch(e){reportErr(t.id,k,e);return fb;}};});return o;});
+  window.__umTutErr=[];window.__umTutErrShown=0;
+  const TIPS=[
     /* ================= 1. 게임 소개 ================= */
     {id:'welcome',block:true,when:()=>G&&!!G.players,title:'📘 무의식 튜토리얼에 오신 걸 환영해요',
      text:'AI 1명과 <b>같은 판</b>(시작 카드와 타일이 매번 똑같아요)을 직접 하면서, 필요한 순간마다 설명해 드려요.<ul><li><b>주황색 테두리</b>로 반짝이는 곳이 지금 설명하는 부분이에요.</li><li>카드의 <b>[알겠어요]</b>를 누르면 다음 설명이 나와요. 놓친 설명은 <b>[안내 목록]</b>에서 다시 볼 수 있어요.</li><li>연습이니 마음껏 해 보세요. 위쪽 「나가기」로 언제든 끝낼 수 있어요.</li></ul>'},
@@ -237,12 +247,14 @@ function startUMTutorial(){
     /* ================= 2. 게임 준비 ================= */
     {id:'clientrule',block:true,when:()=>G&&G.phase==='draftC',title:'🛋️ 내담자와 "치료 칸 수" — 먼저 알아 두세요',
      text:'<ul><li><b>내담자 카드</b>: 💚 숫자(기본 치료 칸 수)와 <b>완치 점수</b>가 적혀 있어요.</li><li><b>상심의 막</b>: 내담자 카드 위에 덮인 <b>마음의 방어막</b>이에요. 막마다 💚 숫자가 있어서 그만큼 치료 칸이 <b>더해져요</b>. 막이 벗겨질 때 받는 <b>보상</b>도 막마다 달라요.</li><li>👉 <b>필요한 치료 칸 수 = 내담자 💚 + 상심의 막 💚</b> (예: 2 + 3 = 5칸)</li><li><b>꿈 카드</b>(잠재몽·발현몽): 통찰을 내고 <b>치료</b>하면 카드의 💚 수만큼 남은 칸이 줄어요.</li><li>남은 칸이 <b>3칸</b>에 도달하는 순간 상심의 막이 벗겨져 <b>카타르시스(보상)</b>, <b>0칸</b>이 되면 <b>완치</b>해서 점수를 얻어요.</li></ul>'},
-    {id:'draftgo',when:()=>G&&(G.phase==='draftC'||G.phase==='draftT')&&canAct()&&!UI.prompt&&!UI.busy,sel:'[data-a="draft"]',title:'게임 준비',
+    {id:'draftgo',when:()=>G&&(G.phase==='draftC'||G.phase==='draftT')&&canAct()&&!UI.prompt&&!UI.busy,until:()=>!!UI.prompt,sel:'[data-a="draft"]',title:'게임 준비',
      text:'본 게임 전에 <b>① 시작 내담자 → ② 발현몽 → ③ 시작 노트 타일</b>을 차례로 골라요. 위쪽의 <b>[진행]</b> 버튼을 눌러 시작하세요.'},
     {id:'draftC',when:ptitle('시작 일반 내담자'),until:gone(ptitle('시작 일반 내담자')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+G.disp.pool.findIndex(c=>c.i===4)+'"]')||document.querySelector('.abar'),title:'① 시작 내담자 고르기 (표시된 카드)',
      text:()=>{const j=G.disp.pool.findIndex(c=>c.i===4),c=G.disp.pool[j],r=ROUTINE[4];return '<b>주황색으로 표시된 내담자</b>를 골라 주세요. 이 내담자는 💚 <b>'+r.th+'</b>칸 + 상심의 막 💚 <b>'+(c?c.g.th:'?')+'</b>칸 = <b>총 '+(r.th+(c?c.g.th:0))+'칸</b>을 치료하면 완치돼서 <b>'+r.vp+'점</b>을 얻어요. 고르면 <b>잠재몽</b> 카드 한 장이 자동으로 붙어요.<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>';}},
     {id:'draftM',when:ptitle('발현몽 카드 선택'),until:gone(ptitle('발현몽 카드 선택')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+G.disp.manifest.indexOf(18)+'"]')||document.querySelector('.abar'),title:'② 발현몽 카드 고르기 (표시된 카드)',
      text:'내담자 한 명은 <b>잠재몽(자동) + 발현몽(내가 고름)</b> 두 장의 꿈으로 치료해요. 각 선택지는 <b>비용(통찰) ▶ 💚 칸 수</b>예요: 비용을 내고 치료하면 <b>💚 수만큼</b> 남은 칸이 줄어요. <b>주황색으로 표시된 발현몽</b>(비용이 적은 💚2짜리)을 골라 주세요. 마우스를 올리면 효과 설명이 나와요.<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>'},
+    {id:'draftgoT',when:()=>G&&G.phase==='draftT'&&canAct()&&!UI.prompt&&!UI.busy,until:()=>!!UI.prompt||(G&&G.phase!=='draftT'),sel:'[data-a="draft"]',title:'게임 준비 — 마지막 선택',
+     text:'시작 내담자와 발현몽 고르기를 마쳤어요. 이제 마지막으로 <b>③ 시작 노트 타일</b>을 골라 내 보드에 놓아요. 깜빡이는 <b>[진행]</b> 버튼을 눌러 주세요.'},
     {id:'draftT',when:ptitle('시작 노트 타일'),until:gone(ptitle('시작 노트 타일')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+[...(UI.prompt?UI.prompt.opts:[])].findIndex(o=>o.k===6)+'"]')||document.querySelector('.abar'),title:'③ 시작 노트 타일 (표시된 타일)',
      text:'<b>노트 타일</b>은 내 보드(노트)에 놓는 타일이에요. 시작 타일은 <b>내 교수의 시작 장소</b>와 <b>시작 통찰</b>을 정해 줘요. <b>주황색으로 표시된 타일</b>을 골라 주세요. 고른 뒤 내 보드 <b>1열(맨 왼쪽 세로줄)의 1·2·3번째 칸 중 한 곳</b>에 놓아요.<br><small>※ 튜토리얼에서는 항상 같은 타일을 고르게 돼요.</small>'},
     {id:'draftPlace',when:ptitle('시작 타일을 놓을 칸'),until:gone(ptitle('시작 타일을 놓을 칸')),sel:'.pbw',title:'노트 보드에 놓기 (첫 번째 칸)',
@@ -328,7 +340,7 @@ function startUMTutorial(){
     {id:'g2',when:guide2,sel:'[data-a="recall"]',title:'😴 따라 해 보기 ② 아이디어 회수',
      text:'테이블에 놓아 둔 아이디어(내 아이디어 말이 줄었어요)를 <b>되찾아야</b> 다시 쓸 수 있어요. <b>[아이디어 회수]</b>를 눌러 보세요. 회수하면 아이디어 말이 다시 돌아오고, <b>휴식 보너스</b>(장소 보너스 → 노트 타일)도 받아요.'},
     {id:'g2rest',when:restP,until:()=>!restP(),sel:restSel,title:'휴식 보너스 받기',
-     text:'회수하면 놓아 둔 아이디어 <b>자리 수만큼 ☕</b>을 받고, 이어서 <b>휴식 보너스</b>를 받아요.<ul><li>① <b>장소 보너스 고르기</b> — 고를 수 있는 장소는 <b>내 교수가 있는 장소</b>와 <b>프로이트가 있는 장소</b> 두 곳뿐이에요 (그중 빈 보너스 칸이 남은 곳). 그래서 <b>교수를 어디에 두느냐</b>가 중요해요! 지도에서 내 교수와 프로이트 말의 위치를 확인하세요.</li><li>② 그 장소의 <b>빈 보너스 칸</b> 고르기 — 칸마다 효과가 달라요. 한 번 차지한 칸은 다른 플레이어가 쓸 수 없어요.</li><li>③ 칸에 적힌 <b>효과</b>를 받아요 (예: 노트 타일을 가져와서 내 보드 3×3의 <b>빈칸</b>에 놓기). 타일은 가로·세로 줄을 채우면 더 큰 효과가 생겨요.</li></ul><br>👉 <b>이번에는</b> ① <b>도서관</b>(내 교수가 있는 곳)을 고르고, ② 보너스 칸은 <b>2번 칸(성장 고심도 통찰)</b>을 골라 주세요. 주황색으로 표시돼요.<br><b>주황색 테두리</b>는 지금 고른 보너스가 있는 곳(지도의 <b>장소 보너스 칸</b>)이에요. 안내대로 하나씩 눌러 보세요.'},
+     text:'회수하면 놓아 둔 아이디어 <b>자리 수만큼 ☕</b>을 받고, 이어서 <b>휴식 보너스</b>를 받아요.<ul><li>① <b>장소 보너스 고르기</b> — 고를 수 있는 장소는 <b>내 교수가 있는 장소</b>와 <b>프로이트가 있는 장소</b> 두 곳뿐이에요 (그중 빈 보너스 칸이 남은 곳). 그래서 <b>교수를 어디에 두느냐</b>가 중요해요! 지도에서 내 교수와 프로이트 말의 위치를 확인하세요.</li><li>② 그 장소의 <b>빈 보너스 칸</b> 고르기 — 칸마다 효과가 달라요. 한 번 차지한 칸은 다른 플레이어가 쓸 수 없어요.</li><li>③ 칸에 적힌 <b>효과</b>를 받아요 (예: 노트 타일을 가져와서 내 보드 3×3의 <b>빈칸</b>에 놓기). 타일은 가로·세로 줄을 채우면 더 큰 효과가 생겨요.</li></ul><br>👉 <b>이번에는</b> ① 주황색으로 표시된 <b>장소</b>(보통 내 교수가 있는 도서관)를 고르고, ② 지도에서 <b>다른 사람이 이미 덮어 둔 칸은 쓸 수 없으니</b> 주황색으로 표시된 <b>빈 칸</b>을 골라 주세요.<br><b>주황색 테두리</b>는 지금 고른 보너스가 있는 곳(지도의 <b>장소 보너스 칸</b>)이에요. 안내대로 하나씩 눌러 보세요.'},
     {id:'log2',when:()=>actedIdle()&&!mineOnTable()&&G.round>=2,sel:box('기록'),title:'📜 기록 확인하기',
      text:logText},
     {id:'end2',when:()=>actedIdle()&&!mineOnTable()&&G.round>=2,sel:'[data-a="end"]',title:'턴 종료 — 회수를 마쳤어요',
@@ -399,5 +411,6 @@ function startUMTutorial(){
      text:'논문 2개 발표 → 목표 달성 → <b>평판 +1</b> → <b>프로이트 평판이 9에서 10으로 넘어갔어요!</b> 화면 위에 <b>빨간 표시</b>가 떴죠? 「프로이트 도착! 이번 라운드 + 한 라운드 더」라고 알려 줘요. 올린 사람(나)은 <b>+3점</b>이에요.<ul><li>이번 라운드를 끝까지 하고 <b>한 라운드를 더</b> 한 뒤 게임이 끝나요.</li><li>모든 플레이어의 <b>턴 수가 같아지도록</b> 진행돼요 (먼저 시작한 사람이 끝냈다면 뒤 순서 사람은 한 번 더 해요).</li><li>마지막 라운드에는 표시가 <b>「마지막 턴입니다 — 이번 턴이 끝나면 게임 종료」</b>로 바뀌어요.</li></ul>남은 턴에 점수를 최대한 쌓으세요 (완치·논문·노트 줄 완성!).'},
     {id:'over',when:()=>G&&G.over,title:'🏁 게임 종료',
      text:'최종 점수에는 <b>현재 점수 · 평판 레벨 · 평판 순위 보너스 · 구역 통찰 · 완성한 노트 줄 · 장소 태그 · 사례연구 · 하트 모양 상자 · 기발한 아이디어</b> 등이 반영돼요. 수고했어요! 이제 모듈과 여러 명으로 도전해 보세요.'}
-  ],onDone:()=>{Math.random=_rnd0;if(window.__umPub0)publish=window.__umPub0;window.__umFinal=0;if(window.__umAdv0)advanceInk=window.__umAdv0;clearInterval(window.__umPulse);document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{localStorage.setItem('tut_um','1');}catch(e){}}});
+  ];
+  Tut.start({id:'um',tips:safeTips(TIPS),onDone:()=>{Math.random=_rnd0;if(window.__umBot0)botTurn=window.__umBot0;if(window.__umPub0)publish=window.__umPub0;window.__umFinal=0;if(window.__umAdv0)advanceInk=window.__umAdv0;clearInterval(window.__umPulse);document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{localStorage.setItem('tut_um','1');}catch(e){}}});
 }
