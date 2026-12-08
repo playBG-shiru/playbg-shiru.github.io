@@ -7,6 +7,30 @@ function startUMTutorial(){
   (function(){let a=20240607;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})();
   UI.opts={};UI.nick='나';
   startAI(1);
+  /* 고정 선택: 시작 내담자 = 일반 4번 카드, 발현몽 = 일반 18번 발현몽, 시작 타일 = 6번, 놓을 칸 = 1열 첫 칸 */
+  const poolIdx=()=>G.disp.pool.findIndex(c=>c.i===4);
+  const manKey=()=>'d'+G.disp.manifest.indexOf(18);
+  const FIX_TILE=6;
+  const tail='튜토리얼 지시에 따라 주세요';
+  UI.tutGate=(a,v,el)=>{
+    if(!window.Tut||!Tut.active()||!G)return null;
+    const pr=UI.prompt;
+    if((a==='pk'||a==='pslot')&&pr){
+      const t=String(pr.title),o=pr.opts[+v];if(!o)return null;
+      if(t.includes('시작 일반 내담자')&&G.disp.pool[o.k]&&G.disp.pool[o.k].i!==4)return tail+' — 주황색으로 표시된 내담자 카드를 골라 주세요.';
+      if(t.includes('발현몽 카드 선택')&&o.k!==manKey())return tail+' — 주황색으로 표시된 발현몽을 골라 주세요.';
+      if(t.includes('시작 노트 타일')&&o.k!==FIX_TILE)return tail+' — 주황색으로 표시된 타일을 골라 주세요.';
+      if(t.includes('시작 타일을 놓을 칸')&&o.k!==0)return tail+' — 주황색으로 표시된 첫 번째 칸에 놓아 주세요.';
+      if(t.includes('말풍선 꼬리')&&o.k!==6)return tail+' — 「성장·자유·열정 저심도 생성」 행동을 골라 주세요.';
+      if(t.includes('일반 아이디어 배치')&&o.k!==2)return tail+' — 「일반 2개」를 골라 주세요.';
+    }
+    if(a==='vtx'&&UI.pickV&&G.round===1&&!me().acted){if(!vtxList().some(x=>x.dataset.v===el.dataset.v))return tail+' — 반짝이는 꼭짓점을 눌러 주세요.';}
+    if(G.phase==='play'&&!UI.prompt&&!UI.pickV&&!UI.busy&&['recall','treat','rdv','end','ideas'].includes(a)){
+      if(guide1()&&a!=='ideas')return tail+' — 지금은 [아이디어 제시]를 눌러 주세요.';
+      if(guide2()&&a!=='recall')return tail+' — 지금은 [아이디어 회수]를 눌러 주세요.';
+    }
+    return null;
+  };
   const box=t=>()=>[...document.querySelectorAll('.box')].find(b=>{const h=b.querySelector('h3');return h&&h.textContent.includes(t);})||null;
   const myTurn=()=>G&&G.phase==='play'&&!G.over&&canAct()&&!UI.prompt&&!UI.pickV&&!UI.busy;
   const ptitle=s=>()=>!!(UI.prompt&&String(UI.prompt.title).includes(s));
@@ -29,16 +53,18 @@ function startUMTutorial(){
      text:'당신은 <b>정신분석가</b>예요. 해야 할 일은 크게 세 가지:<ol><li><b>내담자 치료</b> — 내담자의 꿈을 치료(💚 칸을 채움)해서 <b>완치 점수</b>를 얻어요.</li><li><b>통찰 모으기</b> — 아이디어를 회의 테이블에 놓아 <b>통찰</b>을 만들고, 그걸 치료 비용으로 써요.</li><li><b>평판 쌓기</b> — 목표를 달성해서 <b>평판</b>을 올려요. 평판은 <b>프로이트를 움직이고, 게임의 끝을 정해요</b>.</li></ol>모든 점수를 합쳐 가장 높은 사람이 이겨요.'},
 
     /* ================= 2. 게임 준비 ================= */
+    {id:'clientrule',block:true,when:()=>G&&G.phase==='draftC',title:'🛋️ 내담자와 "치료 칸 수" — 먼저 알아 두세요',
+     text:'<ul><li><b>내담자 카드</b>: 💚 숫자(기본 치료 칸 수)와 <b>완치 점수</b>가 적혀 있어요.</li><li><b>상심의 막</b>: 내담자 카드 위에 덮인 <b>마음의 방어막</b>이에요. 막마다 💚 숫자가 있어서 그만큼 치료 칸이 <b>더해져요</b>. 막이 벗겨질 때 받는 <b>보상</b>도 막마다 달라요.</li><li>👉 <b>필요한 치료 칸 수 = 내담자 💚 + 상심의 막 💚</b> (예: 2 + 3 = 5칸)</li><li><b>꿈 카드</b>(잠재몽·발현몽): 통찰을 내고 <b>치료</b>하면 카드의 💚 수만큼 남은 칸이 줄어요.</li><li>남은 칸이 <b>3칸</b>에 도달하는 순간 상심의 막이 벗겨져 <b>카타르시스(보상)</b>, <b>0칸</b>이 되면 <b>완치</b>해서 점수를 얻어요.</li></ul>'},
     {id:'draftgo',when:()=>G&&(G.phase==='draftC'||G.phase==='draftT')&&canAct()&&!UI.prompt&&!UI.busy,sel:'[data-a="draft"]',title:'게임 준비',
      text:'본 게임 전에 <b>① 시작 내담자 → ② 발현몽 → ③ 시작 노트 타일</b>을 차례로 골라요. 위쪽의 <b>[진행]</b> 버튼을 눌러 시작하세요.'},
-    {id:'draftC',when:ptitle('시작 일반 내담자'),until:gone(ptitle('시작 일반 내담자')),sel:'.abar',title:'① 시작 내담자 고르기',
-     text:'<b>내담자</b>(상담받는 사람) 한 명을 골라요. 카드마다 다른 두 가지를 비교하세요:<ul><li><b>치료에 필요한 💚 칸 수</b> — 적을수록 빨리 낫지만 점수도 작은 편이에요.</li><li><b>완치했을 때 얻는 점수</b></li></ul>카드 위의 <b>상심의 막</b>은 내담자가 시작할 때 겪는 마음의 짐이에요. 고르면 <b>잠재몽</b> 카드 한 장이 자동으로 붙어요. (정답은 없어요 — 마음에 드는 걸 고르세요!)'},
-    {id:'draftM',when:ptitle('발현몽 카드 선택'),until:gone(ptitle('발현몽 카드 선택')),sel:'.abar',title:'② 발현몽 카드 고르기',
-     text:'내담자 한 명은 <b>잠재몽(자동) + 발현몽(내가 고름)</b> 두 장의 꿈으로 이루어져요.<ul><li>각 선택지는 <b>비용(통찰) ▶ 💚 칸 수</b>와 <b>완치 점수</b>로 되어 있어요.</li><li>마우스를 올리면(폰은 길게 누르면) <b>효과 설명</b>이 나와요.</li></ul>비용이 쌓을 수 있는 통찰에 맞는지 살펴보세요.'},
-    {id:'draftT',when:ptitle('시작 노트 타일'),until:gone(ptitle('시작 노트 타일')),sel:'.abar',title:'③ 시작 노트 타일',
-     text:'<b>노트 타일</b>은 내 보드(노트)에 놓는 타일이에요. 시작 타일은 두 가지를 정해 줘요:<ul><li><b>내 교수의 시작 장소</b></li><li><b>시작 통찰</b></li></ul>타일을 고른 뒤 내 보드의 <b>1열(맨 왼쪽 세로줄)의 1·2·3번째 칸 중 한 곳</b>에 놓아요.'},
-    {id:'draftPlace',when:ptitle('시작 타일을 놓을 칸'),until:gone(ptitle('시작 타일을 놓을 칸')),sel:'.pbw',title:'노트 보드에 놓기',
-     text:'내 보드의 <b>빛나는 빈칸</b>을 직접 눌러도 되고, 위 버튼을 눌러도 돼요.<ul><li>노트 보드는 <b>3×3 칸</b>이에요.</li><li><b>가로·세로 한 줄을 모두 채우면</b> 줄 보너스를 한 번 받아요. 게임이 끝날 때도 <b>완성한 줄</b>마다 점수가 있어요.</li></ul>'},
+    {id:'draftC',when:ptitle('시작 일반 내담자'),until:gone(ptitle('시작 일반 내담자')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+G.disp.pool.findIndex(c=>c.i===4)+'"]')||document.querySelector('.abar'),title:'① 시작 내담자 고르기 (표시된 카드)',
+     text:()=>{const j=G.disp.pool.findIndex(c=>c.i===4),c=G.disp.pool[j],r=ROUTINE[4];return '<b>주황색으로 표시된 내담자</b>를 골라 주세요. 이 내담자는 💚 <b>'+r.th+'</b>칸 + 상심의 막 💚 <b>'+(c?c.g.th:'?')+'</b>칸 = <b>총 '+(r.th+(c?c.g.th:0))+'칸</b>을 치료하면 완치돼서 <b>'+r.vp+'점</b>을 얻어요. 고르면 <b>잠재몽</b> 카드 한 장이 자동으로 붙어요.<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>';}},
+    {id:'draftM',when:ptitle('발현몽 카드 선택'),until:gone(ptitle('발현몽 카드 선택')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+G.disp.manifest.indexOf(18)+'"]')||document.querySelector('.abar'),title:'② 발현몽 카드 고르기 (표시된 카드)',
+     text:'내담자 한 명은 <b>잠재몽(자동) + 발현몽(내가 고름)</b> 두 장의 꿈으로 치료해요. 각 선택지는 <b>비용(통찰) ▶ 💚 칸 수</b>예요: 비용을 내고 치료하면 <b>💚 수만큼</b> 남은 칸이 줄어요. <b>주황색으로 표시된 발현몽</b>(비용이 적은 💚2짜리)을 골라 주세요. 마우스를 올리면 효과 설명이 나와요.<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>'},
+    {id:'draftT',when:ptitle('시작 노트 타일'),until:gone(ptitle('시작 노트 타일')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+[...(UI.prompt?UI.prompt.opts:[])].findIndex(o=>o.k===6)+'"]')||document.querySelector('.abar'),title:'③ 시작 노트 타일 (표시된 타일)',
+     text:'<b>노트 타일</b>은 내 보드(노트)에 놓는 타일이에요. 시작 타일은 <b>내 교수의 시작 장소</b>와 <b>시작 통찰</b>을 정해 줘요. <b>주황색으로 표시된 타일</b>을 골라 주세요. 고른 뒤 내 보드 <b>1열(맨 왼쪽 세로줄)의 1·2·3번째 칸 중 한 곳</b>에 놓아요.<br><small>※ 튜토리얼에서는 항상 같은 타일을 고르게 돼요.</small>'},
+    {id:'draftPlace',when:ptitle('시작 타일을 놓을 칸'),until:gone(ptitle('시작 타일을 놓을 칸')),sel:'.pbw',title:'노트 보드에 놓기 (첫 번째 칸)',
+     text:'내 보드의 <b>빛나는 빈칸</b>(1열의 1~3번째 칸)이 놓을 수 있는 자리예요. 튜토리얼에서는 <b>맨 위 첫 번째 칸</b>에 놓아 주세요 (위 버튼 [1열 · 1번째 칸]이나 보드의 칸을 눌러요).<ul><li>노트 보드는 <b>3×3 칸</b>이에요.</li><li><b>가로·세로 한 줄을 모두 채우면</b> 줄 보너스를 받아요. 게임이 끝날 때도 <b>완성한 줄</b>마다 점수가 있어요.</li></ul>'},
 
     /* ================= 3. 보드 둘러보기 (내 차례가 되면 차례로) ================= */
     {id:'turn',when:myTurn,sel:'.abar',title:'④ 내 차례 — 이 막대가 행동 막대예요',

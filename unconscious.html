@@ -570,7 +570,7 @@ async function placeTile(p,ref){
   for(let r=0;r<3;r++){const c=p.nb[r].findIndex(x=>x==null);if(c<0)continue;if(BOARD.col3NeedsCured&&c===2&&col3>p.cured.length)continue;vac.push({r,c});}
   if(vac.length){
     if(!UI.bot)UI.view=p.id;
-    const k=await ask('타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',vac.map((v,i)=>({k:i,t:`1열 · ${v.r+1}번째 칸`})),{skip:'버리기',scrollTo:'.pbw',slots:vac.map(v=>({r:v.r,c:v.c}))});
+    const k=await ask('타일을 놓을 칸 — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',vac.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{skip:'버리기',scrollTo:'.pbw',slots:vac.map(v=>({r:v.r,c:v.c}))});
     if(k==null){log(`${p.name} 타일 버림`);return;}
     const {r,c}=vac[k];p.nb[r][c]=ref;checkComplete(p,r,c);await bnCheck(p);
   }else{
@@ -1071,7 +1071,7 @@ async function draftStep(){ // 시작 내담자·꿈 고르기(역순) → 시�
     const k=await ask(`${p.name}: 시작 노트 타일 (상담실 카드 ${({A:'Α',B:'Β',G:'Γ',D:'Δ'})[p.glyph]})`,topts,{noCancel:true});
     if(!UI.bot)UI.view=p.id; // 시작 타일은 1열의 1·2·3번째 칸 중 한 곳에만 배치
     const cells9=[];for(let r=0;r<3;r++)cells9.push({r,c:0});
-    const sk=await ask('시작 타일을 놓을 칸 (1열의 1~3번째 칸 중 하나) — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',cells9.map((v,i)=>({k:i,t:`행 ${v.r+1} · ${v.c+1}번째 칸`})),{noCancel:true,scrollTo:'.pbw',slots:cells9.map(v=>({r:v.r,c:v.c}))});
+    const sk=await ask('시작 타일을 놓을 칸 (1열의 1~3번째 칸 중 하나) — 아래 버튼을 누르거나, 내 보드의 빛나는 빈칸을 직접 누르세요',cells9.map((v,i)=>({k:i,t:`1열 · ${v.r+1}번째 칸`})),{noCancel:true,scrollTo:'.pbw',slots:cells9.map(v=>({r:v.r,c:v.c}))});
     const SR=cells9[sk].r,SC=cells9[sk].c;
     if(typeof k==='string'){const mi=+k.slice(1);p.nb[SR][SC]={l:4,i:mi};p.prof=BOARD.madStarts[mi].ban.loc;await putMad(p,BOARD.madStarts[mi].ban.crack);}
     else{p.nb[SR][SC]={l:0,i:k};const b=BOARD.startTiles[k].ban;p.prof=b.loc;b.ins.forEach(q=>{p.dial[q][0]++;p.res--;});}
@@ -1524,6 +1524,7 @@ function showHelp(){
 /* ------------------------------ 이벤트 ------------------------------ */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;let v=b.dataset.v;try{v=JSON.parse(v);}catch(_){}
+  if(UI.tutGate){const gm0=UI.tutGate(a,v,b);if(gm0){toast(gm0);return;}} // 튜토리얼 중에는 안내와 다른 선택을 막아요
   if(a==='pk'||a==='pslot'){$('#modal').classList.remove('on');$('#mb').classList.remove('big');answerPrompt('o',+v);return;}
   if(a==='zoommap'){const m=$('#modal');if(m.classList.contains('on')){m.classList.remove('on');$('#mb').classList.remove('big');$('#mb').onclick=null;return;}showMap();return;}
   if(a==='psk'){answerPrompt('s');return;}
