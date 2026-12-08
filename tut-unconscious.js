@@ -15,7 +15,14 @@ function startUMTutorial(){
   if(!window.__umBot0)window.__umBot0=botTurn;
   // 휴식 보너스: AI는 도서관 대신 박물관의 2번째 칸을 고르게 고정 (내가 도서관 2번째 칸을 쓸 수 있게)
   if(!window.__umRaw0)window.__umRaw0=botPickRaw;
-  botPickRaw=function(title,opts,cfg){try{if(Tut&&Tut.active()&&G){const t=String(title);if(t.includes('휴식 보너스 선택')){const m=opts.find(x=>x.k==='LMUS'&&!x.dis);window.__umAiMus=!!m;if(m)return m.k;}else if(t.includes('빈 장소 보너스 칸')&&window.__umAiMus){window.__umAiMus=false;const c=opts.find(x=>x.k===1&&!x.dis);if(c)return c.k;}}}catch(e){}return window.__umRaw0.apply(this,arguments);};
+  botPickRaw=function(title,opts,cfg){try{if(Tut&&Tut.active()&&G){const t=String(title);
+    // AI의 첫 행동: 타일 가져오기 대신 「성장·자유·열정 저심도 생성」 행동칸에 아이디어를 둬요
+    if(G.round===1&&G.players[G.cur]&&G.players[G.cur].bot&&!G.table.some(x=>x.o===G.players[G.cur].id)){
+      const gi=BOARD.actions.findIndex(a=>a.id==='gen3');
+      if(t.includes('가리킬 행동')){const m=opts.find(x=>x.k===gi&&!x.dis);if(m)return m.k;}
+      else if(t.includes('아이디어를 놓을 자리')){const m=opts.find(x=>{const [vx,vy]=String(x.k).split(',').map(Number);return !x.dis&&adjActs(vx,vy).includes(gi);});if(m)return m.k;}
+    }
+    if(t.includes('휴식 보너스 선택')){const m=opts.find(x=>x.k==='LMUS'&&!x.dis);window.__umAiMus=!!m;if(m)return m.k;}else if(t.includes('빈 장소 보너스 칸')&&window.__umAiMus){window.__umAiMus=false;const c=opts.find(x=>x.k===1&&!x.dis);if(c)return c.k;}}}catch(e){}return window.__umRaw0.apply(this,arguments);};
   botTurn=async function(){try{if(Tut&&Tut.active()&&G){let h=20240607;const k=[G.round,G.phase,G.cur,(G.table||[]).length,G.fp].join('|');for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;let a=h;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}}catch(e){}return window.__umBot0.apply(this,arguments);};window.__umFinalInfo=null;
   if(window.__umPub0)publish=window.__umPub0;else window.__umPub0=publish;
   // 마지막 장면: 논문 발표 전·후에 "인용"과 "내 통찰"을 설명하는 멈춤 단계
@@ -254,7 +261,7 @@ function startUMTutorial(){
     {id:'draftC',when:ptitle('시작 일반 내담자'),until:gone(ptitle('시작 일반 내담자')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+G.disp.pool.findIndex(c=>c.i===4)+'"]')||document.querySelector('.abar'),title:'① 시작 내담자 고르기 (표시된 카드)',
      text:()=>{const j=G.disp.pool.findIndex(c=>c.i===4),c=G.disp.pool[j],r=ROUTINE[4];return '<b>주황색으로 표시된 내담자</b>를 골라 주세요. 이 내담자는 💚 <b>'+r.th+'</b>칸 + 상심의 막 💚 <b>'+(c?c.g.th:'?')+'</b>칸 = <b>총 '+(r.th+(c?c.g.th:0))+'칸</b>을 치료하면 완치돼서 <b>'+r.vp+'점</b>을 얻어요. 고르면 <b>잠재몽</b> 카드 한 장이 자동으로 붙어요.<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>';}},
     {id:'draftM',when:ptitle('발현몽 카드 선택'),until:gone(ptitle('발현몽 카드 선택')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+G.disp.manifest.indexOf(18)+'"]')||document.querySelector('.abar'),title:'② 발현몽 카드 고르기 (표시된 카드)',
-     text:'내담자 한 명은 <b>잠재몽(자동) + 발현몽(내가 고름)</b> 두 장의 꿈으로 치료해요. 각 선택지는 <b>비용(통찰) ▶ 💚 칸 수</b>예요: 비용을 내고 치료하면 <b>💚 수만큼</b> 남은 칸이 줄어요. <b>주황색으로 표시된 발현몽</b>(비용이 적은 💚2짜리)을 골라 주세요. 마우스를 올리면 효과 설명이 나와요.<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>'},
+     text:'내담자 한 명은 <b>잠재몽(자동) + 발현몽(내가 고름)</b> 두 장의 꿈으로 치료해요. 각 선택지는 <b>비용(통찰) ▶ 💚 칸 수</b>예요: 비용을 내고 치료하면 <b>💚 수만큼</b> 남은 칸이 줄어요. <b>주황색으로 표시된 발현몽</b>(비용이 적은 💚2짜리)을 골라 주세요. 마우스를 올리면 효과 설명이 나와요.<br><br>🔖 <b>문양 맞추기 보너스</b>: 발현몽 카드에 있는 <b>문양</b>이 내담자 위 <b>상심의 막 카드의 문양과 똑같으면</b>, 그 발현몽으로 치료할 때 <b>하트 모양 상자 1개</b>를 추가로 얻어요. 발현몽을 고를 때 막의 문양도 함께 살펴보세요!<br><small>※ 튜토리얼에서는 항상 같은 카드를 고르게 돼요.</small>'},
     {id:'draftgoT',when:()=>G&&G.phase==='draftT'&&canAct()&&!UI.prompt&&!UI.busy,until:()=>!!UI.prompt||(G&&G.phase!=='draftT'),sel:'[data-a="draft"]',title:'게임 준비 — 마지막 선택',
      text:'시작 내담자와 발현몽 고르기를 마쳤어요. 이제 마지막으로 <b>③ 시작 노트 타일</b>을 골라 내 보드에 놓아요. 깜빡이는 <b>[진행]</b> 버튼을 눌러 주세요.'},
     {id:'draftT',when:ptitle('시작 노트 타일'),until:gone(ptitle('시작 노트 타일')),sel:()=>document.querySelector('[data-a="pk"][data-v="'+[...(UI.prompt?UI.prompt.opts:[])].findIndex(o=>o.k===6)+'"]')||document.querySelector('.abar'),title:'③ 시작 노트 타일 (표시된 타일)',
@@ -376,7 +383,7 @@ function startUMTutorial(){
     {id:'room2',when:ptitle('방 2에 들일'),until:gone(ptitle('방 2에 들일')),sel:'.abar',scroll:false,title:'🛋️ 방 2 열림 — 새 내담자 들이기',
      text:'첫 내담자의 <b>카타르시스</b>를 받아서 <b>방 2</b>가 열렸어요. 이제 내담자를 한 명 더 들일 수 있어요 (일반 또는 사례연구). 이번에는 <b>주황색으로 표시된 일반 내담자</b>를 골라 주세요. 내담자마다 <b>치료 칸 수</b>와 <b>패시브 효과</b>가 달라요.'},
     {id:'room2dream',when:ptitle('잠재몽 위에 겹침'),until:gone(ptitle('잠재몽 위에 겹침')),sel:'.abar',scroll:false,title:'🌙 발현몽 고르기',
-     text:'새 내담자 카드 아래에는 <b>잠재몽</b>이 깔리고, 그 위에 <b>발현몽</b>을 겹쳐요. 치료는 위의 발현몽부터 해요. <b>주황색으로 표시된 발현몽</b>을 골라 주세요.'},
+     text:'새 내담자 카드 아래에는 <b>잠재몽</b>이 깔리고, 그 위에 <b>발현몽</b>을 겹쳐요. 치료는 위의 발현몽부터 해요. <b>주황색으로 표시된 발현몽</b>을 골라 주세요.<br><br>🔖 <b>문양 맞추기 보너스</b>: 발현몽 카드에 있는 <b>문양</b>이 내담자 위 <b>상심의 막 카드의 문양과 똑같으면</b>, 그 발현몽으로 치료할 때 <b>하트 모양 상자 1개</b>를 추가로 얻어요. 발현몽을 고를 때 막의 문양도 함께 살펴보세요!'},
 
     /* ================= 마지막 장면: 프로이트 9 → 10, 논문 발표와 인용 ================= */
     {id:'fin0',when:()=>finalActive()&&myTurn(),sel:'.ctw',title:'🏁 마지막 장면 — 프로이트 평판 9/10',
