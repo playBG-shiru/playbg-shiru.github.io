@@ -21,11 +21,21 @@ function startUMTutorial(){
       if(t.includes('발현몽 카드 선택')&&o.k!==manKey())return tail+' — 주황색으로 표시된 발현몽을 골라 주세요.';
       if(t.includes('시작 노트 타일')&&o.k!==FIX_TILE)return tail+' — 주황색으로 표시된 타일을 골라 주세요.';
       if(t.includes('시작 타일을 놓을 칸')&&o.k!==0)return tail+' — 주황색으로 표시된 첫 번째 칸에 놓아 주세요.';
-      if(t.includes('말풍선 꼬리')&&o.k!==6)return tail+' — 「성장·자유·열정 저심도 생성」 행동을 골라 주세요.';
+      if(t.includes('말풍선 꼬리')&&o.k!==1)return tail+' — 「☕2 → 타일+배너 효과」 행동을 골라 주세요.';
+      if(R1()){
+        if(t.includes('가져올 타일')){const need=nbCnt()<=1?1:2;if(o.k!==need)return tail+(need===1?' — 먼저 주황색으로 표시된 「I번 타일」을 가져와 주세요.':' — 이번에는 주황색으로 표시된 「II번 타일」을 가져와 주세요.');}
+        if(/ 효과 [0-9]+[/][0-9]+/.test(t)&&o.k!==1)return tail+' — 가운데 「통찰 끌어올리기」를 골라 주세요.';
+        if(t.includes('끌어올릴 통찰')){const r=raiseReq1();if(r&&o.k!==r)return tail+' — 주황색으로 표시된 통찰을 골라 주세요.';if(!r&&o.k==='F1')return tail+' — 중심도 자유는 치료에 필요해서 올리지 않고 남겨 둬요.';}
+        if(t.includes('타일을 놓을 칸')&&o.k!==0)return tail+' — 주황색으로 표시된 칸에 놓아 주세요 (1행의 빈 칸).';
+        if(t.includes('잉크병 효과')){const n=inkReq1(pr.opts);if(n&&!String(o.t).includes(n))return tail+' — 먼저 주황색으로 표시된 「'+n+'」 효과를 눌러 주세요.';}
+        if(t.includes('통찰 억제')&&o.k!=='coffee'&&pr.opts.some(x=>x.k==='coffee'))return tail+' — 「☕ 커피 1 사용」으로 대신 내 주세요 (통찰을 지키려고요).';
+      }
       if(t.includes('끌어올릴 통찰')&&prepActive()&&raiseKey()&&o.k!==raiseKey())return tail+' — 주황색으로 표시된 통찰을 골라 주세요.';
       if(t.includes('내담자 치료 (')&&myCl()&&o.k!==0)return tail+' — 첫 번째 내담자(방 1)를 골라 주세요.';
       if(t.includes('일반 아이디어 배치')&&o.k!==2)return tail+' — 「일반 2개」를 골라 주세요.';
     }
+    if(R1()&&(a==='psk'||a==='pcn')&&UI.prompt){const t0=String(UI.prompt.title);if(!(t0.includes('잉크병 효과')&&!inkReq1(UI.prompt.opts)))return tail+' — 지금은 안내대로 진행해 주세요.';}
+    if(R1()&&(a==='any'||a==='freemenu'))return tail+' — 이 턴에는 안내된 행동만 해 보세요.';
     if(a==='vtx'&&UI.pickV&&G.round===1&&!me().acted){if(!vtxList().some(x=>x.dataset.v===el.dataset.v))return tail+' — 반짝이는 꼭짓점을 눌러 주세요.';}
     if(G.phase==='play'&&!UI.prompt&&!UI.pickV&&!UI.busy&&['recall','treat','rdv','end','ideas'].includes(a)){
       if(guide1()&&a!=='ideas')return tail+' — 지금은 [아이디어 제시]를 눌러 주세요.';
@@ -43,11 +53,19 @@ function startUMTutorial(){
   const me=()=>P();
   const mineOnTable=()=>G.table.some(t=>t.o===me().id);
   const guide1=()=>myTurn()&&G.round===1&&!me().acted&&!mineOnTable();
-  const vtxList=()=>[...document.querySelectorAll('[data-a="vtx"]')].filter(b=>{const [x,y]=String(b.dataset.v).split(',').map(Number);try{return adjActs(x,y).includes(6);}catch(e){return false;}});
+  const vtxList=()=>[...document.querySelectorAll('[data-a="vtx"]')].filter(b=>{const [x,y]=String(b.dataset.v).split(',').map(Number);try{return y===0&&adjActs(x,y).includes(1);}catch(e){return false;}});
   const vtxSel=()=>vtxList()[0]||null;
+  const R1=()=>G&&G.phase==='play'&&G.round===1&&!me().acted; // 첫 턴(아직 행동 전)
+  const nbCnt=()=>me().nb.reduce((a,r)=>a+r.filter(Boolean).length,0); // 내 노트 보드에 놓인 타일 수 (시작 타일 포함)
+  const dl=(q,l)=>me().dial[q][l];
+  // 첫 턴에 「끌어올릴 통찰」에서 눌러야 할 칸: ① 성장 저→중(대학 효과) ② 성장 중→고 ③ 자유 저→중 ④ 남는 건 열정
+  const raiseReq1=()=>{if(dl('G',1)===0&&dl('G',2)===0)return 'G0';if(dl('G',2)===0)return 'G1';if(dl('F',0)>0)return 'F0';if(dl('P',0)>0)return 'P0';if(dl('P',1)>0)return 'P1';return null;};
+  const inkReq1=o=>{ // 잉크병 효과에서 지금 눌러야 할 노트 (열1 → 열3 순서, 그 뒤는 자유)
+    const has=t=>o.some(x=>String(x.t).includes(t));return has('열1 타일')?'열1 타일':has('열3 타일')?'열3 타일':null;};
+  const bannerLoc=()=>{try{const c=G.nb[1].center;return c!=null?TILE({l:1,i:c}).banner.loc:null;}catch(e){return null;}};
   const guide1v=()=>!!UI.pickV&&G.round===1;
   const guide2=()=>myTurn()&&mineOnTable()&&!me().acted;
-  const restP=()=>G&&G.phase==='play'&&(ptitle('휴식 보너스')()||ptitle('빈 장소 보너스')()||ptitle('가져올 타일')()||ptitle('타일을 놓을 칸')());
+  const restP=()=>G&&G.phase==='play'&&G.round>=2&&(ptitle('휴식 보너스')()||ptitle('빈 장소 보너스')()||ptitle('가져올 타일')()||ptitle('타일을 놓을 칸')());
   const guide3=()=>myTurn()&&!me().acted&&!mineOnTable()&&G.round>=2;
   // 지도 위쪽 「평판 트랙」 보상 띠를 가리키는 투명 칸 (지도가 다시 그려져도 다시 만들어요)
   const repTrack=()=>{const w=document.querySelector('.ctw');if(!w)return null;let e=w.querySelector('.tut-rt');if(!e){e=document.createElement('div');e.className='tut-rt';e.style.cssText='position:absolute;left:19%;top:6.5%;width:61%;height:13%;pointer-events:none';w.appendChild(e);}return e;};
@@ -95,7 +113,59 @@ function startUMTutorial(){
   const raiseDone=()=>coffee0==null?0:Math.max(0,Math.floor((coffee0-me().coffee)/2));
   const needRaiseCond=i=>()=>prepActive()&&!!nextRaise()&&me().coffee>=2&&raiseDone()===i&&!UI.prompt&&!UI.pickV&&!UI.busy;
   const freeBtn=()=>UI.freeOpen?(document.querySelector('[data-a="any"][data-v="e"]')||document.querySelector('.abar')):(document.querySelector('[data-a="freemenu"]')||document.querySelector('.abar'));
+  // 내 개인 보드에서 「잉크병이 도착한 줄(효과 줄)」을 가리키는 투명 칸 (보드 좌표 1632×963, PB 사용)
+  const inkBoardEl=()=>{const w=document.querySelector('.myb .pbw')||document.querySelector('.pbw');if(!w)return null;const i=me().ink;
+    const cls='tut-pb'+i;let e=w.querySelector('.'+cls);
+    if(!e){w.querySelectorAll('[class^="tut-pb"]').forEach(x=>x.remove());e=document.createElement('div');e.className=cls;
+      let x0,y0,x1,y1;
+      if(i>=1&&i<=3){x0=PB.ink[i][0]-70;x1=PB.coinX+70;y0=PB.sy[i-1]-8;y1=PB.sy[i-1]+PB.sh+8;}
+      else if(i===0){x0=PB.ink[0][0]-70;x1=PB.coinX+70;y0=PB.topY-60;y1=PB.topY+60;}
+      else{x0=PB.ink[4][0]-85;x1=PB.ink[4][0]+85;y0=PB.ink[4][1]-85;y1=PB.ink[4][1]+85;}
+      e.style.cssText='position:absolute;pointer-events:none;left:'+(x0/PB.w*100)+'%;top:'+(y0/PB.h*100)+'%;width:'+((x1-x0)/PB.w*100)+'%;height:'+((y1-y0)/PB.h*100)+'%';w.appendChild(e);}
+    return e;};
+  const inkWhere=()=>{const i=me().ink;
+    if(i>=1&&i<=3)return '잉크병이 내 보드의 <b>'+i+'번째 줄</b>에 도착했어요. <b>주황색으로 표시된 줄</b>에서 효과를 받아요:<ul><li><b>행 기본</b> — 잉크병 바로 옆의 아이콘 (행마다 달라요)</li><li>이 줄에 놓인 <b>노트 타일</b>의 효과 (타일이 있을 때)</li><li>줄을 모두 채웠다면 줄 끝의 <b>행 보너스</b></li></ul>';
+    if(i===0)return '잉크병이 보드 <b>맨 위</b>에 도착했어요. <b>열 하나</b>를 골라 그 열의 타일 효과와 <b>열 보너스</b>를 받아요 (주황색 표시 줄).';
+    return '잉크병이 <b>평판 칸</b>(보드 안쪽 동그란 칸)에 도착했어요. <b>평판 효과</b>를 발동해서 내 평판에 해당하는 <b>점수·커피·행동</b>을 받아요.';};
   const first=()=>G&&G.phase==='play'; // 본 게임이 시작된 뒤
+  /* ===== 안내 카드를 닫아도 "지금 눌러야 할 버튼"에는 주황색 깜빡임이 계속 남아요 ===== */
+  if(!document.getElementById('tut-pulse-css')){const st=document.createElement('style');st.id='tut-pulse-css';st.textContent='.tut-pulse{outline:3px solid #ff8a00!important;outline-offset:2px;border-radius:10px;box-shadow:0 0 0 4px rgba(255,138,0,.28),0 0 16px rgba(255,138,0,.85)!important;animation:tutp 1.2s ease-in-out infinite}';document.head.appendChild(st);}
+  const optEl=cond=>{if(!UI.prompt)return null;const i=UI.prompt.opts.findIndex(cond);return i>=0?document.querySelector('.abar [data-a="pk"][data-v="'+i+'"]'):null;};
+  const pulseTargets=()=>{
+    const out=[];if(!G||G.over)return out;const q=s=>document.querySelector(s);
+    if(UI.prompt){
+      const t=String(UI.prompt.title);let e=null;
+      if(t.includes('시작 일반 내담자'))e=optEl(o=>G.disp.pool[o.k]&&G.disp.pool[o.k].i===4);
+      else if(t.includes('발현몽 카드 선택'))e=optEl(o=>o.k===manKey());
+      else if(t.includes('시작 노트 타일'))e=optEl(o=>o.k===FIX_TILE);
+      else if(t.includes('시작 타일을 놓을 칸'))e=optEl(o=>o.k===0);
+      else if(t.includes('말풍선 꼬리'))e=optEl(o=>o.k===1);
+      else if(R1()&&t.includes('가져올 타일')){const need=nbCnt()<=1?1:2;e=optEl(o=>o.k===need);}
+      else if(R1()&&/ 효과 [0-9]+[/][0-9]+/.test(t))e=optEl(o=>o.k===1);
+      else if(R1()&&t.includes('끌어올릴 통찰')){const r=raiseReq1();if(r)e=optEl(o=>o.k===r);}
+      else if(R1()&&t.includes('타일을 놓을 칸'))e=optEl(o=>o.k===0);
+      else if(R1()&&t.includes('통찰 억제'))e=optEl(o=>o.k==='coffee');
+      else if(R1()&&t.includes('잉크병 효과')){const n=inkReq1(UI.prompt.opts);const i=UI.prompt.opts.findIndex(o=>n?String(o.t).includes(n):!o.dis);if(i>=0)e=document.querySelector('.abar [data-a="pk"][data-v="'+i+'"]');}
+      else if(t.includes('번째 발동'))e=optEl(o=>true);
+      else if(t.includes('일반 아이디어 배치'))e=optEl(o=>o.k===2);
+      else if(t.includes('끌어올릴 통찰')&&prepActive()&&raiseKey())e=optEl(o=>o.k===raiseKey());
+      else if(t.includes('내담자 치료 (')&&myCl())e=optEl(o=>o.k===0);
+      else if(t.includes('잉크병 효과')){const i=UI.prompt.opts.findIndex(o=>!o.dis);if(i>=0)e=document.querySelector('.abar [data-a="pk"][data-v="'+i+'"]');}
+      if(e)out.push(e);return out;}
+    if(UI.pickV){if(G.round===1&&!me().acted)vtxList().forEach(x=>out.push(x));return out;}
+    if(UI.busy)return out;
+    if(G.phase==='draftC'||G.phase==='draftT'){if(canAct()){const b=q('[data-a="draft"]');if(b)out.push(b);}return out;}
+    if(G.phase!=='play'||!canAct())return out;
+    if(me().acted){const b=q('[data-a="end"]');if(b)out.push(b);return out;}
+    let e=null;
+    if(guide1())e=q('[data-a="ideas"]');
+    else if(guide2())e=q('[data-a="recall"]');
+    else if(prepActive()){
+      if(readyToTreat())e=q('[data-a="treat"]');
+      else if(nextRaise()&&me().coffee>=2)e=UI.freeOpen?q('[data-a="any"][data-v="e"]'):q('[data-a="freemenu"]');}
+    if(e)out.push(e);return out;};
+  const pulseTick=()=>{document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{if(window.Tut&&Tut.active())pulseTargets().forEach(x=>x.classList.add('tut-pulse'));}catch(e){}};
+  if(window.__umPulse)clearInterval(window.__umPulse);window.__umPulse=setInterval(pulseTick,300);
   Tut.start({id:'um',tips:[
     /* ================= 1. 게임 소개 ================= */
     {id:'welcome',block:true,when:()=>G&&!!G.players,title:'📘 무의식 튜토리얼에 오신 걸 환영해요',
@@ -144,23 +214,47 @@ function startUMTutorial(){
      text:'행동 막대의 칩들: <b>점수 · 평판 · 커피(☕) · 하트 모양 상자(💚) · 기발한 아이디어(💡) · 아이디어 말</b>이에요.<ul><li><b>☕ 커피</b>: 자유행동·노트 타일 구입에 써요.</li><li><b>💚 하트 모양 상자</b>: 턴 종료 때 사용해 내담자의 💚 칸을 줄여요. 자유행동으로 <b>2점</b>으로 바꿀 수도 있어요.</li><li><b>기발한 아이디어</b>: 내 아이디어 대신 회의 테이블에 배치 할 수 있고 턴 종료시 사라져요.</li></ul>'},
 
     /* ================= 4. 따라 하기 ================= */
-    {id:'g1',when:guide1,sel:'[data-a="ideas"]',title:'🔨 따라 해 보기 ① 아이디어 제시',
-     text:'첫 행동은 <b>[아이디어 제시]</b>예요. 아이디어 말(3개 보유중)을 회의 테이블에 놓고 효과를 얻어요. 지금 눌러 보세요!'},
+    {id:'g1',when:guide1,until:()=>!guide1(),sel:'[data-a="ideas"]',title:'🔨 따라 해 보기 ① 아이디어 제시',
+     text:'첫 행동은 <b>[아이디어 제시]</b>예요. 아이디어 말(3개 보유중)을 회의 테이블에 놓고 효과를 얻어요.<br>이번 턴에는 <b>커피 ☕로 노트 타일을 얻는 행동</b>을 해 볼 거예요. 지금 눌러 보세요!'},
     {id:'g1v',when:()=>guide1v(),until:()=>!UI.pickV,sel:vtxSel,title:'놓을 자리 고르기',
-     text:'회의 테이블의 <b>반짝이는 꼭짓점</b>을 누르세요. 이 꼭짓점은 <b>「성장·자유·열정 저심도 생성」</b> 행동칸을 가리킬 수 있어서, 통찰이 하나도 없는 지금 가장 좋아요.<br><br>📌 <b>잉크병 이동 칸 수</b>는 놓는 꼭짓점의 <b>줄</b>로 정해져요. 테이블 오른쪽 끝의 <b>잉크병 그림 개수</b>가 그 줄의 이동 칸 수예요 (위에서부터 1·2·3·4번째 줄 = 1·2·3·4칸).'},
-    {id:'g1tail',when:ptitle('말풍선 꼬리'),until:gone(ptitle('말풍선 꼬리')),sel:optBtn(6),scroll:false,title:'가리킬 행동 고르기',
-     text:'꼭짓점 둘레의 행동칸 중 <b>가리킬 행동</b>을 골라요. <b>「성장·자유·열정 저심도 생성」</b>을 누르세요. 한 번 가리킨 행동은 다시 못 골라요.'},
+     text:'회의 테이블의 <b>반짝이는 꼭짓점</b>을 누르세요. 맨 윗줄의 이 꼭짓점은 <b>「☕2 → 타일+배너 효과」</b> 행동칸을 가리킬 수 있어요 (내 ☕ 5개 중 2개를 내고 노트 타일을 얻는 행동).<br><br>📌 <b>잉크병 이동 칸 수</b>는 놓는 꼭짓점의 <b>줄</b>로 정해져요. 테이블 오른쪽 끝의 <b>잉크병 그림 개수</b>가 그 줄의 이동 칸 수예요 (위에서부터 1·2·3·4번째 줄 = 1·2·3·4칸). 맨 윗줄이니 잉크병은 <b>1칸</b>만 움직여요.'},
+    {id:'g1tail',when:ptitle('말풍선 꼬리'),until:gone(ptitle('말풍선 꼬리')),sel:optBtn(1),scroll:false,title:'가리킬 행동 고르기',
+     text:'꼭짓점 둘레의 행동칸 중 <b>가리킬 행동</b>을 골라요. <b>「☕2 → 타일+배너 효과」</b>를 누르세요. ☕2를 내고 <b>노트 타일 1개</b>를 가져오면서, 타일 아래의 <b>배너 효과</b>도 바로 받는 행동이에요. 한 번 가리킨 행동은 다시 못 골라요.'},
     {id:'g1count',when:ptitle('일반 아이디어 배치'),until:gone(ptitle('일반 아이디어 배치')),sel:optBtn(2),scroll:false,title:'아이디어 몇 개?',
-     text:'<b>일반 아이디어를 몇 개</b> 놓을지 골라요. <b>개수만큼 그 행동이 여러 번</b> 발동돼요(한 번에 합쳐 최대 2개). 대신 놓은 아이디어 말은 <b>내 손을 떠나</b> 회수해야 돌아와요. <b>「일반 2개」</b>를 눌러 통찰을 두 번 받아 보세요!'},
+     text:'<b>일반 아이디어를 몇 개</b> 놓을지 골라요. <b>개수만큼 그 행동이 여러 번</b> 발동돼요(한 번에 합쳐 최대 2개). 대신 놓은 아이디어 말은 <b>내 손을 떠나</b> 회수해야 돌아와요. <b>「일반 2개」</b>를 누르면 ☕2짜리 행동을 <b>두 번</b> 해서 <b>타일 2개</b>를 얻어요 (☕ 4개 사용).'},
     {id:'bright',when:ptitle('기발한 아이디어 배치'),until:gone(ptitle('기발한 아이디어 배치')),sel:'.abar',title:'기발한 아이디어 💡',
      text:'<b>기발한 아이디어</b>는 일반 아이디어와 같이 한 개로 세지만 내 <b>아이디어 말을 쓰지 않아요</b>. 일반을 0개로 하고 기발한 것만 놓을 수도 있어요. 지금 없으면 그냥 넘어가세요.'},
-    {id:'g1inkwhy',when:()=>ptitle('번째 발동')()&&mineOnTable(),sel:inkSel,title:'🖋️ 왜 잉크병이 이만큼 움직일까?',
+    {id:'g1inkwhy',when:()=>ptitle('번째 발동')()&&mineOnTable(),until:gone(ptitle('번째 발동')),sel:inkSel,title:'🖋️ 왜 잉크병이 이만큼 움직일까?',
      text:()=>{const vy=myRowVy(),n=vy==null?'?':BOARD.inkRows[vy];return '방금 아이디어를 놓은 곳은 테이블의 <b>위에서 '+(vy==null?'?':vy+1)+'번째 줄</b>이에요. 테이블 오른쪽 끝에 <b>주황색으로 표시된 잉크병 그림('+n+'개)</b>이 이 줄의 이동 칸 수예요.<ul><li>행동을 모두 발동한 뒤, 내 개인 보드의 <b>잉크병이 '+n+'칸</b> 움직여요.</li><li>잉크병이 도착한 칸의 <b>효과</b>를 받아요.</li><li>위쪽 줄일수록 적게 움직이고, 아래쪽 줄일수록 많이 움직여 <b>더 빨리 효과를 받아요</b>.</li></ul>';}},
-    {id:'g1fire',when:ptitle('번째 발동'),until:gone(ptitle('번째 발동')),sel:'.abar',title:'행동 발동',
+    {id:'g1fire',when:ptitle('1번째 발동'),until:gone(ptitle('번째 발동')),sel:'.abar',title:'행동 발동',
      text:'놓은 개수만큼 차례로 <b>발동</b>할지 물어봐요. <b>[발동]</b>을 누르면 효과를 받아요. 효과가 필요 없으면 [발동 안 함]도 돼요.'},
     {id:'g1pool',when:ptitle('중앙 통찰이 없어요'),until:gone(ptitle('중앙 통찰이 없어요')),sel:'.abar',title:'중앙 통찰이 바닥났어요',
      text:'새 통찰은 <b>중앙 더미</b>에서 가져와요. 중앙이 비면 <b>내 다이얼의 통찰 하나를 빼서</b> 쓰게 돼요(다른 색으로 바꿔 놓는 셈). 행동 전에 <b>중앙 통찰 수</b>(통찰 다이얼 제목의 숫자)를 보면 좋아요. 아무거나 골라도 돼요.'},
-    {id:'g1ink',when:ptitle('잉크병'),until:gone(ptitle('잉크병')),sel:'.abar',title:'잉크병 효과',
+    {id:'tileI',when:()=>R1()&&ptitle('가져올 타일')()&&nbCnt()<=1,until:gone(ptitle('가져올 타일')),sel:optBtn(1),scroll:false,title:'🗒️ ① I번 타일 가져오기',
+     text:()=>'<b>노트 타일</b>은 두 부분으로 되어 있어요.<ul><li><b>배너(타일 아래 줄)</b> — 타일을 <b>가져오는 순간</b> 바로 받는 효과예요. 이 타일은 <b>'+(LN[bannerLoc()]||'장소')+'</b> 배너라서, <b>'+(LN[bannerLoc()]||'장소')+'의 장소 효과</b>를 한 번 발동해요.</li><li><b>본 효과(타일 위 줄)</b> — 내 보드에 놓은 뒤, <b>잉크병이 그 타일이 있는 줄·열에 도착했을 때</b> 발동해요. 앞쪽의 비용(통찰)을 내고 오른쪽의 효과를 받아요.</li></ul>고를 수 있는 건 <b>I번(레벨 1)</b>과 <b>II번(레벨 2)</b> 타일이에요. 먼저 <b>주황색 I번 타일</b>을 누르세요.'},
+    {id:'tileIfx',when:()=>R1()&&/ 효과 \d+\/\d+/.test(UI.prompt?String(UI.prompt.title):'')&&nbCnt()<=1,until:()=>!UI.prompt||!/ 효과 \d+\/\d+/.test(String(UI.prompt.title)),sel:optBtn(1),scroll:false,title:()=>'🏛️ '+(LN[bannerLoc()]||'장소')+' 장소 효과 받기',
+     text:'배너 덕분에 <b>장소 효과</b>를 받아요. 장소마다 3가지 중 <b>하나</b>를 골라요 (지도의 해당 장소에도 같은 효과가 적혀 있어요).<ul><li>저심도 통찰 1개 생성</li><li><b>통찰 끌어올리기</b> — 통찰 1개를 한 단계 위로 (저→중→고)</li><li>비용을 내고 연구 카드 획득</li></ul>가운데 <b>「통찰 끌어올리기」</b>를 누르세요.'},
+    {id:'raiseA',when:()=>R1()&&ptitle('끌어올릴 통찰')()&&raiseReq1()==='G0',until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn('G0')(),scroll:false,title:'⬆️ 끌어올리기 — 성장 저심도 → 중심도',
+     text:'<b>끌어올리기</b>는 내 다이얼의 통찰 1개를 <b>한 단계 높은 심도</b>로 올리는 거예요 (◇저심도 → ⬡중심도 → ○고심도). 높은 심도의 통찰이 있어야 어려운 꿈을 치료할 수 있어요.<br>주황색 <b>「성장 ◇저심도」</b>를 눌러 <b>성장 중심도</b>를 만들어요.'},
+    {id:'place1',when:()=>R1()&&ptitle('타일을 놓을 칸')()&&nbCnt()===1,until:gone(ptitle('타일을 놓을 칸')),sel:()=>document.querySelector('.myb .pbw')||document.querySelector('.pbw'),scroll:false,title:'🗒️ 타일 놓기 — 1행 2번째 칸',
+     text:'가져온 타일은 <b>내 보드의 빈 칸</b>에 놓아요. 시작 타일 바로 옆인 <b>1행 2번째 칸</b>에 놓을 거예요 (아래 버튼을 누르거나 보드의 빛나는 칸을 눌러도 돼요).<br><br>💡 타일 본 효과의 <b>비용</b>(예: 통찰 1개)은 효과를 쓸 때 내는데, 낸 통찰은 <b>내 다이얼에서 빠져 「중앙」으로 돌아가요</b> (통찰 다이얼 제목의 <b>중앙 ○개</b>가 늘어요). 중앙에 있는 통찰은 나중에 다시 새 통찰을 만들 때 쓰여요.'},
+    {id:'tileII',when:()=>R1()&&ptitle('가져올 타일')()&&nbCnt()===2,until:gone(ptitle('가져올 타일')),sel:optBtn(2),scroll:false,title:'🗒️ ② II번 타일 가져오기',
+     text:'타일이 <b>다시 깔렸어요!</b> 방금 가져간 자리에 새 I번 타일이 채워져서 <b>I번을 또 가져올 수도 있어요</b>. 이번에는 더 강한 <b>II번 타일</b>을 가져와요.<ul><li><b>배너</b>: 자유 중심도 통찰 1개를 바로 얻어요.</li><li><b>본 효과</b>: 중심도 통찰 1개를 내고 <b>하트 모양 상자</b> 1개를 얻어요.</li></ul>주황색 <b>II번 타일</b>을 누르세요.'},
+    {id:'place2',when:()=>R1()&&ptitle('타일을 놓을 칸')()&&nbCnt()===2,until:gone(ptitle('타일을 놓을 칸')),sel:()=>document.querySelector('.myb .pbw')||document.querySelector('.pbw'),scroll:false,title:'🗒️ 타일 놓기 — 1행 3번째 칸',
+     text:'이번에는 <b>1행 3번째 칸</b>에 놓아요. 이 타일의 비용으로 낼 <b>중심도 통찰도 효과를 쓸 때 내 다이얼에서 빠져 중앙으로 가요</b>.<br>1행이 3칸 모두 채워지면 <b>행 완성!</b> → <b>내 색 통찰이 해금</b>되고, 잉크병이 이 줄에 도착할 때 <b>행 보너스</b>도 받을 수 있어요.'},
+    {id:'g1ink',when:()=>ptitle('잉크병 효과')()&&R1(),until:gone(ptitle('잉크병 효과')),sel:inkBoardEl,title:'🖋️ 잉크병이 1칸 움직였어요 — 노트 효과 발동!',
+     text:()=>'잉크병이 맨 윗줄 기준 <b>1칸</b> 움직여 내 보드의 <b>1번째 줄(1행)</b>에 도착했어요. <b>주황색으로 표시된 줄</b>의 효과를 받아요:<ul><li><b>노트 타일 3개</b> (열1 시작 타일 · 열2 I번 타일 · 열3 II번 타일) — 이 줄에 놓인 타일이 모두 발동해요</li><li><b>행 기본</b> (잉크병 옆 아이콘: 성장 저심도 1개)</li><li><b>행 보너스</b> (줄을 완성해서: 끌어올리기 1회)</li></ul><b>이 효과들은 원하는 순서대로</b> 눌러서 발동할 수 있어요.<br><br>이번에는 <b>① 열1(시작 타일)</b> → <b>② 열3(II번 타일)</b> 순서로 눌러 보세요. 시작 타일은 성장 저심도 1개를 내고 <b>끌어올리기 2번</b>을 해 주고, II번 타일은 중심도 통찰을 내고 <b>하트</b>를 줘요.'},
+    {id:'raiseB',when:()=>R1()&&ptitle('끌어올릴 통찰')()&&raiseReq1()==='G1',until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn('G1')(),scroll:false,title:'⬆️ 끌어올리기 ① 성장 → 고심도',
+     text:'시작 타일의 끌어올리기 <b>첫 번째</b>예요. 아까 만든 <b>성장 ⬡중심도</b>를 눌러 <b>성장 ○고심도</b>로 올려요. 이렇게 <b>고심도 성장</b>이 만들어져요!'},
+    {id:'raiseC',when:()=>R1()&&ptitle('끌어올릴 통찰')()&&raiseReq1()==='F0',until:gone(ptitle('끌어올릴 통찰')),sel:()=>optBtn('F0')(),scroll:false,title:'⬆️ 끌어올리기 ② 자유 → 중심도',
+     text:'<b>두 번째</b> 끌어올리기예요. <b>자유 ◇저심도</b>를 눌러 <b>자유 ⬡중심도</b>로 올려요. 이제 <b>중심도 자유</b>가 2개가 됐어요.'},
+    {id:'heartTile',when:()=>R1()&&ptitle('잉크병 효과')()&&inkReq1(UI.prompt.opts)==='열3 타일',until:gone(ptitle('잉크병 효과')),sel:inkBoardEl,title:'💚 이제 II번 타일(열3) — 중심도 자유로 하트 만들기',
+     text:'<b>열3 타일</b>을 누르면 <b>중심도 통찰 1개</b>를 내고(다이얼에서 빠져 <b>중앙</b>으로 가요) <b>하트 모양 상자 1개</b>를 얻어요. 방금 만든 <b>중심도 자유</b> 중 하나를 쓰게 돼요. 그래도 중심도 자유가 1개 남아요!<br>하트 모양 상자는 <b>턴 종료 때 내담자 치료(치료 칸 1칸 줄이기)</b>에 쓸 수 있어요.'},
+    {id:'heartUse',when:()=>ptitle('하트 모양 상자 사용')()&&G.round===1,until:gone(ptitle('하트 모양 상자 사용')),sel:'.abar',title:'💚 하트 모양 상자 사용',
+     text:'턴을 마칠 때, 가지고 있는 <b>하트 모양 상자</b>를 내담자 치료에 쓸 수 있어요. 내담자를 고르면 <b>치료 칸이 1칸</b> 줄어요. 방금 만든 하트를 첫 내담자(방 1)에게 써 보세요!'},
+    {id:'inkRest',when:()=>R1()&&ptitle('잉크병 효과')()&&!inkReq1(UI.prompt.opts)&&me().hsb>=1,until:gone(ptitle('잉크병 효과')),sel:'.abar',title:'✅ 고심도 성장 + 중심도 자유 완성!',
+     text:'이제 <b>내 다이얼</b>에 <b>고심도 성장 ○</b>과 <b>중심도 자유 ⬡</b>이 있어요. 나중에 치료할 꿈 카드의 비용이 바로 이 조합이에요!<br>남은 <b>열2 타일 · 행 기본 · 행 보너스</b>는 눌러서 더 받아도 되고, 필요 없으면 <b>[끝내기]</b>를 눌러요. (열2 타일의 통찰 비용은 <b>☕ 커피 1</b>로 대신 낼 수 있어요.)'},
+    {id:'g1ink_old',when:ptitle('잉크병 이동'),until:gone(ptitle('잉크병 이동')),sel:'.abar',title:'잉크병 이동',
      text:'아이디어를 놓은 <b>줄</b>(테이블 오른쪽 잉크병 그림 개수)에 따라 <b>잉크병</b>이 정해진 칸만큼 움직이고, 도착한 칸의 <b>효과</b>를 받아요. <b>기발한 아이디어</b>가 있으면 1개당 이동을 ±1칸 조절할 수 있어요. 안내에 따라 효과를 눌러 마무리하세요.'},
     {id:'log1',when:()=>actedIdle()&&mineOnTable(),sel:box('기록'),title:'📜 기록 확인하기',
      text:logText},
@@ -209,5 +303,5 @@ function startUMTutorial(){
      text:'프로이트 평판이 <b>10</b>에 도달해서 <b>종료 신호</b>가 울렸어요. 올린 사람은 +3점! 이번 라운드를 끝까지 하고 <b>한 라운드를 더</b> 한 뒤 게임이 끝나요. 모든 플레이어의 <b>턴 수가 같아지도록</b> 진행돼요. 남은 턴에 점수를 최대한 쌓으세요 (완치·논문·노트 줄 완성!).'},
     {id:'over',when:()=>G&&G.over,title:'🏁 게임 종료',
      text:'최종 점수에는 <b>현재 점수 · 평판 레벨 · 평판 순위 보너스 · 구역 통찰 · 완성한 노트 줄 · 장소 태그 · 사례연구 · 하트 모양 상자 · 기발한 아이디어</b> 등이 반영돼요. 수고했어요! 이제 모듈과 여러 명으로 도전해 보세요.'}
-  ],onDone:()=>{Math.random=_rnd0;try{localStorage.setItem('tut_um','1');}catch(e){}}});
+  ],onDone:()=>{Math.random=_rnd0;clearInterval(window.__umPulse);document.querySelectorAll('.tut-pulse').forEach(x=>x.classList.remove('tut-pulse'));try{localStorage.setItem('tut_um','1');}catch(e){}}});
 }
