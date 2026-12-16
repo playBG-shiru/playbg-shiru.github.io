@@ -604,13 +604,16 @@ async function nbColEffect(p){ // 노트 한 열(세로 3칸)의 타일 효과�
   const opts=[0,1,2].map(c=>{const ts=p.nb.map(row=>row[c]).filter(t=>t&&TILE(t).main);return{k:c,t:`${c+1}열: ${ts.map(t=>fxHTML(TILE(t).main)).join(' / ')||'효과 없음'}`,dis:!ts.length};});
   if(opts.every(o=>o.dis))return;
   const k=await ask('발동할 노트 열 (그 열의 타일 효과를 모두 발동)',opts,{skip:true});if(k==null)return;
-  const left=[0,1,2].filter(r=>p.nb[r][k]&&TILE(p.nb[r][k]).main); // 위에서부터 고정이 아니라, 남은 타일 중 원하는 순서로 발동
+  const left=[0,1,2].filter(r=>p.nb[r][k]&&TILE(p.nb[r][k]).main); // 열 전체를 발동하되, 순서는 원하는 대로 (가로줄 발동처럼)
+  let n=0;
   while(left.length){
-    let r=left[0];
-    if(left.length>1){const o=left.map(rr=>{const m=TILE(p.nb[rr][k]).main;return{k:rr,t:`행${rr+1}열${k+1}: ${fxHTML(m)}`,dis:m.cost&&!canPay(p,m.cost)};});
-      const pick=await ask(`다음에 발동할 타일 (${k+1}열, 남은 ${left.length}개)`,o,{skip:'나머지 건너뛰기'});if(pick==null)break;r=pick;}
+    const ok=left.filter(r=>{const m=TILE(p.nb[r][k]).main;return !m.cost||canPay(p,m.cost);});
+    if(!ok.length){toast(`비용이 모자라 ${left.length}개는 건너뛰었어요`);break;}
+    let r=ok[0];
+    if(ok.length>1){const o=ok.map(rr=>({k:rr,t:`행${rr+1}열${k+1}: ${fxHTML(TILE(p.nb[rr][k]).main)}`}));
+      r=await ask(`${k+1}열 발동 순서 — ${++n}번째로 발동할 타일 (열 전체가 모두 발동돼요)`,o,{noCancel:true});}
     left.splice(left.indexOf(r),1);
-    const m=TILE(p.nb[r][k]).main;if(m.cost&&!canPay(p,m.cost)){toast(`행${r+1}열${k+1}: 비용이 모자라 건너뛰었어요`);continue;}await runFx(p,m);
+    await runFx(p,TILE(p.nb[r][k]).main);
   }
 }
 
