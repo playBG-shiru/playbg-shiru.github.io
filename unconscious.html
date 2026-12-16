@@ -84,7 +84,7 @@ h1,h2,h3{margin:0}
 .sp{display:inline-block;vertical-align:top;background-repeat:no-repeat;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sw{display:block;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .si{position:absolute;left:0;width:100%;background-repeat:no-repeat}
-.mtw,.pbw,.ctw{position:relative;width:100%;max-width:880px;margin:0 auto;user-select:none}.mtc{overflow:hidden;border-radius:12px;max-width:880px;margin:0 auto}.mtc .mtw{width:116.9%;max-width:none;margin:-7.17% 0 -2.55% -7.17%}.ctw{cursor:zoom-in}#modal .mb.big{max-width:96vw;padding:6px}.bigmap .ctw{max-width:none;cursor:zoom-out}.mvh{position:absolute;transform:translate(-50%,-50%);min-width:5.4%;padding:2px 4px;text-align:center;border-radius:20px;border:3px dashed #f3d77a;background:rgba(0,0,0,.55);color:#f3d77a;font-size:12px;font-weight:700;cursor:pointer;z-index:6;white-space:nowrap}.mvh:hover{background:rgba(243,215,122,.35)}
+.mtw,.pbw,.ctw{position:relative;width:100%;max-width:880px;margin:0 auto;user-select:none}.mtc{overflow:hidden;border-radius:12px;max-width:880px;margin:0 auto}.mtc .mtw{width:103.6%;max-width:none;margin:-1.38% 0 -1.38% -1.79%}.ctw{cursor:zoom-in}#modal .mb.big{max-width:96vw;padding:6px}.bigmap .ctw{max-width:none;cursor:zoom-out}.mvh{position:absolute;transform:translate(-50%,-50%);min-width:5.4%;padding:2px 4px;text-align:center;border-radius:20px;border:3px dashed #f3d77a;background:rgba(0,0,0,.55);color:#f3d77a;font-size:12px;font-weight:700;cursor:pointer;z-index:6;white-space:nowrap}.mvh:hover{background:rgba(243,215,122,.35)}
 .mtw img,.pbw img,.ctw img{width:100%;display:block;border-radius:12px;border:1px solid #000}
 .mtw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mah{position:absolute;width:21%;height:14%;transform:translate(-50%,-50%)}
@@ -1163,12 +1163,12 @@ const dreamDraw=(d,w)=>{const x=dreamOf(d);let b;
   if(x.ill){const f=x.ill;b='🌀 환상 꿈 · '+[...f.pair.map(l=>`같은 성질 ${LVN[l-1]} 2개`),f.sup?`억제 ${f.sup}회`:'',f.idea?`💡${f.idea}`:'',f.coffee?`☕${f.coffee}`:''].filter(Boolean).join(' + ')+' ▶ 남은 칸 전부 치료, 평판 발동';}
   else{b=dreamTxt(x);if(x.vp)b+=` <b>${x.vp}점</b>`;if(x.choice)b+=' 택1: '+x.choice.map(tk).join(' / ');if(x.icon)b+=' '+x.icon.map(i=>ICON[i]).join('');}
   return `<div class="dbar ${d.k}" style="width:${w||'210px'}">${b}</div>`;};
-const ICON={wind:'≋',cloud:'☁',eye:'👁'};
+const ICON={wind:'≋',cloud:'☁',eye:'👁',nm:'🐙'}; // nm: 악몽 카드 오른쪽 위 문양 (변이 상심의 막과 맞는 아이콘)
 const canAct=()=>G&&!(G.players[G.cur]&&G.players[G.cur].bot)&&(LOCAL||(G.players[G.cur]&&G.players[G.cur].token===UI.uid));
 const viewIdx=()=>UI.view>=0&&UI.view<G.np?UI.view:(LOCAL?G.cur:(MY>=0?MY:0));
 
 /* ----- 회의 테이블 ----- */
-const MT={w:1467,h:1072,vx:[243,553,872,1190],vy:[425,583,745,910],ax:[397,715,1038],ay:[505,662,825],tx:[392,717,1038],ty:[222,348],tw:166};
+const MT={w:1506,h:1044,vx:[232,560,900,1233],vy:[413,580,750,930],ax:[393,735,1078],ay:[498,662,842],tx:[390,735,1078],ty:[202,335],tw:172};
 const mtC=ac=>({x:MT.ax[ac%3],y:MT.ay[(ac/3)|0]}); // 말풍선이 가리키는 행동 카드 위치
 function mtHTML(){
   const pk=UI.pickV;
@@ -1239,7 +1239,7 @@ function showCured(pid){
 function clientsDispHTML(){
   const c=kind=>`<div class="cgrp">`+G.disp[kind].map(x=>{const cc={k:kind==='routine'?'R':'C',i:x.i};return `<div class="cdw"><span class="cc">${clientImg(cc,'100%')}${griefChip(x.g,cc)}</span></div>`;}).join('')+`</div>`;
   const mc=G.disp.manifest.map(m=>`<div class="mcw">${dreamBar({k:'M',i:m},'112px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('');
-  const nm=NM()?`<div class="mcw"><div class="hint">악몽 전시 (덱 ${G.decks.nm?G.decks.nm.length:0})</div>${G.disp.nm!=null?dreamBar({k:'N',i:G.disp.nm},'112px')+'<div class="hint">&nbsp;</div>':'<div class="hint">없음</div>'}</div>`:'';
+  const nm=NM()?`<div class="mcw"><div class="hint">악몽 전시 (덱 ${G.decks.nm?G.decks.nm.length:0})</div>${G.disp.nm!=null?dreamBar({k:'N',i:G.disp.nm},'112px')+`<div class="hint">${NM_DREAMS[G.disp.nm].icon?ICON.nm:'&nbsp;'}</div>`:'<div class="hint">없음</div>'}</div>`:'';
   return `<div class="cdisp"><div class="cdmain"><div class="cdl">${c('routine')}<div class="vdiv"></div>${c('case')}</div>
   <div class="mrow"><div class="mcw"><div class="hint">발현몽 전시 (덱 ${G.decks.manifest.length})</div><div class="mrw">${G.disp.manifest.map(m=>`<div class="mcw2">${dreamBar({k:'M',i:m},'112px')}<div class="hint">${(MANIFEST[m].icon||[]).map(x=>ICON[x]).join(' ')}</div></div>`).join('')}</div></div>${nm}</div></div>
   <div class="mcol rcol"><div class="hint">연구 카드 전시 (덱 ${G.decks.research.length})</div><div class="row nw">${G.disp.research.map(i=>resImg(i,'108px')).join('')}</div></div></div>`;
