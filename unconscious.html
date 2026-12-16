@@ -552,7 +552,7 @@ function refillTiles(){
   });
 }
 async function gainTile(p,col,free){ // col 0 왼쪽(스택) 1 가운데 2 오른쪽
-  const opts=[];[1,2].forEach(l=>{const d=G.nb[l];const t=col===0?(d.stack.length?{l,i:d.stack[d.stack.length-1]}:null):col===1?(d.center!=null?{l,i:d.center}:null):(d.right!=null?{l,i:d.right}:null);if(t){const T0=TILE(t),bad=col===2&&T0&&T0.main&&T0.main.cost&&!canPay(p,T0.main.cost);opts.push({k:l,t:tileHTML(t),dis:!!bad,sub:bad?'비용 부족':''});}});
+  const opts=[];[1,2].forEach(l=>{const d=G.nb[l];const t=col===0?(d.stack.length?{l,i:d.stack[d.stack.length-1]}:null):col===1?(d.center!=null?{l,i:d.center}:null):(d.right!=null?{l,i:d.right}:null);if(t){const T0=TILE(t),bad=col===2&&T0&&T0.main&&T0.main.cost&&!canPay(p,T0.main.cost);opts.push({k:l,t:tileHTML(t),sub:bad?'비용 부족 — 본 효과는 발동 못 하지만 가져갈 수 있어요':''});}});
   if(!opts.length){toast('가져올 타일이 없어요');return;}
   const l=opts.length===1?opts[0].k:await ask('가져올 타일',opts);const d=G.nb[l];
   let ref;
@@ -561,7 +561,7 @@ async function gainTile(p,col,free){ // col 0 왼쪽(스택) 1 가운데 2 오�
   const T=TILE(ref);
   if(col>=1&&!free||free&&false){}
   if(col===2)for(const g of T.main.cost||[]){} // (표시용)
-  if(col===2){await runFx(p,T.main);}
+  if(col===2){await runFx(p,T.main);} // 비용이 모자라면 runFx가 알려 주고 본 효과만 건너뜀 (타일은 그대로 가져감)
   if(col>=1){const b=T.banner;if(b.loc)await triggerLoc(p,null,{tag:b.loc,extra:1});else await runFx(p,b);}
   await placeTile(p,ref);
 }
