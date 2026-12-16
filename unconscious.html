@@ -1163,7 +1163,7 @@ const dreamDraw=(d,w)=>{const x=dreamOf(d);let b;
   if(x.ill){const f=x.ill;b='🌀 환상 꿈 · '+[...f.pair.map(l=>`같은 성질 ${LVN[l-1]} 2개`),f.sup?`억제 ${f.sup}회`:'',f.idea?`💡${f.idea}`:'',f.coffee?`☕${f.coffee}`:''].filter(Boolean).join(' + ')+' ▶ 남은 칸 전부 치료, 평판 발동';}
   else{b=dreamTxt(x);if(x.vp)b+=` <b>${x.vp}점</b>`;if(x.choice)b+=' 택1: '+x.choice.map(tk).join(' / ');if(x.icon)b+=' '+x.icon.map(i=>ICON[i]).join('');}
   return `<div class="dbar ${d.k}" style="width:${w||'210px'}">${b}</div>`;};
-const ICON={wind:'≋',cloud:'☁',eye:'👁',nm:'🐙'}; // nm: 악몽 카드 오른쪽 위 문양 (변이 상심의 막과 맞는 아이콘)
+const ICON={wind:'≋',cloud:'☁',eye:'👁',nm:"<img src='um-img/ic_nm.png' alt='악몽 문양' title='악몽 카드 오른쪽 위 문양' style='height:1.25em;vertical-align:-.25em'>"}; // nm: 악몽 카드 오른쪽 위 촉수 문양 (카드 그림에서 잘라낸 아이콘, 변이 상심의 막과 맞는 아이콘)
 const canAct=()=>G&&!(G.players[G.cur]&&G.players[G.cur].bot)&&(LOCAL||(G.players[G.cur]&&G.players[G.cur].token===UI.uid));
 const viewIdx=()=>UI.view>=0&&UI.view<G.np?UI.view:(LOCAL?G.cur:(MY>=0?MY:0));
 
