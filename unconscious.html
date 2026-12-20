@@ -419,7 +419,7 @@ async function triggerLoc(p,loc,o={}){
     const m=await ask(`${LI[lc]}${LN[lc]} 장소 효과 — 발동 횟수 기준`,[{k:'f',t:`인물 수: ${fig}회`},{k:'t',t:`내 태그 수: ${tg}회`}]);n=Math.min(LIM,(m==='f'?fig:tg)+PL);}
   if(p.bright>0){const b=await ask(`현재 ${n}회 — 기발한 아이디어로 +2회씩(최대 5회)`,rng(Math.min(p.bright,3)+1).map(i=>({k:i,t:`${i}개 사용 → ${Math.min(LIM,n+2*i)}회`})));p.bright-=b;n=Math.min(LIM,n+2*b);}
   for(let i=0;i<n;i++){
-    const opts=fx.map((f,k)=>({k,t:fxHTML(f),dis:f.cost&&!canPay(p,f.cost)}));
+    const opts=fx.map((f,k)=>({k,t:fxHTML(f),dis:f.cost&&!canPay(p,f.cost),dc:()=>f.cost&&!canPay(p,f.cost)})); // dc: 자유행동으로 통찰을 옮긴 뒤에도 다시 계산
     const k=await ask(`${LI[lc]}${LN[lc]} 효과 ${i+1}/${n}`+(BOARD.locFxTmp.includes(lc)?' (임시값)':''),opts,{skip:'남은 효과 포기'});
     if(k==null)break;await runFx(p,fx[k]);commit();
   }
@@ -595,7 +595,7 @@ function checkComplete(p,r,c){
   if(p.nb.every(row=>row.every(x=>x))&&!p.full){p.full=true;gainRep(p,'노트 9칸');}
 }
 async function nbEffect(p){
-  const opts=[];p.nb.forEach((row,r)=>row.forEach((t,c)=>{if(t&&TILE(t).main)opts.push({k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,dis:TILE(t).main.cost&&!canPay(p,TILE(t).main.cost)});}));
+  const opts=[];p.nb.forEach((row,r)=>row.forEach((t,c)=>{if(t&&TILE(t).main)opts.push({k:r*3+c,t:`행${r+1}열${c+1}: ${fxHTML(TILE(t).main)}`,dis:TILE(t).main.cost&&!canPay(p,TILE(t).main.cost),dc:()=>TILE(t).main.cost&&!canPay(p,TILE(t).main.cost)});}));
   if(!opts.length)return;const k=await ask('발동할 노트 타일 효과',opts,{skip:true});if(k==null)return;
   await runFx(p,TILE(p.nb[(k/3)|0][k%3]).main);
 }
@@ -649,7 +649,7 @@ async function inkEffect(p){
     if(p.rowU[r])items.push({t:`행 보너스: ${fxHTML(BOARD.rowBonus)}`,fx:BOARD.rowBonus});
   }
   while(items.length){
-    const k=await ask('잉크병 효과 — 원하는 순서로 발동',items.map((x,j)=>({k:j,t:x.t,dis:x.bad||(x.fx.cost&&!canPay(p,x.fx.cost))})),{skip:'끝내기'});
+    const k=await ask('잉크병 효과 — 원하는 순서로 발동',items.map((x,j)=>({k:j,t:x.t,dis:x.bad||(x.fx.cost&&!canPay(p,x.fx.cost)),dc:()=>x.bad||(x.fx.cost&&!canPay(p,x.fx.cost))})),{skip:'끝내기'});
     if(k==null)break;const ok=await runFx(p,items[k].fx);if(ok)items.splice(k,1);else if(UI.bot)items[k].bad=true;commit(); // AI는 실패한 효과를 다시 고르지 않음 (무한 반복 방지)
   }
 }
@@ -829,7 +829,7 @@ async function treat(p,ci){
 async function treatClients(p){
   const done=[];const per=1+gm(p); // 내담자 한 명은 치료 행동에서 1회씩. 축음기를 가지면 각 내담자를 2번씩(악몽 확장 룰북 축음기 모듈 10쪽)
   for(let n=0;n<2*per;n++){
-    const opts=[0,1].filter(i=>p.cl[i]&&done.filter(x=>x===p.cl[i].c.k+p.cl[i].c.i).length<per).map(i=>{const s=p.cl[i];const d=s.dr.length?dreamOf(s.dr[s.dr.length-1]):null;return{k:i,t:`방${i+1}: ${d?dreamTxt(d):'꿈 없음'}`,dis:!d||!dreamOk(p,d)};});
+    const opts=[0,1].filter(i=>p.cl[i]&&done.filter(x=>x===p.cl[i].c.k+p.cl[i].c.i).length<per).map(i=>{const s=p.cl[i];const d=s.dr.length?dreamOf(s.dr[s.dr.length-1]):null;return{k:i,t:`방${i+1}: ${d?dreamTxt(d):'꿈 없음'}`,dis:!d||!dreamOk(p,d),dc:()=>!d||!dreamOk(p,d)};});
     if(!opts.length)break;
     const k=await ask(`내담자 치료 (${n+1}/${2*per})`,opts,{skip:n?'끝내기':false});if(k==null)break;
     done.push(p.cl[k].c.k+p.cl[k].c.i);await treat(p,k);commit();
@@ -1427,7 +1427,7 @@ function actionsHTML(){ // 상단 고정 행동바
     const pr=UI.prompt,c=pr.cfg||{};
     return `<div class="abar prompt" style="--pc:${PC[p.color]}"><div class="r">${resChips(p)}</div>
       <div class="r"><div class="abar-text"><b>${esc(p.name)}</b> ${pr.title}${c.body?`<div class="hint">${c.body}</div>`:''}</div></div>
-      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${o.dis?'disabled':''}${(o.tip||o.sub)?` data-tip="${tq(o.tip||o.sub)}"`:''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel||UI.locked?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div>${(()=>{if(UI.inFree||!canAct()||G.phase==='draftC'||G.phase==='draftT')return'';const B=(v,t,ok)=>`<button data-a="any" data-v="${v}" ${ok===false?'disabled':''}>${t}</button>`;return `<div class="r"><button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button></div>${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${ROUTINE_ANY(p)+MODBTN(p)}</span></div>`:''}`;})()}</div>`;
+      <div class="opts">${pr.opts.map((o,i)=>`<button class="opt" data-a="pk" data-v="${i}" ${(o.dc?o.dc():o.dis)?'disabled':''}${(o.tip||o.sub)?` data-tip="${tq(o.tip||o.sub)}"`:''}>${o.t}${o.sub?`<small class="hint">${o.sub}</small>`:''}</button>`).join('')}${c.skip?`<button data-a="psk">${c.skip===true?'건너뛰기':c.skip}</button>`:''}${c.noCancel||UI.locked?'':'<button class="ghost" data-a="pcn">↩ 되돌리기</button>'}</div>${(()=>{if(UI.inFree||!canAct()||G.phase==='draftC'||G.phase==='draftT')return'';const B=(v,t,ok)=>`<button data-a="any" data-v="${v}" ${ok===false?'disabled':''}>${t}</button>`;return `<div class="r"><button class="${UI.freeOpen?'on':''}" data-a="freemenu">자유행동 ${UI.freeOpen?'▴':'▾'}</button></div>${UI.freeOpen?`<div class="r"><span class="grp"><span class="gl">자유행동</span>${B('e','☕2 끌어올리기',p.coffee>=2)}${B('t','☕2 이동',p.coffee>=2)}${B('b','☕3 → 💡',p.coffee>=3)}${B('h','통찰 3단 → 💚',hasLv(p,0)&&hasLv(p,1)&&hasLv(p,2))}${B('v','💚 → 2점',p.hsb>=1)}${ROUTINE_ANY(p)+MODBTN(p)}</span></div>`:''}`;})()}</div>`;
   }
   const pick=pk?`<div class="r"><div class="pickmsg">📍 회의 테이블에서 아이디어를 놓을 자리를 누르세요 <button data-a="vcancel">취소</button></div></div>`:'';
   const vw=G.players[viewIdx()]||p;
